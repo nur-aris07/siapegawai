@@ -39,14 +39,12 @@
 .shell-participant .qq-help{font-size:13px;color:#5e6b7b;line-height:1.65;margin:12px 0 0}
 .shell-participant .qq-feedback{border-top:1px solid #e2e7ed;padding-top:20px;display:grid;gap:10px}
 .shell-participant .qq-feedback>strong{font-size:19px}
-.shell-participant .qq-explanation{border-left:2px solid #b88928;padding:10px 0 10px 17px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
-.shell-participant .qq-explanation p{margin:8px 0 0}
 .shell-participant .qq-section-heading{font-size:21px;margin:32px 0 18px}
 .shell-participant .qq-review-list{display:grid;gap:0}
 .shell-participant .qq-review-item{border-top:1px solid #dbe2e8;padding:22px 0;display:grid;gap:12px}
 .shell-participant .qq-review-item h3{font-size:17px;line-height:1.55;font-weight:650;white-space:pre-wrap}
 .shell-participant .qq-review-item ul{list-style:none;display:grid;gap:6px;margin:0;padding:0;font-size:14px}
-.shell-participant .qq-review-item .qq-explanation{max-width:82ch}
+.shell-participant .qq-review-item .qq-explanation{max-width:100%;min-width:0}
 @media(max-width:760px){
 .shell-participant .qq-quota-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .shell-participant .qq-result-summary{gap:12px}
@@ -79,14 +77,12 @@
 .shell-participant .qq-feedback-heading--incorrect{color:#963b33}
 .shell-participant .qq-feedback-heading--timeout{color:#754f16}
 .shell-participant .qq-feedback-summary{margin:0;color:#42516a}
-.shell-participant .qq-feedback .qq-explanation{border-left:3px solid #b88928;background:#f8f7f4;padding:16px 18px;line-height:1.65}
-.shell-participant .qq-feedback .qq-explanation h3{margin:0 0 5px;font-size:17px}
-.shell-participant .qq-feedback .qq-explanation p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.shell-participant .qq-explanation h3{margin:0 0 5px;font-size:17px}
+.shell-participant .qq-explanation p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .shell-participant #qq-answer-submit[hidden]{display:none}
 @media(max-width:600px){
 .shell-participant .qq-answers--feedback .qq-answer-choice{flex-wrap:wrap;gap:8px}
 .shell-participant .qq-choice-tag{flex-basis:100%;max-width:none;text-align:left;padding-left:48px}
-.shell-participant .qq-feedback .qq-explanation{padding:14px}
 }
 @media(prefers-reduced-motion:reduce){.shell-participant .qq-answer-choice{transition:none}}
 
@@ -420,3 +416,77 @@
  .shell-participant .class-course-materials-heading{margin-bottom:11px}
  .shell-participant .class-course-practice{padding:14px 15px}
 }
+
+/* F2-MEMBER-REVIEW-01: scoped participant review, no global control overrides. */
+.shell-participant .qq-review-heading{margin-bottom:16px}
+.shell-participant .qq-review-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-block:1px solid #dbe1e8;padding:18px 0;margin:20px 0}
+.shell-participant .qq-review-metrics>div{display:grid;gap:6px;min-width:0}
+.shell-participant .qq-review-metrics strong{font-size:clamp(18px,2.2vw,25px);color:#0b1b40;overflow-wrap:anywhere}
+.shell-participant .qq-review-filters{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 24px}
+.shell-participant .qq-review-filter{min-height:44px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#273b56;display:inline-flex;align-items:center;gap:8px;padding:9px 13px;text-decoration:none;font-size:13px;font-weight:650;line-height:1.4}
+.shell-participant .qq-review-filter.is-active{background:#0b1b40;color:#fff;border-color:#0b1b40}
+.shell-participant .qq-review-filter-count{font-size:11px;opacity:.85}
+.shell-participant .qq-review-filter:focus-visible,.shell-participant .qq-review-mark button:focus-visible{outline:3px solid #b88928;outline-offset:3px}
+.shell-participant .qq-review-topics{border:1px solid #dde4ec;background:#f4f5f7;border-radius:6px;padding:20px;margin-top:20px}
+.shell-participant .qq-review-topics h2{font-size:18px;margin:0}
+.shell-participant .qq-review-topics ol{list-style:none;padding:0;margin:15px 0 0;display:grid;gap:0}
+.shell-participant .qq-review-topics li{padding:11px 0;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px}
+.shell-participant .qq-review-topics li>span:first-child{display:grid;gap:4px;min-width:0}
+.shell-participant .qq-review-topics li small{color:#53657a}
+.shell-participant .qq-review-topics li>span:last-child{color:#53657a;white-space:nowrap}
+.shell-participant .qq-review-card{scroll-margin-top:20px}
+.shell-participant .qq-review-card:target{border-left:3px solid #b88928;padding-left:15px}
+.shell-participant .qq-review-card-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.shell-participant .qq-review-state{border:1px solid #d5dde7;border-radius:4px;padding:4px 9px;font-size:12px;color:#364c67}
+.shell-participant .qq-review-mark{border-top:1px solid #e2e8f0;padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.shell-participant .qq-review-mark form{margin:0}
+.shell-participant .qq-review-mark button{min-height:44px;cursor:pointer}
+.shell-participant .qq-review-mark-status{font-size:13px;color:#53657a}
+.shell-participant .qq-review-flash,.shell-participant .qq-review-empty{padding:16px;margin:14px 0}
+.shell-participant .qq-review-flash{border-left:3px solid #2f765a}
+.shell-participant .qq-history-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+@media(max-width:600px){.shell-participant .qq-review-metrics{gap:12px;padding:14px 0}.shell-participant .qq-review-topics{padding:14px}.shell-participant .qq-review-topics li{align-items:start;flex-direction:column;gap:5px}.shell-participant .qq-review-mark{align-items:stretch;flex-direction:column}.shell-participant .qq-review-mark button{width:100%}}
+@media(max-width:340px){.shell-participant .qq-review-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.shell-participant .qq-review-filter{scroll-behavior:auto}}
+
+/* F2 UAT: reuse QQ feedback language; neutral learning surfaces retain gold accent. */
+.shell-participant .qq-unified-summary{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px}
+.shell-participant .qq-unified-summary .qq-stat-correct{color:#215c41}
+.shell-participant .qq-unified-summary .qq-stat-wrong{color:#963b33}
+.shell-participant .qq-unified-summary .qq-stat-timeout{color:#754f16}
+.shell-participant .qq-review-progress-heading{margin-bottom:8px}
+.shell-participant .qq-review-metrics .qq-review-progress-track{grid-column:1/-1}
+.shell-participant .qq-review-progress-track progress{width:100%;height:8px;appearance:none;border:0;border-radius:4px;background:#e2e4e7;color:#2f765a;overflow:hidden}
+.shell-participant .qq-review-progress-track progress::-webkit-progress-bar{background:#e2e4e7;border-radius:4px}
+.shell-participant .qq-review-progress-track progress::-webkit-progress-value{background:#2f765a;border-radius:4px}
+.shell-participant .qq-review-progress-track progress::-moz-progress-bar{background:#2f765a;border-radius:4px}
+.shell-participant .qq-review-more-topics summary{cursor:pointer;color:#17315c;font-weight:650;padding-top:10px;min-height:44px;line-height:1.6}
+.shell-participant .qq-review-more-topics summary:focus-visible,.shell-participant .qq-review-retry:focus-visible{outline:2px solid #b88928;outline-offset:3px}
+.shell-participant .qq-review-list-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:28px}
+.shell-participant .qq-review-list-heading h2{margin:0}
+.shell-participant .qq-review-list-heading>span{font-size:13px;color:#53657a;white-space:nowrap}
+.shell-participant .qq-review-filters{margin:14px 0 8px}
+.shell-participant .qq-review-request{min-height:24px;display:flex;align-items:center;gap:8px;font-size:13px;color:#53657a;margin-bottom:8px}
+.shell-participant .qq-review-spinner{width:15px;height:15px;flex:none;border:2px solid #d5dde7;border-top-color:#17315c;border-radius:50%;animation:qq-review-spin .8s linear infinite}
+.shell-participant .qq-review-spinner[hidden],.shell-participant .qq-review-retry[hidden]{display:none}
+.shell-participant .qq-review-retry{margin-bottom:12px}
+@keyframes qq-review-spin{to{transform:rotate(360deg)}}
+.shell-participant .qq-review-state{display:inline-flex;align-items:center;gap:6px;font-weight:650}
+.shell-participant .qq-review-state--benar{background:#e8efe8;border-color:#2f765a;color:#215c41}
+.shell-participant .qq-review-state--salah{background:#fff0ee;border-color:#b44b42;color:#963b33}
+.shell-participant .qq-review-state--waktu_habis{background:#fff5e2;border-color:#b98635;color:#754f16}
+.shell-participant .qq-review-options .qq-answer-choice{min-width:0;cursor:default}
+.shell-participant .qq-review-options .qq-letter{flex:none}
+.shell-participant .qq-review-options .qq-choice-tag{overflow-wrap:anywhere}
+.shell-participant .qq-review-card h3{overflow-wrap:anywhere}
+.shell-participant .qq-review-card .qq-explanation h3{font-size:17px;line-height:1.5}
+.shell-participant .qq-review-mark button:disabled{cursor:wait;opacity:.75}
+@media(max-width:600px){.shell-participant .qq-unified-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.shell-participant .qq-review-options .qq-option-text{flex:1 1 50%}.shell-participant .qq-review-options .qq-choice-tag{padding-left:0;text-align:left}}
+@media(prefers-reduced-motion:reduce){.shell-participant .qq-review-spinner{animation:none}}
+
+.shell-participant .qq-unified-summary .qq-result-distribution{grid-column:1/-1}
+.shell-participant .qq-result-distribution svg{display:block;width:100%;height:8px;border-radius:4px;overflow:hidden}
+.shell-participant .qq-result-distribution .qq-bar-base{fill:#e2e4e7}
+.shell-participant .qq-result-distribution .qq-bar-correct{fill:#2f765a}
+.shell-participant .qq-result-distribution .qq-bar-wrong{fill:#b44b42}
+.shell-participant .qq-result-distribution .qq-bar-timeout{fill:#b98635}

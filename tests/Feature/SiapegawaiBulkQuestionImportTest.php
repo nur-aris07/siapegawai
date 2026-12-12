@@ -259,14 +259,17 @@ class SiapegawaiBulkQuestionImportTest extends TestCase
     public function test_import_ui_exposes_template_drag_drop_and_copy_error_actions(): void
     {
         $actor=$this->user();
-        $this->actingAs($actor)->get(route('questions.import.index'))->assertOk()
+        $response = $this->actingAs($actor)->get(route('questions.import.index'));
+        $response->assertOk()
             ->assertSee('data-qi-dropzone',false)
             ->assertSee('class="button button-outline qi-choose-label"',false)
             ->assertSee('id="import-file" name="file" class="qi-file-input"',false)
             ->assertDontSee('Berkas yang akan diperiksa')
-            ->assertDontSee('data-qi-choose',false)
+            ->assertSee('data-qi-choose-text',false)
             ->assertSee('Unduh template CSV')
             ->assertSee('Panduan langkah demi langkah');
+        // Reject the retired attribute, not the F1 format-aware label hook.
+        $this->assertDoesNotMatchRegularExpression('/\sdata-qi-choose(?=[\s=>\/])/i', $response->getContent());
         $invalid=$this->reference($this->csv(1,function($row){$row[10]='E';return $row;}));
         $batch=app(QuestionCsvImportService::class)->upload(
             UploadedFile::fake()->createWithContent('invalid.csv',$invalid),$actor);

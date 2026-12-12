@@ -166,3 +166,148 @@ if (examRoot) {
     recalibrate();
     bindPhase();
 }
+
+// F2 review: progressive enhancement of the existing same-origin links and POST forms.
+// The server remains authoritative; failed writes are synchronized, never automatically replayed.
+const reviewApp = document.getElementById('qq-review-app');
+if (reviewApp) {
+    let content = reviewApp.querySelector('#qq-review-content');
+    const attempt = content.dataset.attempt;
+    const allowedPaths = [content.dataset.resultUrl, content.dataset.reviewUrl].map(url => new URL(url).pathname);
+    let activeRequest = null;
+    let deferredPop = false;
+    let retry = null;
+    const currentUrl = () => new URL(location.href);
+    const reviewUrl = () => {
+        const url = new URL(content.dataset.reviewUrl);
+        url.searchParams.set('filter', content.dataset.filter);
+        return url;
+    };
+    const isReviewUrl = url => url.origin === location.origin && allowedPaths.includes(url.pathname);
+    const setStatus = (message, busy = false, canRetry = false) => {
+        content.querySelector('[data-review-message]').textContent = message;
+        content.querySelector('.qq-review-spinner').hidden = !busy;
+        content.querySelector('[data-review-retry]').hidden = !canRetry;
+    };
+    const setBusy = (busy) => {
+        content.querySelector('.qq-review-list')?.setAttribute('aria-busy', String(busy));
+        content.querySelectorAll('.qq-review-mark button').forEach(button => { button.disabled = busy; });
+    };
+    const anchorFor = (form) => {
+        const card = form?.closest('.qq-review-card');
+        return card ? {id: card.id, top: card.getBoundingClientRect().top} : null;
+    };
+    const request = async (url, {form = null, historyMode = 'push', focusFilter = null, anchor = null} = {}) => {
+        url = new URL(url, location.href);
+        if (url.origin !== location.origin || (!form && !isReviewUrl(url))) return;
+        if (activeRequest?.mutation || (form && activeRequest)) return;
+        activeRequest?.controller.abort();
+        const token = {controller: new AbortController(), mutation: Boolean(form)};
+        activeRequest = token;
+        const timer = setTimeout(() => token.controller.abort(), 15000);
+        const previousButton = form?.querySelector('button[type="submit"]');
+        const originalLabel = previousButton?.textContent;
+        const markStatus = form?.closest('.qq-review-mark')?.querySelector('.qq-review-mark-status');
+        const data = form ? new FormData(form) : null;
+        if (previousButton) previousButton.textContent = 'Menyimpan…';
+        if (markStatus) markStatus.textContent = 'Menyimpan status…';
+        setBusy(true);
+        setStatus(form ? 'Menyimpan perubahan…' : 'Memuat jawaban…', true);
+        retry = null;
+        try {
+            const response = await fetch(url, {
+                method: form ? 'POST' : 'GET',
+                headers: {'X-QQ-Review': 'fragment', 'Accept': 'text/html'},
+                credentials: 'same-origin', cache: 'no-store', signal: token.controller.signal,
+                ...(data ? {body: data} : {}),
+            });
+            if (!response.ok) throw new Error('REVIEW_HTTP');
+            const finalUrl = new URL(response.url);
+            if (!isReviewUrl(finalUrl) || !response.headers.get('content-type')?.includes('text/html')) throw new Error('REVIEW_SESSION');
+            const parsed = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const next = parsed.getElementById('qq-review-content');
+            if (!next || next.dataset.attempt !== attempt || parsed.querySelector('#qq-review-app') ||
+                !['perlu', 'salah', 'waktu_habis', 'ditinjau', 'semua'].includes(next.dataset.filter)) throw new Error('REVIEW_FRAGMENT');
+            if (activeRequest !== token) return;
+            // Trusted, escaped server Blade fragment, not arbitrary client-supplied HTML.
+            const topicsOpen = content.querySelector('.qq-review-more-topics')?.open ?? false;
+            content.replaceWith(document.importNode(next, true));
+            content = reviewApp.querySelector('#qq-review-content');
+            const topics = content.querySelector('.qq-review-more-topics');
+            if (topics) topics.open = topicsOpen;
+            if (!deferredPop && historyMode !== 'none') {
+                finalUrl.hash = '';
+                if (finalUrl.href !== location.href) history[historyMode === 'replace' ? 'replaceState' : 'pushState'](null, '', finalUrl);
+            }
+            setStatus(content.dataset.message || (form ? 'Status ulasan diperbarui.' : 'Jawaban diperbarui.'));
+            if (anchor) {
+                const card = document.getElementById(anchor.id);
+                if (card) {
+                    window.scrollBy({top: card.getBoundingClientRect().top - anchor.top, behavior: 'instant'});
+                    (card.querySelector('.qq-review-mark button') ?? card).focus({preventScroll:true});
+                } else {
+                    const heading = content.querySelector('#qq-review-list-heading');
+                    heading?.focus({preventScroll:true});
+                    heading?.scrollIntoView({block:'start', behavior:'instant'});
+                }
+            } else if (focusFilter) {
+                content.querySelector('.qq-review-filter.is-active')?.focus({preventScroll:true});
+            }
+        } catch {
+            if (activeRequest !== token) return;
+            if (previousButton?.isConnected) previousButton.textContent = originalLabel;
+            if (markStatus?.isConnected) markStatus.textContent = 'Status belum terkonfirmasi. Periksa koneksi dan sinkronkan sebelum melanjutkan.';
+            // A response can be lost after a successful POST; use a GET for recovery.
+            retry = {url: form ? reviewUrl() : url, options: {historyMode: form ? 'replace' : historyMode, focusFilter, anchor}};
+            setStatus(form ? 'Status simpan belum terkonfirmasi. Sinkronkan untuk memeriksa hasil.' : 'Jawaban belum berhasil dimuat. Periksa koneksi dan coba lagi.', false, true);
+            if (form && markStatus?.isConnected) {
+                const recover = document.createElement('button');
+                recover.type = 'button';
+                recover.className = 'button button-outline';
+                recover.dataset.reviewRetry = '';
+                recover.textContent = 'Sinkronkan';
+                markStatus.parentElement.querySelector('button[data-review-retry]')?.remove();
+                markStatus.after(recover);
+            }
+        } finally {
+            clearTimeout(timer);
+            if (activeRequest === token) {
+                activeRequest = null;
+                setBusy(false);
+                // Back/forward while a write is running must not lose the user's navigation.
+                if (deferredPop) {
+                    deferredPop = false;
+                    const target = currentUrl();
+                    if (isReviewUrl(target)) void request(target, {historyMode:'none'});
+                }
+            }
+        }
+    };
+    reviewApp.addEventListener('click', event => {
+        const recovery = event.target.closest('button[data-review-retry]');
+        if (recovery && retry && !activeRequest) {
+            const next = retry;
+            void request(next.url, next.options);
+            return;
+        }
+        const link = event.target.closest('a[data-review-filter]');
+        if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (activeRequest?.mutation) return;
+        void request(link.href, {focusFilter: link.dataset.reviewFilter});
+    });
+    reviewApp.addEventListener('submit', event => {
+        const form = event.target.closest('.qq-review-mark form');
+        if (!form) return;
+        event.preventDefault();
+        if (activeRequest) return;
+        if (retry?.options.anchor) { const next = retry; void request(next.url, next.options); return; }
+        void request(form.action, {form, historyMode:'replace', anchor:anchorFor(form)});
+    });
+    window.addEventListener('popstate', () => {
+        const target = currentUrl();
+        if (!isReviewUrl(target)) return;
+        if (activeRequest?.mutation) { deferredPop = true; return; }
+        void request(target, {historyMode:'none'});
+    });
+}

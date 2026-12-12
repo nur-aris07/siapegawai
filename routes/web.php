@@ -38,6 +38,7 @@ use App\Http\Controllers\Admin\BulkQuestionAssignmentController;
 use App\Http\Controllers\Member\MemberClassMediaController;
 use App\Http\Controllers\Member\MemberClassPracticeController;
 use App\Http\Controllers\Member\MemberQuickQuizController;
+use App\Http\Controllers\Member\MemberQuickQuizReviewController;
 use App\Http\Controllers\Member\QuestionParticipantMediaController;
 use App\Http\Controllers\Member\MemberQuickQuizAnalyticsController;
 use App\Http\Controllers\Member\MemberDomainAnalyticsController;
@@ -126,6 +127,10 @@ Route::middleware('auth')->group(function () {
             Route::post('/sesi/{attempt}/jawab', [MemberQuickQuizController::class,'answer'])->middleware('throttle:120,1')->name('member.quick-quizzes.answer');
             Route::post('/sesi/{attempt}/lanjut', [MemberQuickQuizController::class,'next'])->middleware('throttle:120,1')->name('member.quick-quizzes.next');
             Route::get('/sesi/{attempt}/hasil', [MemberQuickQuizController::class,'result'])->name('member.quick-quizzes.result');
+            // F2: pinned, locked-answer review; same participant/pilot middleware as QQ.
+            Route::get('/sesi/{attempt}/ulasan', [MemberQuickQuizReviewController::class,'index'])->name('member.quick-quizzes.review');
+            Route::post('/sesi/{attempt}/ulasan/{answer}/tandai', [MemberQuickQuizReviewController::class,'mark'])->middleware('throttle:30,1')->name('member.quick-quizzes.review.mark');
+            Route::post('/sesi/{attempt}/ulasan/{answer}/batalkan', [MemberQuickQuizReviewController::class,'unmark'])->middleware('throttle:30,1')->name('member.quick-quizzes.review.unmark');
             Route::get('/{quiz}', [MemberQuickQuizController::class,'show'])->name('member.quick-quizzes.show');
             Route::post('/{quiz}/mulai', [MemberQuickQuizController::class,'start'])->middleware('throttle:10,1')->name('member.quick-quizzes.start');
         });

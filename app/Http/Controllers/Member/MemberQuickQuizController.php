@@ -7,6 +7,8 @@ use App\Models\QuickQuiz;
 use App\Models\QuickQuizAttempt;
 use App\Services\QuickQuizAttemptService;
 use App\Services\QuickQuizQuotaService;
+use App\Services\QuickQuizReviewService;
+use Illuminate\Http\Response;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -109,15 +111,19 @@ class MemberQuickQuizController extends Controller
         return redirect()->route($attempt->status === 'active' ? 'member.quick-quizzes.take' : 'member.quick-quizzes.result', $attempt);
     }
 
-    public function result(Request $request, QuickQuizAttempt $attempt, QuickQuizAttemptService $service): View|RedirectResponse
+    public function result(Request $request, QuickQuizAttempt $attempt, QuickQuizAttemptService $service, QuickQuizReviewService $review): Response|RedirectResponse
     {
         $this->owned($request,$attempt);
         $attempt=$service->read($attempt);
         if ($attempt->status==='active') return redirect()->route('member.quick-quizzes.take',$attempt);
-        $attempt->load('version.quiz');
-        // Only locked questions; an interrupted/abandoned session does not leak unseen keys.
-        $answers=$attempt->answers()->with(['item.version.options','item.version.media'])->orderBy('id')->get();
-        return view('member.quick-quizzes.result',compact('attempt','answers'));
+        // Legacy result URL still defaults to every locked answer. Both URLs share one view.
+        $filter = $request->query('filter', 'semua');
+        $data = $review->overview($attempt, (int) $request->user()->id, is_string($filter) ? $filter : 'semua');
+        $fragment = $request->header('X-QQ-Review') === 'fragment';
+        return response()->view($fragment ? 'member.quick-quizzes.partials.review' : 'member.quick-quizzes.result', $data)
+            ->header('Cache-Control', 'private, no-store')
+            ->header('X-Robots-Tag', 'noindex, nofollow, noarchive')
+            ->header('Vary', 'X-QQ-Review');
     }
 
     public function history(Request $request): View

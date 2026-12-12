@@ -44,7 +44,10 @@
 .member-review-item p {font-size:13px;line-height:1.7;margin:7px 0;color:#536175;}
 .member-right {color:#276349;font-weight:700;margin-left:10px;}
 .member-wrong {color:#8c5e22;font-weight:700;margin-left:10px;}
-.member-explanation {border-left:2px solid #b88928;padding:8px 15px;background:#f8f7f4;white-space:pre-line;}
+/* Shared participant explanation treatment: content, not answer status. */
+.shell-participant .member-explanation,.shell-participant .qq-explanation {border-left:3px solid #b88928;padding:16px 18px;background:#f4f5f7;line-height:1.65;overflow-wrap:anywhere;min-width:0;}
+.shell-participant .member-explanation {white-space:pre-line;}
+@media(max-width:600px){.shell-participant .member-explanation,.shell-participant .qq-explanation{padding:14px}}
 @media(max-width:880px) {.member-exam {grid-template-columns:minmax(0,1fr);} .member-line-actions {align-items:flex-start;}}
 @media(max-width:640px) {.member-exam-heading {align-items:flex-start;flex-direction:column}.member-question {padding:25px 17px}.member-exam-toolbar,.member-exam-actions{padding:14px}.member-exam-aside{padding:16px}.member-result-summary{gap:12px}.member-package-line {align-items:flex-start;flex-direction:column;}}
 
