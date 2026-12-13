@@ -32,7 +32,7 @@ final class QuickQuizReviewService
         return $answer->status === 'answered' && $answer->is_correct === false ? 'salah' : 'benar';
     }
 
-    public function overview(QuickQuizAttempt $attempt, int $userId, ?string $filter): array
+    public function overview(QuickQuizAttempt $attempt, int $userId, ?string $filter, bool $summaryOnly = false): array
     {
         $this->ensureOwnedFinished($attempt, $userId);
         $attempt->loadMissing('version.quiz');
@@ -40,7 +40,7 @@ final class QuickQuizReviewService
 
         // A saved answer is not enough: it must be locked AND belong to this pinned quiz version.
         $answers = $attempt->answers()->whereNotNull('locked_at')
-            ->with(['item.version.options', 'item.version.media'])
+            ->with($summaryOnly ? ['item'] : ['item.version.options', 'item.version.media'])
             ->get()->filter(fn (QuickQuizAttemptAnswer $answer) => $answer->item
                 && (int) $answer->item->quick_quiz_version_id === (int) $attempt->quick_quiz_version_id)
             ->sortBy(fn (QuickQuizAttemptAnswer $answer) => (int) $answer->item->sort_order)
@@ -52,7 +52,12 @@ final class QuickQuizReviewService
                 ->where('subject_type', QuickQuizAttemptAnswer::class)
                 ->whereIn('subject_id', $eligibleIds)
                 ->whereIn('action', ['member.qq_review.mark', 'member.qq_review.unmark'])
-                ->orderBy('id')->get(['subject_id', 'action']);
+                ->whereIn('id', AuditLog::query()->where('actor_id', $userId)
+                    ->where('subject_type', QuickQuizAttemptAnswer::class)
+                    ->whereIn('subject_id', $eligibleIds)
+                    ->whereIn('action', ['member.qq_review.mark', 'member.qq_review.unmark'])
+                    ->groupBy('subject_id')->selectRaw('MAX(id)'))
+                ->get(['subject_id', 'action']);
             foreach ($events as $event) {
                 $reviewed[(int) $event->subject_id] = $event->action === 'member.qq_review.mark';
             }

@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 /** QQ attempts have independent lifecycle and history; never write CAT / Class Practice tables. */
 class QuickQuizAttemptService
 {
-    private const RECOVERY_MINUTES = 30;
+    public const RECOVERY_MINUTES = 30;
     public const FEEDBACK_SECONDS = 5;
 
     public function __construct(private readonly QuickQuizQuotaService $quota) {}
