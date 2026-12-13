@@ -35,7 +35,7 @@ class PackageCatalogController extends Controller
         return view('admin.packages.index', ['plans' => MemberPlan::query()->with('publishedVersion')->orderBy('tier')->get(),
             'requests' => PackageUpgradeRequest::query()
             ->with(['participant','sourcePlan','targetPlan','targetVersion'])
-            ->where('status','pending')->orderBy('created_at')->limit(100)->get()]);
+            ->where('status','pending')->orderBy('created_at')->limit(5)->get()]);
     }
 
     public function ordering(Request $request, PackageCatalogService $catalog): mixed
@@ -93,6 +93,7 @@ class PackageCatalogController extends Controller
             'draft' => $draft,
             'draftFingerprint' => $draft ? $catalog->fingerprint($draft) : null,
             'versions' => $plan->versions()->orderByDesc('version_no')->get(),
+            'entitlementEditor' => app(\App\Services\MemberEntitlementService::class)->enabled() && app(\App\Services\MemberEntitlementService::class)->managed($plan),
         ]);
     }
 
@@ -113,7 +114,12 @@ class PackageCatalogController extends Controller
     {
         return $request->validate(['title' => ['required','string','max:120'],
             'summary' => ['required','string','max:2000'], 'benefits' => ['nullable','string','max:2500'],
-            'fingerprint' => ['required','string','size:64']]);
+            'fingerprint' => ['required','string','size:64'],
+            'price_idr'=>['sometimes','required','integer','min:0','max:100000000'],
+            'duration_days'=>['required_with:price_idr','integer','min:0','max:365'],
+            'qq_ids'=>['sometimes','array','max:100'],'qq_ids.*'=>['integer','distinct','min:1'],
+            'cat_ids'=>['sometimes','array','max:100'],'cat_ids.*'=>['integer','distinct','min:1'],
+            'class_ids'=>['sometimes','array','max:100'],'class_ids.*'=>['integer','distinct','min:1']]);
     }
 
     public function preview(Request $request, MemberPlan $plan, PackageCatalogService $catalog): mixed
@@ -126,7 +132,8 @@ class PackageCatalogController extends Controller
         }
         return view('admin.packages.preview', ['plan' => $plan,'title' => $data['title'],
             'summary' => $data['summary'],'benefits' => $catalog->benefitLines($data['benefits'] ?? ''),
-            'published' => $plan->publishedVersion, 'fingerprint' => $data['fingerprint']]);
+            'published' => $plan->publishedVersion, 'fingerprint' => $data['fingerprint'],
+            'terms' => array_key_exists('price_idr',$data) ? app(\App\Services\MemberEntitlementService::class)->terms($plan,$data) : $draft->entitlement_terms]);
     }
 
     public function updateDraft(Request $request, MemberPlan $plan, PackageCatalogService $catalog): RedirectResponse
@@ -169,11 +176,96 @@ class PackageCatalogController extends Controller
         return back()->with('success','Ketersediaan paket diperbarui. Keanggotaan existing tidak dicabut.');
     }
 
+    private function contentModel(string $kind): string
+    {
+        return match($kind) { 'qq'=>\App\Models\QuickQuiz::class,'cat'=>\App\Models\TryoutPackage::class,'class'=>\App\Models\LearningClass::class,default=>abort(404) };
+    }
+
+    public function contentAccess(Request $request): mixed
+    {
+        $this->guard($request);
+        abort_unless(app(\App\Services\MemberEntitlementService::class)->enabled(),403);
+        $data=$request->validate(['kind'=>['nullable',Rule::in(['qq','cat','class'])],
+            'q'=>['nullable','string','max:100'], 'access'=>['nullable',Rule::in(['general','package','enrollment'])],
+            'status'=>['nullable','string','max:30'], 'edit'=>['nullable','integer','min:1']]);
+        $kind=$data['kind'] ?? 'qq';$model=$this->contentModel($kind);
+        if ($request->routeIs('admin.packages.content-access')) return redirect()->route('admin.learning.content-access',['kind'=>$kind]);
+        $query=$model::query();
+        if ($kind==='qq') $query->with(['currentVersion','versions'=>fn($q)=>$q->where('status','draft')->orderByDesc('version_number')]);
+        $title=static fn($item)=>$kind==='qq' ? ($item->currentVersion?->title ?? $item->versions->first()?->title ?? $item->code) : ($kind==='cat' ? $item->name : $item->title);
+        $code=static fn($item)=>$kind==='class' ? $item->slug : $item->code;
+        if (isset($data['edit']) && !$request->ajax()) {
+            $item=$query->findOrFail($data['edit']);
+            return view('admin.packages.content-access-edit',['kind'=>$kind,'item'=>$item,'title'=>$title($item),'code'=>$code($item)]);
+        }
+        $term=trim($data['q']??'');$access=$data['access']??null;$status=$data['status']??null;
+        if ($access) $query->where('entitlement_access',$access);
+        if ($status) $query->where('status',$status);
+        if ($term!=='') $query->where(function($q) use($kind,$term){
+            $like='%'.$term.'%';
+            if ($kind==='qq') $q->where('code','like',$like)->orWhereHas('versions',fn($v)=>$v->where('title','like',$like));
+            elseif ($kind==='cat') $q->where('code','like',$like)->orWhere('name','like',$like);
+            else $q->where('slug','like',$like)->orWhere('title','like',$like);
+        });
+        if ($request->ajax()) {
+            $request->merge(['columns'=>[['data'=>'id','name'=>'id','searchable'=>'false','orderable'=>'true']], 'order'=>[['column'=>0,'dir'=>'desc']], 'search'=>['value'=>'','regex'=>'false'], 'length'=>min(50,max(10,(int)$request->input('length',15))), 'start'=>max(0,(int)$request->input('start',0))]);
+            return DataTables::eloquent($query)->addColumn('title_display',$title)->addColumn('code_display',$code)
+                ->addColumn('url',fn($item)=>route('admin.learning.content-access',['kind'=>$kind,'edit'=>$item->id]))
+                ->only(['id','title_display','code_display','status','entitlement_access','url'])->escapeColumns([])->toJson();
+        }
+        $items=$query->orderByDesc('id')->paginate(15)->withQueryString();
+        $statuses=$model::query()->distinct()->orderBy('status')->pluck('status');
+        return view('admin.packages.content-access',compact('kind','items','title','code','term','access','status','statuses'));
+    }
+
+    public function saveContentAccess(Request $request): RedirectResponse
+    {
+        $this->guard($request);
+        abort_unless(app(\App\Services\MemberEntitlementService::class)->enabled(),403);
+        $data=$request->validate(['kind'=>['required',Rule::in(['qq','cat','class'])],'id'=>['required','integer','min:1'],
+            'access'=>['required',Rule::in(['general','package','enrollment'])],'confirmed'=>['required','accepted'],
+            'expected_access'=>['required',Rule::in(['general','package','enrollment'])]]);
+        abort_if($data['kind']!=='class' && $data['access']==='enrollment',422);
+        $model=$this->contentModel($data['kind']);
+        \Illuminate\Support\Facades\DB::transaction(function() use($request,$data,$model): void {
+            $item=$model::query()->lockForUpdate()->findOrFail($data['id']);
+            if ($data['kind']==='class' && $data['access']!=='enrollment' && ($item->capacity!==null)) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['access'=>'Kelas otomatis harus tanpa batas kapasitas; akses peserta baru berlaku saat kelas dibuka.']);
+            }
+            $before=$item->entitlement_access;
+            if (isset($data['expected_access']) && $before!==$data['expected_access']) throw \Illuminate\Validation\ValidationException::withMessages(['access'=>'Klasifikasi sudah berubah. Buka ulang rincian sebelum menyimpan.']);
+            if ($before===$data['access']) return;
+            $item->forceFill(['entitlement_access'=>$data['access']])->save();
+            \App\Models\AuditLog::query()->create(['actor_id'=>$request->user()->id,'action'=>'package.content_access_changed','subject_type'=>$model,
+                'subject_id'=>$item->id,'before_summary'=>['access'=>$before],'after_summary'=>['access'=>$data['access']],'created_at'=>now()]);
+        },3);
+        return redirect()->route('admin.learning.content-access',['kind'=>$data['kind']])->with('success','Klasifikasi akses disimpan.');
+    }
+
     public function requests(Request $request): mixed
     {
         $this->guard($request);
-        $query = PackageUpgradeRequest::query()->with(['participant','sourcePlan','targetPlan','targetVersion']);
-        return view('admin.packages.requests', ['requests' => $query->orderByDesc('id')->paginate(30)]);
+        $data=$request->validate(['status'=>['nullable',Rule::in(['pending','completed','rejected'])], 'q'=>['nullable','string','max:100'], 'request'=>['nullable','integer','min:1']]);
+        $status=$data['status'] ?? null; $term=trim($data['q'] ?? '');
+        $query=PackageUpgradeRequest::query()->with(['participant','sourcePlan','targetPlan','targetVersion']);
+        if ($status) $query->where('status',$status);
+        if ($term!=='') $query->where(fn($q)=>$q->where('reference','like','%'.$term.'%')->orWhereHas('participant',fn($p)=>$p->where('name','like','%'.$term.'%')->orWhere('email','like','%'.$term.'%')));
+        if ($request->ajax()) {
+            // A fixed projection and sort; no sensitive model attributes or raw HTML.
+            $request->merge(['columns'=>[['data'=>'id','name'=>'id','searchable'=>'false','orderable'=>'true']], 'order'=>[['column'=>0,'dir'=>'desc']], 'search'=>['value'=>'','regex'=>'false'], 'length'=>min(50,max(10,(int)$request->input('length',15))), 'start'=>max(0,(int)$request->input('start',0))]);
+            return DataTables::eloquent($query->select('package_upgrade_requests.*'))
+                ->addColumn('participant_name',fn($r)=>$r->participant->name)
+                ->addColumn('target_title',fn($r)=>$r->targetVersion->title)
+                ->addColumn('quote_display',fn($r)=>$r->quote_terms ? 'Rp'.number_format($r->quote_terms['price_idr'],0,',','.') : 'Manual')
+                ->addColumn('created_display',fn($r)=>$r->created_at->timezone('Asia/Jakarta')->format('d M Y H:i').' WIB')
+                ->addColumn('url',fn($r)=>route('admin.packages.requests',['request'=>$r->id]))
+                ->only(['id','reference','participant_name','target_title','quote_display','status','created_display','url'])->escapeColumns(['*'])->toJson();
+        }
+        $selected=isset($data['request']) ? PackageUpgradeRequest::query()->with(['participant','sourcePlan','targetPlan','targetVersion'])->findOrFail($data['request']) : null;
+        if ($selected) return view('admin.packages.request-detail',['upgrade'=>$selected]);
+        $requests=$query->orderByDesc('id')->paginate(15)->withQueryString();
+        $counts=PackageUpgradeRequest::query()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total','status');
+        return view('admin.packages.requests',compact('requests','selected','status','term','counts'));
     }
 
     public function decide(Request $request, PackageUpgradeRequest $upgrade, PackageUpgradeService $service): RedirectResponse
@@ -181,8 +273,18 @@ class PackageCatalogController extends Controller
         $this->guard($request);
         $data = $request->validate(['decision' => ['required',Rule::in(['completed','rejected'])],
             'reason' => ['required','string','min:12','max:500'], 'confirmed' => ['required','accepted'],
-            'manual_verified' => ['required_if:decision,completed','accepted']]);
-        $service->decide($request->user(), $upgrade, $data['decision'], $data['reason'], !empty($data['manual_verified']));
-        return back()->with('success','Pengajuan telah diproses secara manual dan dicatat di audit.');
+            'manual_verified' => ['required_if:decision,completed','accepted'], 'payment_method'=>['nullable','string','max:80']]);
+        $service->decide($request->user(), $upgrade, $data['decision'], $data['reason'], !empty($data['manual_verified']), $data['payment_method']??null);
+        return redirect()->route('admin.packages.requests',['request'=>$upgrade->id])->with('success','Pengajuan telah diproses secara manual dan dicatat di audit.');
+    }
+    public function receipt(Request $request, PackageUpgradeRequest $upgrade): mixed
+    {
+        $this->guard($request);
+        abort_unless(app(\App\Services\MemberEntitlementService::class)->enabled() && $upgrade->status==='completed' && is_array($upgrade->payment_confirmation) && ($upgrade->payment_confirmation['qa']??false)===true,404);
+        return response(\App\Support\PaymentConfirmationPdf::render($upgrade->payment_confirmation),200)
+            ->header('Content-Type','application/pdf')
+            ->header('Content-Disposition','attachment; filename="'.\App\Support\PaymentConfirmationPdf::filename($upgrade->payment_confirmation).'"')
+            ->header('X-Content-Type-Options','nosniff')
+            ->header('Cache-Control','private, no-store');
     }
 }

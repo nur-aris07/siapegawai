@@ -17,8 +17,7 @@ class MemberClassMediaController extends Controller
     {
         abort_unless((int) $material->class_id === (int) $class->id && (int) $media->material_id === (int) $material->id, 404);
         abort_unless($material->status === 'published' && $media->kind === 'pdf' && $media->private_path, 404);
-        abort_unless(ClassEnrollment::query()->where('class_id', $class->id)
-            ->where('user_id', $request->user()->id)->where('status', 'active')->exists(), 404);
+        app(\App\Services\MemberEntitlementService::class)->assertClassAccess((int)$class->id,(int)$request->user()->id);
         $disk = Storage::disk('class_media_private');
         abort_unless($disk->exists($media->private_path), 404);
         // FIG-P4 E02/V02: never serve corrupted/restored bytes merely because

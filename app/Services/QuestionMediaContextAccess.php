@@ -85,8 +85,7 @@ final class QuestionMediaContextAccess
         $attempt = ClassPracticeAttempt::query()->whereKey($attemptId)->where('user_id',$userId)
             ->whereHas('practice', fn($q) => $q->where('class_id',$classId))->first();
         abort_unless($attempt, 404);
-        abort_unless(ClassEnrollment::query()->where('class_id',$classId)->where('user_id',$userId)
-            ->where('status','active')->exists(), 404);
+        app(MemberEntitlementService::class)->assertClassAccess($classId,$userId);
         abort_unless(ClassPracticeItem::query()->whereKey($itemId)
             ->where('class_practice_id',$attempt->class_practice_id)
             ->where('question_version_id',$media->question_version_id)->exists(), 404);

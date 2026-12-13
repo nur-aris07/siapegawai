@@ -18,6 +18,8 @@
 <div class="member-line-actions">
 @if($active)
 <a class="button button-primary" href="{{ route('member.tryouts.take',$active) }}">Lanjutkan sesi →</a>
+@elseif(!app(\App\Services\MemberEntitlementService::class)->allows($entitlementScope,'cat',(int)$package->id,$package->entitlement_access))
+<span class="state-tag">Akses terkunci</span><a class="text-link" href="{{ route('page.paket') }}">Lihat paket →</a>
 @elseif($remaining>0)
 <form method="POST" action="{{ route('member.tryouts.start',$package) }}">@csrf <button class="button button-primary" type="submit">Mulai tryout →</button></form>
 @else

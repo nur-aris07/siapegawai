@@ -66,8 +66,11 @@ class TryoutEditorialService
                 'duration_minutes'=>$data['duration_minutes'],'max_attempts'=>$data['max_attempts'],
                 'status'=>'draft','created_by'=>$actor->id,
             ]);
+            if (isset($data['entitlement_access']) && app(MemberEntitlementService::class)->enabled()) {
+                $package->forceFill(['entitlement_access'=>$data['entitlement_access']])->save();
+            }
             $this->syncItems($package,$data['version_ids']??[]);
-            $this->audit($actor,'tryout.create',$package,[],['code'=>$package->code,'items'=>$package->items()->count()]);
+            $this->audit($actor,'tryout.create',$package,[],['code'=>$package->code,'items'=>$package->items()->count()]+(isset($data['entitlement_access'])?['access'=>$data['entitlement_access']]:[]));
             return $package;
         }, 3);
     }

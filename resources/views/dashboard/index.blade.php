@@ -9,6 +9,27 @@
     </div>
     <span class="state-tag state-active">Akun aktif</span>
 </div>
+<section class="participant-home-account" aria-label="Akses dan pengajuan paket">
+  <div class="participant-home-membership">
+    <span class="workspace-label">PAKET AKTIF</span>
+    @if($membership)
+    <h2>{{ ($membership['version'] ?? $membership['plan']->publishedVersion)?->title ?? $membership['plan']->name }}</h2>
+    <p>Konten umum tersedia · {{ count($entitlementScope['qq_ids'] ?? []) }} QQ, {{ count($entitlementScope['cat_ids'] ?? []) }} CAT, {{ count($entitlementScope['class_ids'] ?? []) }} Kelas dalam hak khusus.</p>
+    @if($membership['active_membership']?->ends_at)<p>Berlaku hingga <strong>{{ $membership['active_membership']->ends_at->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB</strong></p>@else<p>Akses dasar tanpa batas waktu.</p>@endif
+    @else<h2>Keanggotaan</h2><p>Lihat informasi paket dan manfaat yang tersedia.</p>@endif
+    <a class="text-link" href="{{ route('page.paket') }}">Lihat rincian paket →</a>
+  </div>
+  <div class="participant-home-request">
+    <span class="workspace-label">PENGAJUAN PAKET</span>
+    @if($latestRequest)
+    <h2>{{ $latestRequest->targetVersion->title }}</h2>
+    <p><strong class="participant-request-status participant-request-status--{{ $latestRequest->status }}">{{ match($latestRequest->status){'pending'=>'Menunggu verifikasi','completed'=>'Selesai','rejected'=>'Ditolak',default=>'Status tidak dikenal'} }}</strong> · {{ $latestRequest->created_at->timezone('Asia/Jakarta')->format('d M Y') }}</p>
+    <p>{{ $pendingCount }} pengajuan menunggu keputusan.</p>
+    <a class="text-link" href="{{ route('member.packages.request',$latestRequest) }}">Rincian pengajuan →</a>
+    @else<h2>Belum ada pengajuan</h2><p>Pantau pengajuan dan keputusan admin dari sini.</p>@endif
+    <a class="text-link" href="{{ route('member.packages.requests.index') }}">Riwayat pengajuan →</a>
+  </div>
+</section>
 <section class="participant-home-section" aria-labelledby="participant-learning-title">
     <span class="workspace-label">LANGKAH BERIKUTNYA</span>
     <h2 id="participant-learning-title">Lanjut belajar</h2>

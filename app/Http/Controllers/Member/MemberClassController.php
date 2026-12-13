@@ -16,6 +16,14 @@ class MemberClassController extends Controller
 {
     public function index(Request $request, MemberLearningProgressService $service): View
     {
+        $entitlement = app(\App\Services\MemberEntitlementService::class);
+        if ($entitlement->enabled()) {
+            $classes = $entitlement->classQuery($request->user())->orderByDesc('id')->paginate(10);
+            $progress = $service->summaries($classes->getCollection()->pluck('id')->all(), (int)$request->user()->id);
+            $locked = LearningClass::query()->where('status','open')->where('entitlement_access','package')->whereNull('capacity')->whereDoesntHave('enrollments',fn($e)=>$e->where('user_id',$request->user()->id))
+                ->whereNotIn('id',$entitlement->classQuery($request->user())->select('id'))->orderByDesc('id')->paginate(10,['*'],'locked_page');
+            return view('member.classes.index',compact('classes','locked','progress'));
+        }
         $enrollments = ClassEnrollment::query()
             ->with('learningClass')
             ->where('user_id', $request->user()->id)
@@ -50,9 +58,7 @@ class MemberClassController extends Controller
         $userId = (int) $request->user()->id;
 
         DB::transaction(function () use ($class, $material, $userId): void {
-            $enrollment = ClassEnrollment::query()->where('class_id', $class->id)
-                ->where('user_id', $userId)->lockForUpdate()->first();
-            abort_unless($enrollment?->status === 'active', 404);
+            app(\App\Services\MemberEntitlementService::class)->assertClassAccess((int)$class->id,$userId,true);
 
             $published = LearningMaterial::query()->whereKey($material->id)
                 ->where('class_id', $class->id)->where('status', 'published')->sharedLock()->first(['id', 'published_version_number']);
@@ -75,9 +81,6 @@ class MemberClassController extends Controller
 
     private function assertEnrolled(LearningClass $class, int $userId): void
     {
-        abort_unless(ClassEnrollment::query()
-            ->where('class_id', $class->id)
-            ->where('user_id', $userId)
-            ->where('status', 'active')->exists(), 404);
+        app(\App\Services\MemberEntitlementService::class)->assertClassAccess((int)$class->id,$userId);
     }
 }

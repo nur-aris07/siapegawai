@@ -484,3 +484,6 @@
     outline: 3px solid var(--gold); outline-offset: 2px;
   }
 }
+
+/* Match existing dashboard panel spacing for the package-request shortcut. */
+.admin-v1-dashboard-panels + .admin-v1-dashboard-requests{margin-top:16px}

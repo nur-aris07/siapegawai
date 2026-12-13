@@ -47,6 +47,7 @@ class QuickQuizAttemptService
             if ($existing) { if ($pilot->enabled()) abort_unless($pilot->admitted($lockedUser,$existing),403); return $existing; }
             $quiz = QuickQuiz::query()->lockForUpdate()->findOrFail($quiz->id);
             abort_unless($quiz->status === 'published' && $quiz->current_version_id, 404);
+            app(MemberEntitlementService::class)->assertStart($lockedUser,'qq',(int)$quiz->id);
             $version = $quiz->currentVersion;
             abort_unless($version && $version->status === 'published', 404);
             $count = $version->items()->count();

@@ -43,6 +43,7 @@
                 <span class="workspace-account-chevron" aria-hidden="true"></span>
             </summary>
             <div class="workspace-account-panel">
+                @unless(config('pilot.mode'))<a href="{{ route('member.packages.requests.index') }}" @if(request()->routeIs('member.packages.*')) aria-current="page" @endif>Pengajuan paket</a>@endunless
                 <a href="{{ route('member.profile.edit') }}" @if(request()->routeIs('member.profile.*')) aria-current="page" @endif>Profil saya</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

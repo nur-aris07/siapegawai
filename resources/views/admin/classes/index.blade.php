@@ -13,6 +13,7 @@
 <label class="admin-v1-field">Nama kelas<input name="title" value="{{ old('title') }}" minlength="5" maxlength="160" required></label>
 <label class="admin-v1-field">Deskripsi<textarea name="description" rows="4" minlength="15" maxlength="3000" required>{{ old('description') }}</textarea></label>
 <label class="admin-v1-field">Silabus (opsional)<textarea name="syllabus" rows="4" maxlength="6000">{{ old('syllabus') }}</textarea></label>
+@include('admin.packages.create-access',['kind'=>'class'])
 <label class="admin-v1-field">Kapasitas (opsional)<input name="capacity" type="number" min="1" max="100000" value="{{ old('capacity') }}"></label>
 <button class="button button-primary" type="submit">Buat kelas draft</button></form></section>
 </div>

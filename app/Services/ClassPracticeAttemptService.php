@@ -16,9 +16,7 @@ class ClassPracticeAttemptService
 {
     public function assertEnrolled(int $classId, int $userId, bool $lock=false): void
     {
-        $query=ClassEnrollment::query()->where('class_id',$classId)->where('user_id',$userId);
-        $record=$lock ? $query->lockForUpdate()->first() : $query->first();
-        abort_unless($record?->status==='active',404);
+        app(MemberEntitlementService::class)->assertClassAccess($classId,$userId,$lock);
     }
 
     public function start(User $user, ClassPractice $practice): ClassPracticeAttempt

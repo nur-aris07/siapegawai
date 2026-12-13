@@ -17,15 +17,22 @@ class PageController extends Controller
     public function classes(): View { return $this->show('kelas'); }
     public function packages(MemberPlanService $service): View
     {
+        $f3Mode = app(\App\Services\MemberEntitlementService::class)->enabled();
         $catalog = MemberPlan::query()->with(['publishedVersion','quizQuotaPolicy'])
             ->whereNotNull('published_version_id')->where('is_archived', false)
+            ->when($f3Mode,fn($q)=>$q->whereIn('code',['PEJUANG','FOKUS']))
             ->orderBy('tier')->orderBy('id')->get();
         $user = Auth::user();
         $active = $user && $user->role === 'participant' && $user->status === 'active';
-        $current = $active ? $service->current($user)['plan'] : null;
+        $membership = $active ? $service->current($user) : null;
+        $current = $membership['plan'] ?? null;
+        $currentTitle = $current?->publishedVersion?->title ?? $current?->name;
+        if ($f3Mode && ($membership['active_membership'] ?? null)?->entitlement_version_id) {
+            $currentTitle = \App\Models\MemberPlanVersion::query()->find($membership['active_membership']->entitlement_version_id)?->title ?? $currentTitle;
+        }
         $pending = $active ? PackageUpgradeRequest::query()->where('user_id', $user->id)
             ->where('status', 'pending')->latest('id')->first() : null;
-        return view('pages.packages', compact('catalog','current','pending'));
+        return view('pages.packages', compact('catalog','current','pending','f3Mode','currentTitle'));
     }
 
     private function show(string $page): View

@@ -23,7 +23,8 @@ class MemberTryoutController extends Controller
         $packages=TryoutPackage::query()->where('status','published')->withCount('items')->orderBy('published_at','desc')->get();
         $attempts=TryoutAttempt::query()->where('user_id',$request->user()->id)
             ->with('package:id,code,name')->latest('id')->get()->groupBy('tryout_package_id');
-        return view('member.tryouts.index',compact('packages','attempts'));
+        $entitlementScope = app(\App\Services\MemberEntitlementService::class)->scope($request->user());
+        return view('member.tryouts.index',compact('packages','attempts','entitlementScope'));
     }
 
     public function start(Request $request, TryoutPackage $package, MemberTryoutService $service): RedirectResponse

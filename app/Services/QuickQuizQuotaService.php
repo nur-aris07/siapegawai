@@ -41,6 +41,13 @@ class QuickQuizQuotaService
         $plan = $ownership['plan'];
         $denied['plan_code'] = $plan->code;
         $denied['plan_name'] = $plan->name;
+        if (app(MemberEntitlementService::class)->enabled()) {
+            $grant = $ownership['active_membership'];
+            if (!$grant || $grant->entitlement_version_id) {
+                $version = $grant ? \App\Models\MemberPlanVersion::query()->find($grant->entitlement_version_id) : $plan->publishedVersion;
+                $denied['plan_name'] = $version?->title ?? $plan->name;
+            }
+        }
         $query = QuickQuizQuotaPolicy::query()
             ->where('member_plan_id', $plan->id)
             ->where('scope', 'plan')->where('status', 'active')

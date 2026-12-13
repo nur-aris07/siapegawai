@@ -24,12 +24,16 @@
   <div><span>Urutan</span><strong>{{ $plan->tier }}</strong></div>
   <div><span>Ketersediaan</span><strong>{{ $plan->is_archived ? 'Diarsipkan' : match($plan->availability) { 'requestable' => 'Menerima pengajuan', 'closed' => 'Pengajuan ditutup', default => 'Dalam perencanaan' } }}</strong></div>
 </div>
-<div class="pkg-detail-columns">
+<div class="pkg-detail-columns pkg-detail-flow">
   <section class="admin-v1-panel pkg-detail-panel" aria-labelledby="pkg-published-heading">
     <div class="pkg-detail-section-head"><div><p class="pkg-detail-eyebrow">Informasi yang dilihat publik</p><h2 id="pkg-published-heading">Versi terbit</h2></div>
       <span class="pkg-detail-tag">{{ $published ? 'v'.$published->version_no.' · Terbit' : 'Belum terbit' }}</span></div>
     @if ($published)
       <div class="pkg-detail-copy"><h3>{{ $published->title }}</h3><p>{{ $published->summary }}</p>
+        @if($entitlementEditor && $published->entitlement_terms)
+        <p><strong>Rp{{ number_format($published->entitlement_terms['price_idr'],0,',','.') }}</strong> · {{ $published->entitlement_terms['duration_days'] ? $published->entitlement_terms['duration_days'].' hari' : 'Tanpa batas waktu' }}</p>
+        <p>Hak khusus: {{ count($published->entitlement_terms['qq_ids']) }} QQ · {{ count($published->entitlement_terms['cat_ids']) }} CAT · {{ count($published->entitlement_terms['class_ids'] ?? []) }} Kelas · Penjualan OFF</p>
+        @endif
         <h4>Manfaat pada versi terbit</h4>
         @if (count($published->benefits ?? []))<ul>@foreach($published->benefits as $benefit)<li>{{ $benefit }}</li>@endforeach</ul>
         @else<p class="pkg-hint">Belum ada manfaat deskriptif.</p>@endif
@@ -49,13 +53,16 @@
         @csrf @method('PUT')
         <input type="hidden" name="fingerprint" value="{{ $draftFingerprint }}">
         <label for="pkg-draft-title">Judul tampilan<input id="pkg-draft-title" name="title" maxlength="120" required value="{{ old('title', $draft->title) }}"></label>
-        <label for="pkg-draft-summary">Ringkasan<textarea id="pkg-draft-summary" name="summary" maxlength="2000" rows="5" required>{{ old('summary', $draft->summary) }}</textarea></label>
-        <label for="pkg-draft-benefits">Manfaat deskriptif <span class="pkg-hint">(satu baris per manfaat)</span><textarea id="pkg-draft-benefits" name="benefits" maxlength="2500" rows="7">{{ old('benefits', implode("\n", $draft->benefits ?? [])) }}</textarea></label>
+        <label for="pkg-draft-summary">Ringkasan<textarea id="pkg-draft-summary" name="summary" maxlength="2000" rows="3" required>{{ old('summary', $draft->summary) }}</textarea></label>
+        <label for="pkg-draft-benefits">Manfaat deskriptif <span class="pkg-hint">(satu baris per manfaat)</span><textarea id="pkg-draft-benefits" name="benefits" maxlength="2500" rows="4">{{ old('benefits', implode("\n", $draft->benefits ?? [])) }}</textarea></label>
+        @if($entitlementEditor)
+        @include('admin.packages.entitlement-fields')
+        @endif
         <div class="pkg-modal-buttons"><button type="button" id="pkg-detail-preview-open" class="button button-outline">Pratinjau perubahan</button><button type="submit" class="button button-primary">Simpan draft</button></div>
       </form>
       <section id="pkg-detail-preview" class="pkg-detail-preview" aria-label="Pratinjau perubahan belum tersimpan" hidden>
         <p class="pkg-detail-eyebrow">Pratinjau sementara — belum disimpan</p>
-        <h3 id="pkg-detail-preview-title"></h3><p id="pkg-detail-preview-summary"></p><ul id="pkg-detail-preview-benefits"></ul>
+        <div class="pkg-preview-offer"><div><span class="pkg-detail-eyebrow">{{ $plan->code }} · DRAFT</span><h3 id="pkg-detail-preview-title"></h3><p id="pkg-detail-preview-summary"></p><ul id="pkg-detail-preview-benefits" class="pkg-benefits"></ul></div>@if($entitlementEditor)<div><p class="pkg-offer-price" id="pkg-detail-preview-price"></p><p id="pkg-detail-preview-entitlement"></p><p class="pkg-hint">Konten umum mengikuti kuota dan batas percobaan. Penjualan OFF.</p></div>@endif</div>
       </section>
       <div class="pkg-detail-actions">
         <form method="POST" action="{{ route('admin.packages.publish', $plan) }}" class="pkg-detail-decision" data-pkg-detail-publish>

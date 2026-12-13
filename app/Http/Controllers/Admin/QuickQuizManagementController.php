@@ -110,6 +110,9 @@ class QuickQuizManagementController extends Controller
         $data=$request->validate(array_merge($this->rules(),[
             'code'=>['required','string','max:48','regex:/^[A-Za-z][A-Za-z0-9-]*$/',Rule::unique('quick_quizzes','code')],
         ]));
+        if (app(\App\Services\MemberEntitlementService::class)->enabled()) {
+            $data['entitlement_access']=$request->validate(['entitlement_access'=>['nullable',Rule::in(['general','package'])]])['entitlement_access'] ?? 'general';
+        }
         $quiz=$editor->create($data,$request->user());
         return redirect()->route('admin.quick-quizzes.edit',$quiz)->with('success','Draft Quiz Kilat dibuat; belum dapat dikerjakan peserta.');
     }

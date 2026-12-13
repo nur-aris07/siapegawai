@@ -26,6 +26,7 @@
     <section class="admin-v1-panel admin-v1-form-panel">
       <h2>Identitas dan aturan pengerjaan</h2>
       @if(!$quiz)<label class="admin-v1-field">Kode quiz<input name="code" value="{{ old('code') }}" maxlength="48" pattern="[A-Za-z][A-Za-z0-9-]*" required></label>@endif
+      @if(!$quiz) @include('admin.packages.create-access',['kind'=>'qq']) @endif
       <label class="admin-v1-field">Judul quiz<input name="title" maxlength="180" required value="{{ old('title',$draft?->title ?? '') }}"></label>
       <label class="admin-v1-field">Deskripsi<textarea name="description" rows="3" maxlength="2500">{{ old('description',$draft?->description??'') }}</textarea></label>
       <label class="admin-v1-field">Waktu tiap soal (5–180 detik)<input type="number" min="5" max="180" name="seconds_per_question" required value="{{ old('seconds_per_question',$draft?->seconds_per_question??'') }}"></label>

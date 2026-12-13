@@ -92,6 +92,9 @@ class TryoutManagementController extends Controller
         Gate::authorize('create',TryoutPackage::class);
         $request->merge(['code'=>strtoupper(trim((string)$request->input('code')))]);
         $data=$request->validate($this->payloadRules());
+        if (app(\App\Services\MemberEntitlementService::class)->enabled()) {
+            $data['entitlement_access']=$request->validate(['entitlement_access'=>['nullable',Rule::in(['general','package'])]])['entitlement_access'] ?? 'general';
+        }
         $package=$service->create($data,$request->user());
         return redirect()->route('tryouts.admin.edit',$package)->with('success','Draft tryout dibuat. Pilihan soal belum bisa dikerjakan peserta.');
     }

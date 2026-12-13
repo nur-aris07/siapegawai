@@ -17,7 +17,8 @@ class MemberTryoutService
     {
         return DB::transaction(function () use ($user, $package) {
             // Serialise simultaneous tabs/devices starting the same user's attempts.
-            User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $user = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+            abort_unless($user->role === 'participant' && $user->status === 'active',403);
             $package = TryoutPackage::query()->whereKey($package->id)->lockForUpdate()->firstOrFail();
             if ($package->status !== 'published') {
                 throw ValidationException::withMessages(['tryout' => 'Tryout belum tersedia untuk peserta.']);
@@ -29,6 +30,7 @@ class MemberTryoutService
                 if (now()->gte($active->expires_at)) $this->finishLocked($active);
                 else return $active;
             }
+            app(MemberEntitlementService::class)->assertStart($user,'cat',(int)$package->id);
             $completedCount = TryoutAttempt::query()->where('user_id',$user->id)->where('tryout_package_id',$package->id)->count();
             if ($completedCount >= $package->max_attempts) {
                 throw ValidationException::withMessages(['tryout' => 'Batas percobaan tryout telah tercapai.']);

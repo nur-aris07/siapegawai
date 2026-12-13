@@ -90,6 +90,8 @@ Route::middleware('auth')->group(function () {
     Route::middleware([EnsureActiveAccount::class, EnsureRole::class.':participant'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'participant'])->name('dashboard');
         Route::post('/paket/{plan}/ajukan', [PackageUpgradeController::class, 'store'])->middleware('throttle:5,1')->name('member.packages.request.store');
+        Route::get('/paket/pengajuan', [PackageUpgradeController::class, 'index'])->name('member.packages.requests.index');
+        Route::get('/paket/pengajuan/{upgrade}/konfirmasi', [PackageUpgradeController::class, 'receipt'])->name('member.packages.request.receipt');
         Route::get('/paket/pengajuan/{upgrade}', [PackageUpgradeController::class, 'show'])->name('member.packages.request');
         // ANL-DOMAIN-01: read-only hub; routes for individual domain histories remain intact.
         Route::get('/analisis-kemampuan', [MemberDomainAnalyticsController::class, 'index'])->name('member.analytics.index');
@@ -206,7 +208,12 @@ Route::prefix('admin')->middleware(['auth', EnsureActiveAccount::class, EnsureRo
     Route::post('/paket/urutan', [PackageCatalogController::class, 'saveOrdering'])
         ->middleware('throttle:10,1')->name('admin.packages.ordering.save');
     Route::get('/paket/pengajuan', [PackageCatalogController::class, 'requests'])->name('admin.packages.requests');
+    Route::get('/paket/pengajuan/{upgrade}/konfirmasi', [PackageCatalogController::class, 'receipt'])->name('admin.packages.requests.receipt');
     Route::post('/paket/pengajuan/{upgrade}/keputusan', [PackageCatalogController::class, 'decide'])->middleware('throttle:10,1')->name('admin.packages.requests.decide');
+    Route::get('/program-belajar/klasifikasi', [PackageCatalogController::class, 'contentAccess'])->name('admin.learning.content-access');
+    Route::post('/program-belajar/klasifikasi', [PackageCatalogController::class, 'saveContentAccess'])->middleware('throttle:30,1')->name('admin.learning.content-access.save');
+    Route::get('/paket/akses-konten', [PackageCatalogController::class, 'contentAccess'])->name('admin.packages.content-access');
+    Route::post('/paket/akses-konten', [PackageCatalogController::class, 'saveContentAccess'])->middleware('throttle:30,1')->name('admin.packages.content-access.save');
     Route::get('/paket/{plan}', [PackageCatalogController::class, 'show'])->name('admin.packages.show');
     Route::post('/paket/{plan}/pratinjau', [PackageCatalogController::class, 'preview'])->middleware('throttle:30,1')->name('admin.packages.preview');
     Route::put('/paket/{plan}/draft', [PackageCatalogController::class, 'updateDraft'])->middleware('throttle:20,1')->name('admin.packages.draft.update');

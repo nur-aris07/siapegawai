@@ -52,7 +52,7 @@ class SiapegawaiAdminNavigationTest extends TestCase
     {
         $items = AdminNavigation::forUser($this->admin('operational_admin'), 'questions.import.show');
         $routes = $this->flatten($items);
-        foreach (['admin.packages.index', 'admin.qq-quota.index', 'admin.site-settings.index', 'admin.account-emails.index'] as $forbidden) {
+        foreach (['admin.packages.requests','admin.packages.index', 'admin.qq-quota.index', 'admin.site-settings.index', 'admin.account-emails.index'] as $forbidden) {
             $this->assertArrayNotHasKey($forbidden, $routes);
         }
         $this->assertArrayHasKey('questions.import.index', $routes);
@@ -84,7 +84,8 @@ class SiapegawaiAdminNavigationTest extends TestCase
             'admin.classes.monitoring.show'=>'admin.classes.index',
             'admin.class-practices.create'=>'admin.classes.index',
             'admin.class-practices.edit'=>'admin.classes.index',
-            'admin.packages.requests'=>'admin.packages.index',
+            'admin.packages.requests'=>'admin.packages.requests',
+            'admin.packages.requests.decide'=>'admin.packages.requests',
             'admin.qq-quota.index'=>'admin.qq-quota.index',
             'admin.site-settings.preview'=>'admin.site-settings.index',
             'admin.account-emails.preview'=>'admin.account-emails.index',

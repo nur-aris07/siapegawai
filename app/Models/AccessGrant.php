@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AccessGrant extends Model
 {
-    protected $fillable = ['user_id', 'grant_type', 'resource_type', 'resource_id', 'starts_at', 'ends_at', 'status', 'granted_by', 'revoke_reason'];
+    protected $fillable = ['user_id', 'grant_type', 'resource_type', 'resource_id', 'starts_at', 'ends_at', 'status', 'granted_by', 'revoke_reason','entitlement_version_id'];
 
     public function user(): BelongsTo { return $this->belongsTo(User::class); }
 

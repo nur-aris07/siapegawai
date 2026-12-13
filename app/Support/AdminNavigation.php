@@ -19,6 +19,7 @@ final class AdminNavigation
             ['type' => 'group', 'id' => 'people', 'label' => 'Peserta & Registrasi', 'icon' => 'users', 'items' => [
                 ['label' => 'Registrasi Peserta', 'icon' => 'users', 'route' => 'registration.index', 'matches' => ['registration.*']],
                 ['label' => 'Direktori Peserta', 'icon' => 'users', 'route' => 'admin.participants.index', 'matches' => ['admin.participants.*']],
+                ['label' => 'Pengajuan Paket', 'icon' => 'clipboard', 'route' => 'admin.packages.requests', 'matches' => ['admin.packages.requests*'], 'role' => 'superadmin'],
             ]],
             ['type' => 'group', 'id' => 'questions', 'label' => 'Bank Soal', 'icon' => 'book', 'items' => [
                 ['label' => 'Bank Soal', 'icon' => 'book', 'route' => 'questions.admin.index', 'matches' => ['questions.admin.*']],
@@ -29,9 +30,10 @@ final class AdminNavigation
                 ['label' => 'Template Tryout', 'icon' => 'clipboard', 'route' => 'tryouts.admin.index', 'matches' => ['tryouts.admin.*']],
                 ['label' => 'Quiz Kilat', 'icon' => 'clipboard', 'route' => 'admin.quick-quizzes.index', 'matches' => ['admin.quick-quizzes.*']],
                 ['label' => 'Kelas & Materi', 'icon' => 'book', 'route' => 'admin.classes.index', 'matches' => ['admin.classes.*', 'admin.class-practices.*']],
+                ['label' => 'Klasifikasi Konten', 'icon' => 'clipboard', 'route' => 'admin.learning.content-access', 'matches' => ['admin.learning.content-access*'], 'role' => 'superadmin', 'qa_only' => true],
             ]],
             ['type' => 'group', 'id' => 'packages', 'label' => 'Paket & Kuota', 'icon' => 'package', 'items' => [
-                ['label' => 'Katalog Paket', 'icon' => 'book', 'route' => 'admin.packages.index', 'matches' => ['admin.packages.*'], 'role' => 'superadmin'],
+                ['label' => 'Katalog Paket', 'icon' => 'book', 'route' => 'admin.packages.index', 'matches' => ['admin.packages.index','admin.packages.store','admin.packages.show','admin.packages.ordering*','admin.packages.preview','admin.packages.draft.*','admin.packages.revision','admin.packages.publish','admin.packages.discard','admin.packages.availability','admin.packages.content-access*'], 'role' => 'superadmin'],
                 ['label' => 'Manfaat Quiz Kilat', 'icon' => 'clipboard', 'route' => 'admin.qq-quota.index', 'matches' => ['admin.qq-quota.*'], 'role' => 'superadmin'],
             ]],
             ['type' => 'group', 'id' => 'system', 'label' => 'Pengaturan Sistem', 'icon' => 'settings', 'items' => [
@@ -55,6 +57,7 @@ final class AdminNavigation
                     if (($item['role'] ?? null) && $item['role'] !== $user->role) {
                         continue;
                     }
+                    if (($item['qa_only'] ?? false) && !app(\App\Services\MemberEntitlementService::class)->enabled()) continue;
                     $item['active'] = self::matches($routeName, $item['matches']);
                     $visible[] = $item;
                 }

@@ -15,5 +15,8 @@
   <section class="admin-v1-panel"><h2>Kategori & topik</h2><p>Atur jalur materi TWK, TIU, TKP dan SKB.</p><a class="admin-v1-inline-link" href="{{ route('subjects.admin.index') }}">Kelola kategori materi</a></section>
   <section class="admin-v1-panel"><h2>Template tryout</h2><p>Pilih dan kunci versi soal untuk paket ujian. Peserta aktif dapat mengerjakan template yang diterbitkan; hasil tersimpan di MySQL.</p><a class="admin-v1-inline-link" href="{{ route('tryouts.admin.index') }}">Susun template tryout</a></section>
 </div>
-<p class="admin-v1-footnote">Kelas, paket berlangganan, pengaturan superadmin, dan MFA admin belum tersedia pada rilis ini. Jangan gunakan aplikasi sebagai layanan produksi sebelum kontrol keamanan rilis terpenuhi.</p>
+@if($pendingPackageCount !== null)
+<section class="admin-v1-panel admin-v1-dashboard-requests"><h2>Pengajuan paket</h2><p><strong>{{ $pendingPackageCount }}</strong> menunggu keputusan. Verifikasi pembayaran dilakukan di luar aplikasi.</p><a class="admin-v1-inline-link" href="{{ route('admin.packages.requests',['status'=>'pending']) }}">Tinjau antrean pengajuan →</a></section>
+@endif
+<p class="admin-v1-footnote">Jangan gunakan aplikasi sebagai layanan produksi sebelum kontrol keamanan rilis terpenuhi.</p>
 @endsection

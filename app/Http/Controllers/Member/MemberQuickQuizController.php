@@ -27,7 +27,8 @@ class MemberQuickQuizController extends Controller
         $quotaToday = $quota->remaining($request->user());
         $active = QuickQuizAttempt::query()->where('user_id',$request->user()->id)->where('status','active')->when($pilot->enabled(),fn($q)=>$pilot->scopeAttempts($q,$request->user()))
             ->with('version.quiz')->latest('id')->first();
-        return view('member.quick-quizzes.index',compact('quizzes','quotaToday','active'));
+        $entitlementScope = app(\App\Services\MemberEntitlementService::class)->scope($request->user());
+        return view('member.quick-quizzes.index',compact('quizzes','quotaToday','active','entitlementScope'));
     }
 
     public function show(Request $request, QuickQuiz $quiz, QuickQuizQuotaService $quota): View
@@ -35,6 +36,7 @@ class MemberQuickQuizController extends Controller
         abort_unless($quiz->status==='published' && $quiz->currentVersion?->status==='published',404);
         $pilot=app(\App\Services\PilotAccessService::class);
         if ($pilot->enabled()) { abort_unless($pilot->canStart($request->user()),403); abort_unless((int)$quiz->current_version_id===$pilot->version(),404); }
+        app(\App\Services\MemberEntitlementService::class)->assertStart($request->user(),'qq',(int)$quiz->id);
         $quiz->load('currentVersion');
         $count=$quiz->currentVersion->items()->count();
         $quotaToday=$quota->remaining($request->user());

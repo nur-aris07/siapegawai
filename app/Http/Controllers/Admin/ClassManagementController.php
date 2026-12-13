@@ -34,13 +34,19 @@ class ClassManagementController extends Controller
             'syllabus'=>['nullable','string','max:6000'],
             'capacity'=>['nullable','integer','min:1','max:100000'],
         ]);
-        $class=DB::transaction(function () use ($data,$request): LearningClass {
+        $access=null;
+        if (app(\App\Services\MemberEntitlementService::class)->enabled()) {
+            $access=$request->validate(['entitlement_access'=>['nullable',Rule::in(['general','package','enrollment'])]])['entitlement_access'] ?? 'general';
+            if ($access!=='enrollment' && isset($data['capacity'])) throw ValidationException::withMessages(['capacity'=>'Kapasitas hanya untuk kelas enrollment manual.']);
+        }
+        $class=DB::transaction(function () use ($data,$request,$access): LearningClass {
             $class=LearningClass::query()->create([
                 ...$data,
                 'slug'=>Str::limit(Str::slug($data['title']),130,'').'-'.Str::lower(Str::random(8)),
                 'status'=>'draft','created_by'=>$request->user()->id,
             ]);
-            $this->audit($request,'class.created','class',$class->id,null,['status'=>'draft']);
+            if ($access!==null) $class->forceFill(['entitlement_access'=>$access])->save();
+            $this->audit($request,'class.created','class',$class->id,null,['status'=>'draft']+($access!==null?['access'=>$access]:[]));
             return $class;
         },3);
         return redirect()->route('admin.classes.edit',$class)->with('success','Kelas draft dibuat. Tambahkan materi sebelum membukanya.');
@@ -72,6 +78,9 @@ class ClassManagementController extends Controller
             }
             if ($data['status']==='draft' && $locked->enrollments()->where('status','active')->exists()) {
                 throw ValidationException::withMessages(['status'=>'Kelas yang sudah memiliki peserta aktif tidak bisa dikembalikan ke draft.']);
+            }
+            if (isset($data['capacity']) && app(\App\Services\MemberEntitlementService::class)->enabled() && $locked->entitlement_access!=='enrollment') {
+                throw ValidationException::withMessages(['capacity'=>'Ubah klasifikasi ke enrollment manual sebelum mengatur kapasitas.']);
             }
             if (isset($data['capacity']) && $data['capacity'] < $locked->enrollments()->where('status','active')->count()) {
                 throw ValidationException::withMessages(['capacity'=>'Kapasitas tidak boleh lebih kecil dari jumlah peserta aktif.']);

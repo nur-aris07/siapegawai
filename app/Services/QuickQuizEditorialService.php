@@ -78,13 +78,16 @@ class QuickQuizEditorialService
     {
         return DB::transaction(function () use ($data,$actor) {
             $quiz=QuickQuiz::query()->create(['code'=>strtoupper(trim($data['code'])),'status'=>'draft','created_by'=>$actor->id]);
+            if (isset($data['entitlement_access']) && app(MemberEntitlementService::class)->enabled()) {
+                $quiz->forceFill(['entitlement_access'=>$data['entitlement_access']])->save();
+            }
             $draft=$quiz->versions()->create([
                 'version_number'=>1,'status'=>'draft','title'=>trim($data['title']),
                 'description'=>trim((string)($data['description']??'')) ?: null,
                 'seconds_per_question'=>$data['seconds_per_question'],
             ]);
             $this->replaceItems($draft,$data['version_ids']??[]);
-            $this->audit($actor,'qq.create',$quiz,[],['draft_version'=>1,'items'=>$draft->items()->count()]);
+            $this->audit($actor,'qq.create',$quiz,[],['draft_version'=>1,'items'=>$draft->items()->count()]+(isset($data['entitlement_access'])?['access'=>$data['entitlement_access']]:[]));
             return $quiz;
         },3);
     }

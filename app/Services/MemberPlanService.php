@@ -45,6 +45,9 @@ class MemberPlanService
                 throw ValidationException::withMessages(['member_plan_id' => 'Paket hanya dapat ditetapkan untuk peserta aktif.']);
             }
             $newPlan = MemberPlan::query()->findOrFail($newPlan->id);
+            if ($newPlan->code === MemberEntitlementService::FOCUS) {
+                throw ValidationException::withMessages(['member_plan_id' => 'Paket Fokus hanya melalui quote QA yang terverifikasi.']);
+            }
             $before = $this->current($participant, null, true);
             $now = now();
             $existing = AccessGrant::query()->where('user_id', $participant->id)

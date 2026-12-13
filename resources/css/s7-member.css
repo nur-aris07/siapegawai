@@ -490,3 +490,12 @@
 .shell-participant .qq-result-distribution .qq-bar-correct{fill:#2f765a}
 .shell-participant .qq-result-distribution .qq-bar-wrong{fill:#b44b42}
 .shell-participant .qq-result-distribution .qq-bar-timeout{fill:#b98635}
+
+/* F3 membership information is a secondary workspace summary, not a hero. */
+.shell-participant .participant-home-account{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.shell-participant .participant-home-account>div{padding:18px 20px;border:1px solid #e2e4e7;border-radius:5px;min-width:0;background:#f7f7f5;border-left:3px solid #b88928}
+.shell-participant .participant-home-account h2{font-size:20px;line-height:1.35;letter-spacing:-.025em;margin:5px 0 6px;color:#0b1b40}
+.shell-participant .participant-home-account p{font-size:13px;line-height:1.55;color:#596575;margin:4px 0}
+.shell-participant .participant-home-account .text-link{display:inline-block;font-size:13px;margin:9px 12px 0 0}
+.participant-request-status--pending{color:#75511a}.participant-request-status--completed{color:#215c41}.participant-request-status--rejected{color:#963b33}
+@media(max-width:680px){.shell-participant .participant-home-account{grid-template-columns:minmax(0,1fr)}}

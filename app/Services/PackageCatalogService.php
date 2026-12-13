@@ -20,7 +20,7 @@ class PackageCatalogService
     public function fingerprint(MemberPlanVersion $version): string
     {
         return hash('sha256', json_encode([$version->id, $version->status, $version->title,
-            $version->summary, $version->benefits, $version->updated_at?->toISOString()], JSON_THROW_ON_ERROR));
+            $version->summary, $version->benefits, $version->entitlement_terms ?? null, $version->updated_at?->toISOString()], JSON_THROW_ON_ERROR));
     }
 
     /** Benefits are editorial copy, never interpreted as access controls. */
@@ -67,6 +67,7 @@ class PackageCatalogService
         $this->manager($actor);
         return DB::transaction(function () use ($actor, $data): MemberPlan {
             $code = strtoupper($data['code']);
+            if ($code === MemberEntitlementService::FOCUS) abort_unless(app(MemberEntitlementService::class)->enabled(),403);
             if (MemberPlan::query()->where('code', $code)->exists()) {
                 throw ValidationException::withMessages(['code' => 'Kode paket sudah digunakan.']);
             }
@@ -105,7 +106,7 @@ class PackageCatalogService
             $next = (int) $plan->versions()->max('version_no') + 1;
             $draft = $plan->versions()->create(['version_no' => $next, 'title' => $published->title,
                 'summary' => $published->summary, 'benefits' => $published->benefits,
-                'status' => 'draft', 'created_by' => $actor->id]);
+                'status' => 'draft', 'created_by' => $actor->id] + ($published->entitlement_terms ? ['entitlement_terms'=>$published->entitlement_terms] : []));
             $this->audit($actor, 'package.revision_start', $plan, ['published' => $published->version_no], ['draft' => $next]);
             return $draft;
         }, 3);
@@ -123,7 +124,9 @@ class PackageCatalogService
             $before = ['version' => $draft->version_no, 'title' => $draft->title];
             $benefits = $this->benefitLines($data['benefits'] ?? '');
             $this->guardCapabilityClaims($plan, $data['summary'], $benefits);
-            $draft->update(['title' => $data['title'], 'summary' => $data['summary'], 'benefits' => $benefits]);
+            $terms = [];
+            if (array_key_exists('price_idr',$data)) $terms['entitlement_terms'] = app(MemberEntitlementService::class)->terms($plan,$data);
+            $draft->update(['title' => $data['title'], 'summary' => $data['summary'], 'benefits' => $benefits] + $terms);
             $this->audit($actor, 'package.draft_update', $plan, $before, ['version' => $draft->version_no, 'title' => $draft->title]);
             return $draft;
         }, 3);
@@ -140,6 +143,12 @@ class PackageCatalogService
                 throw ValidationException::withMessages(['fingerprint' => 'Draft berubah. Pratinjau ulang sebelum terbit.']);
             }
             $this->guardCapabilityClaims($plan, $draft->summary, $draft->benefits ?? []);
+            $entitlement = app(MemberEntitlementService::class);
+            if ($entitlement->enabled() && $entitlement->managed($plan)) {
+                $entitlement->terms($plan,$draft->entitlement_terms ?? []);
+            } elseif ($plan->code === MemberEntitlementService::FOCUS || $draft->entitlement_terms) {
+                throw ValidationException::withMessages(['package'=>'Konfigurasi F3 hanya untuk QA terisolasi.']);
+            }
             $old = $plan->published_version_id;
             $draft->update(['status' => 'published', 'published_at' => now()]);
             if ($old) $plan->versions()->whereKey($old)->update(['status' => 'superseded']);
@@ -164,6 +173,9 @@ class PackageCatalogService
         $this->manager($actor);
         DB::transaction(function () use ($actor, $plan, $availability): void {
             $plan = MemberPlan::query()->lockForUpdate()->findOrFail($plan->id);
+            if ($plan->code === MemberEntitlementService::FOCUS && $availability === 'requestable') {
+                throw ValidationException::withMessages(['availability'=>'Penjualan Paket Fokus belum dibuka.']);
+            }
             if ($availability === 'requestable' && (!$plan->published_version_id || $plan->is_archived)) {
                 throw ValidationException::withMessages(['availability' => 'Terbitkan informasi dan pulihkan paket sebelum membuka pengajuan.']);
             }
