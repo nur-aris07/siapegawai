@@ -109,7 +109,7 @@
     <div class="qq-analytics-section-head"><div><span class="workspace-label">DATA RINCI</span><h2 id="qq-analytics-details-heading">Rincian kategori &amp; topik</h2></div></div>
     <p class="qq-analytics-intro">Tabel berikut sengaja diringkas. Buka kategori/topik sesuai kebutuhan, lalu cari, urutkan dengan header, atau pindah halaman.</p>
     <details class="qq-analytics-disclosure">
-        <summary><span>Menurut kategori saat terbit</span><small>{{ $subjects->count() }} kategori</small></summary>
+        <summary><svg class="sg-disclosure-chevron" aria-hidden="true"><use href="#ic-chevron-right"/></svg><span>Menurut kategori saat terbit</span><small>{{ $subjects->count() }} kategori</small></summary>
         <div class="qq-analytics-data" data-qq-analytics-grid>
             <div class="qq-analytics-controls" hidden>
                 <label>Cari kategori <input type="search" data-qq-search placeholder="Ketik nama kategori" autocomplete="off"></label>
@@ -128,7 +128,7 @@
         </div>
     </details>
     <details class="qq-analytics-disclosure">
-        <summary><span>Menurut topik saat terbit</span><small>{{ $topics->count() }} topik</small></summary>
+        <summary><svg class="sg-disclosure-chevron" aria-hidden="true"><use href="#ic-chevron-right"/></svg><span>Menurut topik saat terbit</span><small>{{ $topics->count() }} topik</small></summary>
         <div class="qq-analytics-data" data-qq-analytics-grid>
             <div class="qq-analytics-controls" hidden>
                 <label>Cari topik <input type="search" data-qq-search placeholder="Ketik kategori atau topik" autocomplete="off"></label>

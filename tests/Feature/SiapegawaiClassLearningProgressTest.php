@@ -72,11 +72,11 @@ class SiapegawaiClassLearningProgressTest extends TestCase
         $this->assertSame(1, LearningMaterialProgress::query()->where('user_id', $member->id)->count());
         $this->get(route('member.classes.show', $class))->assertOk()
             ->assertSee('1 dari 2 materi selesai')->assertSee('50% selesai');
-        $this->get(route('member.classes.index'))->assertOk()->assertSee('1 dari 2 materi');
+        $this->get(route('member.classes.index'))->assertOk()->assertSee('1/2 materi selesai')->assertSee('1 dari 2 materi selesai');
 
         $this->actingAs($second)->get(route('member.classes.show', $class))
             ->assertOk()->assertSee('0 dari 2 materi selesai');
-        $this->get(route('member.classes.index'))->assertOk()->assertSee('0 dari 2 materi');
+        $this->get(route('member.classes.index'))->assertOk()->assertSee('0/2 materi selesai')->assertSee('0 dari 2 materi selesai');
     }
 
     public function test_draft_wrong_class_missing_enrollment_and_revoked_enrollment_cannot_mark(): void

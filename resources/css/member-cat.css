@@ -110,3 +110,27 @@
 .member-result-summary>div{border-top-color:var(--sg-semantic-color-action-primary)}
 .member-review-item{border-color:var(--sg-semantic-color-border-decorative);overflow-wrap:anywhere}
 @media(max-width:600px){.member-result-summary{gap:12px;margin-top:18px}.member-result-summary>div{padding:12px 0}.member-review-item{padding:16px 0}}
+
+/* F6 shared pinned assessment review: scoped to review and result entry. */
+.f6-review{min-width:0;overflow-wrap:anywhere}
+.f6-review h2{font-size:1.2rem;font-weight:700;margin:0 0 .6rem}
+.f6-review-progress,.f6-review-topics{border:1px solid var(--sg-semantic-color-border-decorative);border-radius:12px;padding:1rem;margin:1rem 0;background:var(--sg-semantic-color-surface-paper)}
+.f6-review-progress progress{width:100%;height:10px;accent-color:var(--sg-semantic-color-action-primary)}
+.f6-review-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;align-items:start}
+.f6-review-main,.f6-review-topics{min-width:0}
+.f6-review-filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.f6-review-filters a{display:inline-flex;gap:.4rem;align-items:center;min-height:44px;padding:.5rem .8rem;border:1px solid var(--sg-semantic-color-border-decorative);border-radius:8px;text-decoration:none}
+.f6-review-filters a[aria-current=page]{background:var(--sg-semantic-color-action-primary);color:#fff}
+.f6-review-card-heading,.f6-review-state,.f6-result-entry{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+.f6-review-card-heading{margin-bottom:.75rem}
+.f6-review-state{justify-content:flex-start;margin-top:1rem}
+.f6-topic-link{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--sg-semantic-color-border-decorative);text-decoration:none;color:inherit}
+.f6-topic-link small{display:block;color:inherit}.f6-topic-link[aria-current=page]{font-weight:700;text-decoration:underline}
+.f6-review a:focus-visible,.f6-review button:focus-visible{outline:2px solid var(--sg-semantic-color-action-primary);outline-offset:3px}
+.f6-result-entry{margin:1.5rem 0}.f6-result-entry p{margin:.25rem 0}.f6-result-entry>div{flex:1 1 240px;min-width:0}
+@media(min-width:1024px){.f6-review-grid{grid-template-columns:minmax(0,1.75fr) minmax(250px,1fr)}.f6-review-topics{margin:0}}
+
+/* F6 R2 unified result/review: quiet repeated controls and responsive jumps. */
+.f6-review .f6-review-state .button{width:auto;max-width:100%;min-height:44px;white-space:normal;text-align:left;justify-content:flex-start}
+.f6-review-grid{scroll-margin-top:24px}
+@media(min-width:1024px){.f6-review .f6-mobile-jump{display:none}}

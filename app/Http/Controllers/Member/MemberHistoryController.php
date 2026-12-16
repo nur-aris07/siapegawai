@@ -38,8 +38,11 @@ class MemberHistoryController extends Controller
             ->where('expires_at', '>', now())
             ->with('package:id,code,name')
             ->latest('id')
-            ->get();
-        $history = (clone $finished)
+            ->paginate(12,['*'],'active_page')->withQueryString();
+        $historyQuery = clone $finished;
+        $historyStatus=\App\Services\ParticipantCatalog::history($request,$historyQuery,['selesai'=>'completed','waktu-habis'=>'timed_out']);
+        $historyOptions=['semua'=>'Semua hasil','selesai'=>'Selesai','waktu-habis'=>'Waktu habis'];
+        $history = $historyQuery
             ->with('package:id,code,name,status')
             ->orderByDesc('finished_at')
             ->orderByDesc('id')
@@ -50,6 +53,6 @@ class MemberHistoryController extends Controller
 
         $subjectAnalysis = $analysis->forUser($userId);
 
-        return view('member.tryouts.history', compact('metrics', 'active', 'history', 'hasMoreExpired', 'subjectAnalysis'));
+        return view('member.tryouts.history', compact('metrics', 'active', 'history', 'hasMoreExpired', 'subjectAnalysis','historyStatus','historyOptions'));
     }
 }

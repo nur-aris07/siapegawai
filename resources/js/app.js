@@ -1,5 +1,6 @@
 import { adminActionLink } from './ui/admin-actions.js';
 import './f5-assessment-mobile.js';
+import './ui/back-to-top.js';
 /* Siapegawai frontend interactions. No inline handlers, styles or unsafe HTML. */
 import { notify as toast } from './ui/notify.js';
 toast.init(document.getElementById('notification-region'));

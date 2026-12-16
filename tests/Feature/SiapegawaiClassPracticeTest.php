@@ -83,6 +83,41 @@ class SiapegawaiClassPracticeTest extends TestCase
         ]);
     }
 
+    public function test_participant_practice_intro_and_history_use_localized_status_and_resume_priority(): void
+    {
+        [$admin,$class,$material,$question,$practice]=$this->prepare(3);
+        $user=$this->actor();
+        $this->enroll($class,$user,$admin);
+        $this->actingAs($user)->get(route('member.class-practices.show',[$class,$practice]))
+            ->assertOk()->assertSeeInOrder(['Jumlah soal','Durasi','Batas percobaan','Petunjuk pengerjaan','Mulai latihan','Riwayat percobaan']);
+        $start=route('member.class-practices.start',[$class,$practice]);
+        $this->post($start)->assertRedirect();
+        $completed=ClassPracticeAttempt::query()->where('user_id',$user->id)->latest('id')->firstOrFail();
+        $this->post(route('member.class-practices.submit',[$class,$completed]))->assertRedirect();
+        $this->post($start)->assertRedirect();
+        $expired=ClassPracticeAttempt::query()->where('user_id',$user->id)->latest('id')->firstOrFail();
+        $expired->update(['expires_at'=>now()->subSecond()]);
+        $this->get(route('member.class-practices.take',[$class,$expired]))->assertRedirect();
+        $this->post($start)->assertRedirect();
+        $active=ClassPracticeAttempt::query()->where('user_id',$user->id)->latest('id')->firstOrFail();
+        $this->assertSame('timed_out',$expired->fresh()->status);
+        $before=ClassPracticeAttempt::query()->where('user_id',$user->id)->orderBy('id')->get()->toArray();
+        foreach ([route('member.class-practices.index',$class),route('member.class-practices.show',[$class,$practice])] as $url) {
+            $this->get($url)->assertOk()->assertSee('Sedang dikerjakan')->assertSee('Selesai')->assertSee('Waktu habis')
+                ->assertSee('Hasil & ulasan')->assertSee('Lanjutkan sesi')->assertDontSee('in_progress')->assertDontSee('completed')->assertDontSee('timed_out')
+                ->assertSee(route('member.class-practices.result',[$class,$completed]))
+                ->assertSee(route('member.class-practices.take',[$class,$active]));
+        }
+        $listing = $this->get(route('member.class-practices.index',$class))->assertOk();
+        $document = new \DOMDocument(); @$document->loadHTML($listing->getContent(), LIBXML_NONET);
+        $xpath = new \DOMXPath($document);
+        $resume = $xpath->query('//a[@data-class-continue and @data-sg-variant="primary"]');
+        $this->assertSame(1,$resume->length);
+        $this->assertSame(route('member.class-practices.take',[$class,$active]),$resume->item(0)->getAttribute('href'));
+        $this->assertSame(3,$xpath->query('//article[contains(concat(" ",normalize-space(@class)," ")," class-practice-attempt ")]/a[contains(concat(" ",normalize-space(@class)," ")," sg-action-link ")]')->length);
+        $this->assertSame($before,ClassPracticeAttempt::query()->where('user_id',$user->id)->orderBy('id')->get()->toArray());
+    }
+
     public function test_admin_can_publish_pinned_questions_and_archive_without_deleting_history(): void
     {
         [$admin,$class,$material,$question,$practice]=$this->prepare();

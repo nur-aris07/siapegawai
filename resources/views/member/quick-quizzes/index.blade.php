@@ -6,22 +6,15 @@
 @include('member.quick-quizzes.partials.quota')
 <nav class="qq-analytics-page-links qq-analytics-entry-links" aria-label="Navigasi hasil Quiz Kilat">
     @unless(config('pilot.mode'))
-    <a class="qq-analytics-action" href="{{ route('member.quick-quizzes.analytics') }}">Analisis Quiz Kilat →</a>
+    <x-sg.button variant="secondary" :href="route('member.quick-quizzes.analytics')">Analisis Quiz Kilat →</x-sg.button>
     @endunless
-    <a class="qq-analytics-action qq-analytics-action--secondary" href="{{ route('member.quick-quizzes.history') }}">Lihat riwayat Quiz Kilat →</a>
+    <x-sg.button variant="secondary" :href="route('member.quick-quizzes.history')">Lihat riwayat Quiz Kilat →</x-sg.button>
 </nav>
 @if($active)
-<section class="workspace-note qq-notice"><strong>Ada sesi yang dapat dilanjutkan</strong><p>{{ $active->version?->title }} · v{{ $active->version?->version_number }}. Membuka sesi yang sama tidak memotong kuota lagi.</p><a class="button button-primary" href="{{ route('member.quick-quizzes.take',$active) }}">Lanjutkan sesi →</a></section>
+<x-member.active-session-band heading-id="qq-active-title">
+    <x-member.active-session-row :title="$active->version?->title ?? 'Quiz Kilat'" :meta="'v'.$active->version?->version_number" note="Membuka sesi yang sama tidak memotong kuota lagi." :href="route('member.quick-quizzes.take',$active)" />
+</x-member.active-session-band>
 @endif
-@if($quizzes->isEmpty())
-<section class="workspace-note"><strong>Belum ada Quiz Kilat terbit</strong><p>Admin belum membuka quiz untuk peserta.</p></section>
-@else
-<div class="workspace-lines qq-list">
-@foreach($quizzes as $quiz)
-<article class="workspace-line"><div><span class="workspace-label">{{ $quiz->code }} · V{{ $quiz->currentVersion->version_number }}</span><h2>{{ $quiz->currentVersion->title }}</h2><p>{{ $quiz->currentVersion->description }}</p><p>{{ $quiz->currentVersion->items_count }} soal · {{ $quiz->currentVersion->seconds_per_question }} detik per soal</p></div>@if(app(\App\Services\MemberEntitlementService::class)->allows($entitlementScope,'qq',(int)$quiz->id,$quiz->entitlement_access))<a class="text-link" href="{{ route('member.quick-quizzes.show',$quiz) }}">Lihat detail →</a>@else<div><span class="state-tag">Akses terkunci</span><p><a class="text-link" href="{{ route('page.paket') }}">Lihat paket →</a></p></div>@endif</article>
-@endforeach
-</div>
-{{ $quizzes->links() }}
-@endif
+@include('member.partials.catalog-groups',['catalogRow'=>'member.quick-quizzes.catalog-row'])
 <p class="member-disclaimer">Skor Quiz Kilat adalah persentase jawaban benar, bukan skor CAT resmi. Pemakaian kuota berlaku bersama untuk seluruh judul.</p>
 @endsection

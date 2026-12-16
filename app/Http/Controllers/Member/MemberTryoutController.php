@@ -7,6 +7,8 @@ use App\Models\TryoutPackage;
 use App\Services\MemberTryoutService;
 use App\Services\MemberSubjectAnalysisService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Response;
+use App\Services\AssessmentReviewService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,11 +22,19 @@ class MemberTryoutController extends Controller
 
     public function index(Request $request): View
     {
-        $packages=TryoutPackage::query()->where('status','published')->withCount('items')->orderBy('published_at','desc')->get();
-        $attempts=TryoutAttempt::query()->where('user_id',$request->user()->id)
-            ->with('package:id,code,name')->latest('id')->get()->groupBy('tryout_package_id');
-        $entitlementScope = app(\App\Services\MemberEntitlementService::class)->scope($request->user());
-        return view('member.tryouts.index',compact('packages','attempts','entitlementScope'));
+        $user = $request->user();
+        $entitlement = app(\App\Services\MemberEntitlementService::class);
+        $query = TryoutPackage::query()->where('status','published')->withCount('items')->orderByDesc('published_at')->orderByDesc('id');
+        [$available,$locked] = \App\Services\ParticipantCatalog::access($query,$entitlement->scope($user),'cat');
+        $data = \App\Services\ParticipantCatalog::pages($request,$available,$locked,fn($q,$term) => $q->where(fn($p) => $p->where(fn($n)=>\App\Services\ParticipantCatalog::match($n,'name',$term))->orWhere(fn($n)=>\App\Services\ParticipantCatalog::match($n,'code',$term))));
+        $owned = TryoutAttempt::query()->where('user_id',$user->id);
+        $active = (clone $owned)->where('status','in_progress')->where('expires_at','>',now())->with('package:id,code,name')->latest('id')->paginate(12,['*'],'active_page')->withQueryString();
+        $ids = $data['catalogAvailable']->getCollection()->modelKeys();
+        $counts = (clone $owned)->whereIn('tryout_package_id',$ids)->selectRaw('tryout_package_id, COUNT(*) AS total')->groupBy('tryout_package_id')->pluck('total','tryout_package_id');
+        $activeIds = (clone $owned)->whereIn('tryout_package_id',$ids)->where('status','in_progress')->where('expires_at','>',now())->selectRaw('tryout_package_id, MAX(id) AS attempt_id')->groupBy('tryout_package_id')->pluck('attempt_id','tryout_package_id');
+        $recent = [];
+        foreach ($ids as $id) $recent[$id] = (clone $owned)->where('tryout_package_id',$id)->where(fn($q)=>$q->where('status','!=','in_progress')->orWhere('expires_at','<=',now()))->latest('id')->limit(2)->get();
+        return view('member.tryouts.index',$data+compact('active','counts','activeIds','recent'));
     }
 
     public function start(Request $request, TryoutPackage $package, MemberTryoutService $service): RedirectResponse
@@ -64,15 +74,15 @@ class MemberTryoutController extends Controller
         return redirect()->route('member.tryouts.result',$attempt)->with('success','Jawaban tryout telah dikumpulkan.');
     }
 
-    public function result(Request $request, TryoutAttempt $attempt, MemberTryoutService $service, MemberSubjectAnalysisService $analysis): View|RedirectResponse
+    public function result(Request $request, TryoutAttempt $attempt, MemberTryoutService $service, MemberSubjectAnalysisService $analysis, AssessmentReviewService $review): Response|RedirectResponse
     {
         $this->owned($request,$attempt);
         $attempt=$service->expire($attempt);
         if ($attempt->status === 'in_progress') return redirect()->route('member.tryouts.take',$attempt);
-        $attempt->load('package');
-        $items=$attempt->package->items()->with(['version.options','version.media','version.question'])->get();
-        $answers=$attempt->answers()->get()->keyBy('tryout_package_item_id');
-        $subjectAnalysis = $analysis->forAttempt($attempt);
-        return view('member.tryouts.result',compact('attempt','items','answers','subjectAnalysis'));
+        $filter = $request->query('filter'); $topic = $request->query('topic');
+        $data = $review->overview($attempt,(int)$request->user()->id,null,is_string($filter) ? $filter : 'semua',is_string($topic) ? $topic : null);
+        $data['subjectAnalysis'] = $analysis->forAttempt($attempt);
+        $data['routePrefix'] = 'member.tryouts'; $data['routeParams'] = ['attempt'=>$attempt];
+        return response()->view('member.tryouts.result',$data)->header('Cache-Control','private, no-store')->header('X-Robots-Tag','noindex, nofollow, noarchive');
     }
 }

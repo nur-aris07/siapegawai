@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\{LearningMaterial, LearningMaterialProgress, QuickQuiz, QuickQuizAttempt, TryoutAttempt, User};
+use App\Models\{ClassPracticeAttempt, LearningMaterial, LearningMaterialProgress, QuickQuiz, QuickQuizAttempt, TryoutAttempt, User};
 use Carbon\CarbonImmutable;
 
 /** Read-only, participant-owned projection of the existing learning domains. */
@@ -65,6 +65,21 @@ final class MemberDashboardService
                 'topics'=>$overview['topics']->filter(fn ($t) => $t['total'] > $t['reviewed'])->sortByDesc(fn ($t) => $t['total'] - $t['reviewed'])->take(3)->values(),
                 'url'=>route('member.quick-quizzes.review', ['attempt'=>$latest,'filter'=>'perlu'])];
         }
+        // Latest final attempt per domain; retain QQ's existing F2 projection and hierarchy.
+        $additionalReviews = [];
+        $latestCat = (clone $catFinal)->with('package')->orderByDesc('finished_at')->orderByDesc('id')->first();
+        $latestClass = ClassPracticeAttempt::query()->where('user_id',$user->id)
+            ->whereIn('status',['completed','timed_out'])->whereNotNull('finished_at')
+            ->whereHas('practice',fn($q)=>$q->whereIn('class_id',clone $classIds))
+            ->with('practice')->orderByDesc('finished_at')->orderByDesc('id')->first();
+        foreach ([$latestCat,$latestClass] as $final) {
+            if (!$final) continue;
+            $classId = $final instanceof ClassPracticeAttempt ? (int)$final->practice->class_id : null;
+            $summary = app(AssessmentReviewService::class)->overview($final,(int)$user->id,$classId,null,null,true);
+            if ($summary['counts']['tersisa'] === 0) continue;
+            $additionalReviews[] = ['domain'=>$summary['domain'],'title'=>$summary['title'],'counts'=>$summary['counts'],
+                'url'=>$classId === null ? route('member.tryouts.result',['attempt'=>$final,'filter'=>'tersisa']).'#pembahasan' : route('member.class-practices.result',['class'=>$classId,'attempt'=>$final,'filter'=>'tersisa']).'#pembahasan'];
+        }
         $recent = [];
         foreach ((clone $qqFinal)->with('version:id,title,quick_quiz_id')->orderByDesc('finished_at')->orderByDesc('id')->limit(5)->get() as $attempt) {
             $recent[] = ['kind'=>'QQ','title'=>$attempt->version->title,'at'=>$attempt->finished_at,
@@ -86,7 +101,7 @@ final class MemberDashboardService
         $quota = app(QuickQuizQuotaService::class)->remaining($user, $now);
         $availableQq = QuickQuiz::query()->where('status','published')->whereHas('currentVersion', fn ($q) => $q->where('status','published'));
         if ($scope !== null) $availableQq->where(fn ($q) => $q->where('entitlement_access','general')->orWhere(fn ($p) => $p->where('entitlement_access','package')->whereIn('id',$scope['qq_ids'] ?? [])));
-        return compact('actions','stats','review','recent','quota') + [
+        return compact('actions','stats','review','recent','quota','additionalReviews') + [
             'canStartQq'=>$quota['allowed'] && ($quota['unlimited'] || $quota['remaining'] > 0) && $availableQq->exists(),
             'hasClass'=>(clone $classIds)->exists(),
             'staleQq'=>$staleQq, 'expiredCat'=>$expiredCat,

@@ -91,6 +91,6 @@
         @endif
     </section>
 
-    <details class="domain-hub-method"><summary>Cara membaca hasil dan batas interpretasinya</summary><p>CAT menggunakan persentase latihan internal sesi final. Kelas menampilkan materi terbit yang ditandai selesai dan jumlah latihan final secara terpisah. Quiz Kilat menghitung benar dari seluruh soal terkunci, termasuk timeout. Jumlah soal dapat mencakup pengulangan, bukan soal unik. Data minim bukan bukti bahwa kompetensi sudah atau belum dikuasai.</p></details>
+    <details class="domain-hub-method"><summary><svg class="sg-disclosure-chevron" aria-hidden="true"><use href="#ic-chevron-right"/></svg>Cara membaca hasil dan batas interpretasinya</summary><p>CAT menggunakan persentase latihan internal sesi final. Kelas menampilkan materi terbit yang ditandai selesai dan jumlah latihan final secara terpisah. Quiz Kilat menghitung benar dari seluruh soal terkunci, termasuk timeout. Jumlah soal dapat mencakup pengulangan, bukan soal unik. Data minim bukan bukti bahwa kompetensi sudah atau belum dikuasai.</p></details>
 </div>
 @endsection

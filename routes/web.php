@@ -115,6 +115,8 @@ Route::middleware('auth')->group(function () {
             Route::patch('/sesi/{attempt}/jawaban', [MemberClassPracticeController::class,'save'])->middleware('throttle:120,1')->name('member.class-practices.save');
             Route::post('/sesi/{attempt}/kumpulkan', [MemberClassPracticeController::class,'submit'])->middleware('throttle:15,1')->name('member.class-practices.submit');
             Route::get('/sesi/{attempt}/hasil', [MemberClassPracticeController::class,'result'])->name('member.class-practices.result');
+            Route::get('/sesi/{attempt}/ulasan', [\App\Http\Controllers\Member\AssessmentReviewController::class,'practice'])->name('member.class-practices.review');
+            Route::post('/sesi/{attempt}/ulasan/{item}', [\App\Http\Controllers\Member\AssessmentReviewController::class,'practiceState'])->whereNumber('item')->middleware('throttle:30,1')->name('member.class-practices.review.state');
             Route::get('/{practice}', [MemberClassPracticeController::class,'show'])->name('member.class-practices.show');
             Route::post('/{practice}/mulai', [MemberClassPracticeController::class,'start'])->middleware('throttle:10,1')->name('member.class-practices.start');
         });
@@ -145,6 +147,8 @@ Route::middleware('auth')->group(function () {
             Route::patch('/sesi/{attempt}/jawaban', [MemberTryoutController::class, 'save'])->middleware('throttle:120,1')->name('member.tryouts.save');
             Route::post('/sesi/{attempt}/kumpulkan', [MemberTryoutController::class, 'submit'])->middleware('throttle:15,1')->name('member.tryouts.submit');
             Route::get('/sesi/{attempt}/hasil', [MemberTryoutController::class, 'result'])->name('member.tryouts.result');
+            Route::get('/sesi/{attempt}/ulasan', [\App\Http\Controllers\Member\AssessmentReviewController::class,'cat'])->name('member.tryouts.review');
+            Route::post('/sesi/{attempt}/ulasan/{item}', [\App\Http\Controllers\Member\AssessmentReviewController::class,'catState'])->whereNumber('item')->middleware('throttle:30,1')->name('member.tryouts.review.state');
         });
     });
 });

@@ -7,6 +7,8 @@ use App\Models\ClassPracticeAttempt;
 use App\Models\LearningClass;
 use App\Services\ClassPracticeAttemptService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Response;
+use App\Services\AssessmentReviewService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,11 +34,22 @@ class MemberClassPracticeController extends Controller
     public function index(Request $request, LearningClass $class, ClassPracticeAttemptService $service): View
     {
         $this->eligible($request,$class,$service);
-        $practices=$class->practices()->where('status','published')->withCount('items')->orderBy('sort_order')->orderBy('id')->get();
-        $attempts=ClassPracticeAttempt::query()->where('user_id',$request->user()->id)
-            ->whereHas('practice',fn($q)=>$q->where('class_id',$class->id))
-            ->with('practice:id,class_id,title,status')->latest('id')->limit(100)->get();
-        return view('member.class-practices.index',compact('class','practices','attempts'));
+        $practices=$class->practices()->where('status','published')->withCount('items')->orderBy('sort_order')->orderBy('id')->paginate(12,['*'],'practice_page')->withQueryString();
+        $owned=ClassPracticeAttempt::query()->where('user_id',$request->user()->id)->whereHas('practice',fn($q)=>$q->where('class_id',$class->id));
+        $query=clone $owned;
+        $practiceFilter=$request->query('practice');
+        $practiceFilter=is_string($practiceFilter)&&ctype_digit($practiceFilter)?(int)$practiceFilter:null;
+        if ($practiceFilter!==null) {
+            abort_unless($class->practices()->whereKey($practiceFilter)->exists(),404);
+            $query->where('class_practice_id',$practiceFilter);
+        }
+        $historyStatus=\App\Services\ParticipantCatalog::history($request,$query,['berjalan'=>'in_progress','selesai'=>'completed','waktu-habis'=>'timed_out']);
+        $historyOptions=['semua'=>'Semua status','berjalan'=>'Sedang dikerjakan','selesai'=>'Selesai','waktu-habis'=>'Waktu habis'];
+        $attempts=$query->with('practice:id,class_id,title,status')->latest('id')->paginate(12,['*'],'history_page')->withQueryString();
+        $activeAttempts=(clone $owned)->whereIn('class_practice_id',$practices->getCollection()->modelKeys())->where('status','in_progress')->where('expires_at','>',now())
+            ->latest('id')->get()->unique('class_practice_id')->keyBy('class_practice_id');
+        $historyPractice=$practiceFilter===null?null:$class->practices()->findOrFail($practiceFilter);
+        return view('member.class-practices.index',compact('class','practices','attempts','activeAttempts','historyStatus','historyOptions','historyPractice'));
     }
 
     public function show(Request $request, LearningClass $class, ClassPractice $practice, ClassPracticeAttemptService $service): View
@@ -45,8 +58,12 @@ class MemberClassPracticeController extends Controller
         $this->eligible($request,$class,$service);
         abort_unless($practice->status==='published',404);
         $practice->loadCount('items');
-        $attempts=$practice->attempts()->where('user_id',$request->user()->id)->latest('id')->get();
-        return view('member.class-practices.show',compact('class','practice','attempts'));
+        $owned=$practice->attempts()->where('user_id',$request->user()->id);
+        $attemptCount=(clone $owned)->count();
+        // Keep the existing start/resume behavior even when the active attempt is outside the preview.
+        $hasActiveAttempt=(clone $owned)->where('status','in_progress')->exists();
+        $attempts=$owned->latest('id')->limit(5)->get();
+        return view('member.class-practices.show',compact('class','practice','attempts','attemptCount','hasActiveAttempt'));
     }
 
     public function start(Request $request, LearningClass $class, ClassPractice $practice, ClassPracticeAttemptService $service): RedirectResponse
@@ -92,15 +109,15 @@ class MemberClassPracticeController extends Controller
         return redirect()->route('member.class-practices.result',[$class,$attempt])->with('success','Jawaban Latihan Kelas dikumpulkan.');
     }
 
-    public function result(Request $request, LearningClass $class, ClassPracticeAttempt $attempt, ClassPracticeAttemptService $service): View|RedirectResponse
+    public function result(Request $request, LearningClass $class, ClassPracticeAttempt $attempt, ClassPracticeAttemptService $service, AssessmentReviewService $review): Response|RedirectResponse
     {
         $this->owned($request,$class,$attempt);
         $this->eligible($request,$class,$service);
         $attempt=$service->expire($attempt);
         if ($attempt->status==='in_progress') return redirect()->route('member.class-practices.take',[$class,$attempt]);
-        $attempt->load('practice');
-        $items=$attempt->practice->items()->with(['version.options','version.media','version.question'])->get();
-        $answers=$attempt->answers()->get()->keyBy('class_practice_item_id');
-        return view('member.class-practices.result',compact('class','attempt','items','answers'));
+        $filter = $request->query('filter'); $topic = $request->query('topic');
+        $data = $review->overview($attempt,(int)$request->user()->id,(int)$class->id,is_string($filter) ? $filter : 'semua',is_string($topic) ? $topic : null);
+        $data['class'] = $class; $data['routePrefix'] = 'member.class-practices'; $data['routeParams'] = ['class'=>$class,'attempt'=>$attempt];
+        return response()->view('member.class-practices.result',$data)->header('Cache-Control','private, no-store')->header('X-Robots-Tag','noindex, nofollow, noarchive');
     }
 }

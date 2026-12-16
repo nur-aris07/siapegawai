@@ -57,6 +57,9 @@
 </header>
 @endunless
 <main id="main" class="workspace-main" tabindex="-1"><div class="container">@yield('content')</div></main>
+@unless($assessmentFocus || request()->routeIs('member.*.take'))
+<button type="button" class="sg-back-to-top" data-sg-back-to-top hidden aria-label="Kembali ke atas" title="Kembali ke atas"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-chevron-down"/></svg><span>Kembali ke atas</span></button>
+@endunless
 @include('components.icon-sprite')
 @include('components.toast-region')
 </body>

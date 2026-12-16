@@ -8,7 +8,7 @@
         <h1>Riwayat &amp; progres tryout</h1>
         <p>Hasil latihan anggota yang tersimpan di akunmu. Nilai dihitung dari versi soal yang digunakan pada percobaan tersebut.</p>
     </div>
-    <a class="button button-outline" href="{{ route('member.tryouts.index') }}">Lihat tryout tersedia</a>
+    <x-sg.button variant="secondary" :href="route('member.tryouts.index')">Lihat tryout tersedia</x-sg.button>
 </div>
 
 <section aria-labelledby="member-progress-title">
@@ -21,21 +21,13 @@
     </div>
 </section>
 
-@if($active->isNotEmpty())
-<section aria-labelledby="member-active-title" class="member-history-section">
-    <h2 id="member-active-title" class="member-history-section-heading">Sesi yang sedang berjalan</h2>
-    <div class="workspace-lines">
-        @foreach($active as $attempt)
-        <article class="workspace-line member-history-line">
-            <div>
-                <h3>{{ $attempt->package?->name ?? 'Tryout' }} <span class="member-history-meta">· Percobaan {{ $attempt->attempt_number }}</span></h3>
-                <p>Batas waktu {{ $attempt->expires_at?->format('d M Y H:i') }} · {{ $attempt->total_questions }} soal</p>
-            </div>
-            <a class="text-link" href="{{ route('member.tryouts.take', $attempt) }}">Lanjutkan sesi →</a>
-        </article>
-        @endforeach
-    </div>
-</section>
+@if($active->total()>0)
+<x-member.active-session-band heading-id="member-active-title">
+    @foreach($active as $attempt)
+        <x-member.active-session-row :title="$attempt->package?->name ?? 'Tryout'" :meta="'Percobaan '.$attempt->attempt_number.' · Batas waktu '.$attempt->expires_at?->timezone('Asia/Jakarta')->format('d M Y H:i').' WIB · '.$attempt->total_questions.' soal'" :href="route('member.tryouts.take',$attempt)" />
+    @endforeach
+    @include('member.partials.pagination',['paginator'=>$active,'paginationLabel'=>'Halaman sesi aktif'])
+</x-member.active-session-band>
 @endif
 
 @include('member.tryouts.partials.subject-analysis', ['subjectAnalysis' => $subjectAnalysis, 'headingId' => 'member-history-subject-title', 'title' => 'Analisis hasil per materi'])
@@ -45,39 +37,25 @@
         <h2 id="member-history-title" class="member-history-section-heading">Riwayat percobaan</h2>
         <span class="member-history-meta">{{ $history->total() }} hasil tersimpan</span>
     </div>
+    @include('member.partials.history-filter',['historyAnchor'=>'#member-history-title'])
     @if($history->isEmpty())
     <div class="workspace-note">
         <strong>Belum ada hasil tryout</strong>
         <p>Setelah kamu mengumpulkan jawaban atau waktu pengerjaan habis, hasil akan tampil di sini.</p>
-        <a class="text-link" href="{{ route('member.tryouts.index') }}">Pilih tryout →</a>
+        <x-sg.action-link class="text-link" :href="route('member.tryouts.index')">Pilih tryout →</x-sg.action-link>
     </div>
     @else
     <div class="member-history-list">
         @foreach($history as $attempt)
-        <article class="member-history-record">
-            <div class="member-history-record-main">
-                <span class="member-eyebrow">{{ $attempt->package?->code ?? 'TRYOUT' }} · Percobaan {{ $attempt->attempt_number }}</span>
-                <h3>{{ $attempt->package?->name ?? 'Tryout' }}</h3>
-                <p>{{ $attempt->finished_at?->format('d M Y H:i') }} · {{ $attempt->status === 'timed_out' ? 'Waktu habis' : 'Dikumpulkan' }}{{ $attempt->package?->status === 'archived' ? ' · Template diarsipkan' : '' }}</p>
-            </div>
-            <div class="member-history-result">
-                <strong>{{ number_format((float) $attempt->score_percent, 1, ',', '.') }}%</strong>
-                <span>{{ (int) $attempt->correct_count }} benar · {{ (int) $attempt->answered_count }}/{{ (int) $attempt->total_questions }} dijawab</span>
-            </div>
-            <a class="text-link" href="{{ route('member.tryouts.result', $attempt) }}">Lihat pembahasan →</a>
-        </article>
+        <x-member.history-row :title="$attempt->package?->name ?? 'Tryout'"
+            :meta="($attempt->package?->code ?? 'TRYOUT').' · Percobaan '.$attempt->attempt_number.' · '.$attempt->finished_at?->timezone('Asia/Jakarta')->format('d M Y H:i').' WIB'.($attempt->package?->status === 'archived' ? ' · Template diarsipkan' : '')"
+            :status="$attempt->status" :score="number_format((float) $attempt->score_percent, 1, ',', '.').'%'"
+            :score-detail="$attempt->correct_count.' benar · '.$attempt->answered_count.'/'.$attempt->total_questions.' dijawab'"
+            :href="route('member.tryouts.result',$attempt)" />
         @endforeach
     </div>
-    @if($history->hasPages())
-    <nav class="member-history-pagination" aria-label="Halaman riwayat tryout">
-        @if($history->onFirstPage()) <span class="member-history-muted">Sebelumnya</span>
-        @else <a class="button button-outline button-compact" href="{{ $history->previousPageUrl() }}" rel="prev">← Sebelumnya</a> @endif
-        <span>Halaman {{ $history->currentPage() }} dari {{ $history->lastPage() }}</span>
-        @if($history->hasMorePages()) <a class="button button-outline button-compact" href="{{ $history->nextPageUrl() }}" rel="next">Berikutnya →</a>
-        @else <span class="member-history-muted">Berikutnya</span> @endif
-    </nav>
     @endif
-    @endif
+    @include('member.partials.pagination',['paginator'=>$history,'paginationAnchor'=>'#member-history-title','paginationLabel'=>'Halaman riwayat tryout'])
 </section>
 
 @if($hasMoreExpired)

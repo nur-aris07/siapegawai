@@ -65,6 +65,13 @@
                     </div>
                 @endif
             </section>
+        <section class="participant-home-section f5-dashboard-choices" aria-label="Pilihan pembelajaran"><h2>Jelajahi pembelajaran</h2>
+                <div class="participant-home-tasks dashboard-domains">
+                    <article class="participant-home-task"><h3><svg class="participant-task-icon" aria-hidden="true"><use href="#ic-clipboard"/></svg>Tryout saya</h3><p>{{ $availableTryouts }} template diterbitkan dalam akses Anda.</p><a class="text-link" href="{{ route('member.tryouts.index') }}">Buka Tryout →</a></article>
+                    <article class="participant-home-task"><h3><svg class="participant-task-icon" aria-hidden="true"><use href="#ic-book"/></svg>Kelas saya</h3><p>Materi dan latihan kelas sesuai akses Anda.</p><a class="text-link" href="{{ route('member.classes.index') }}">Buka Kelas →</a></article>
+                    <article class="participant-home-task"><h3><svg class="participant-task-icon" aria-hidden="true"><use href="#ic-clock"/></svg>Quiz Kilat</h3><p>Latihan singkat dan pembahasan jawaban.</p><a class="text-link" href="{{ route('member.quick-quizzes.index') }}">Buka Quiz Kilat →</a></article>
+                </div>
+        </section>
         </div>
         <aside class="dashboard-aside" aria-label="Fokus ulasan dan akses belajar">
             <section class="dashboard-side-section" aria-labelledby="dashboard-review-title" data-dashboard-review>
@@ -79,7 +86,15 @@
                         @if(count($review['topics']))<ul class="dashboard-topics">@foreach($review['topics'] as $topic)<li><span>{{ $topic['topic'] }}</span><strong>{{ $topic['total'] - $topic['reviewed'] }} soal</strong></li>@endforeach</ul>@endif
                     @else<p class="dashboard-muted">Tidak ada jawaban salah atau waktu habis yang terkunci pada sesi terakhir.</p>@endif
                     <a class="text-link" href="{{ $review['url'] }}">{{ $review['counts']['tersisa'] > 0 ? 'Lanjutkan ulasan' : 'Lihat hasil & ulasan' }} →</a>
-                @else<p class="dashboard-muted">Belum ada sesi Quiz Kilat final untuk diulas.</p><a class="text-link" href="{{ route('member.quick-quizzes.index') }}">Buka Quiz Kilat →</a>@endif
+                @elseif(empty($learning['additionalReviews']))<p class="dashboard-muted">Belum ada sesi Quiz Kilat final untuk diulas.</p><a class="text-link" href="{{ route('member.quick-quizzes.index') }}">Buka Quiz Kilat →</a>@endif
+                @foreach(($learning['additionalReviews'] ?? []) as $extra)
+                    <div class="f6-dashboard-review" data-f6-dashboard-review="{{ $extra['domain'] }}">
+                        <span class="workspace-label">{{ $extra['domain'] === 'cat' ? 'TRYOUT CAT' : 'LATIHAN KELAS' }}</span><p class="dashboard-review-name">{{ $extra['title'] }}</p>
+                        <div class="dashboard-review-count"><strong>{{ $extra['counts']['ditinjau'] }} / {{ $extra['counts']['perlu'] }}</strong><span>{{ $extra['counts']['tersisa'] }} tersisa</span></div>
+                        <progress class="dashboard-progress" max="{{ $extra['counts']['perlu'] }}" value="{{ $extra['counts']['ditinjau'] }}" aria-label="Soal sudah ditinjau"></progress>
+                        <a class="text-link" href="{{ $extra['url'] }}">Lanjutkan ulasan →</a>
+                    </div>
+                @endforeach
             </section>
             <section class="dashboard-side-section dashboard-access" aria-labelledby="dashboard-access-title">
                 <span class="workspace-label">AKSES PEMBELAJARAN</span><h2 id="dashboard-access-title">{{ $learning['quota']['plan_name'] ?? $membership['plan']->name }}</h2>
@@ -99,13 +114,6 @@
                 <div class="dashboard-links"><a class="text-link" href="{{ route('page.paket') }}">Rincian paket →</a><a class="text-link" href="{{ route('member.packages.requests.index') }}">Riwayat pengajuan →</a></div>
             </section>
         </aside>
-        <section class="participant-home-section f5-dashboard-choices" aria-label="Pilihan pembelajaran"><h2>Jelajahi pembelajaran</h2>
-                <div class="participant-home-tasks dashboard-domains">
-                    <article class="participant-home-task"><h3><svg class="participant-task-icon" aria-hidden="true"><use href="#ic-clipboard"/></svg>Tryout saya</h3><p>{{ $availableTryouts }} template diterbitkan dalam akses Anda.</p><a class="text-link" href="{{ route('member.tryouts.index') }}">Buka Tryout →</a></article>
-                    <article class="participant-home-task"><h3><svg class="participant-task-icon" aria-hidden="true"><use href="#ic-book"/></svg>Kelas saya</h3><p>Materi dan latihan kelas sesuai akses Anda.</p><a class="text-link" href="{{ route('member.classes.index') }}">Buka Kelas →</a></article>
-                    <article class="participant-home-task"><h3><svg class="participant-task-icon" aria-hidden="true"><use href="#ic-clock"/></svg>Quiz Kilat</h3><p>Latihan singkat dan pembahasan jawaban.</p><a class="text-link" href="{{ route('member.quick-quizzes.index') }}">Buka Quiz Kilat →</a></article>
-                </div>
-        </section>
         <div class="f5-dashboard-reflection">
             <section class="participant-home-section" aria-labelledby="dashboard-activity-title">
                 <div class="dashboard-section-heading"><div><span class="workspace-label">REFLEKSI BELAJAR</span><h2 id="dashboard-activity-title">Aktivitas belajar</h2></div><span class="dashboard-muted">{{ $learning['period'] }}</span></div>

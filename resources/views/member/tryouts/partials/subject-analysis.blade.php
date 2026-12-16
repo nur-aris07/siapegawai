@@ -7,7 +7,7 @@
             @foreach($subjectAnalysis as $subjectRow)
                 <article class="member-history-record">
                     <div class="member-history-record-main">
-                        <h3>{{ $subjectRow->code }} · {{ $subjectRow->name }}</h3>
+                        <h3>{{ trim((string)$subjectRow->name) !== '' && strcasecmp(trim((string)$subjectRow->code),trim((string)$subjectRow->name)) !== 0 ? $subjectRow->code.' · '.$subjectRow->name : $subjectRow->code }}</h3>
                         <p>{{ $subjectRow->total }} soal · {{ $subjectRow->correct }} benar · {{ $subjectRow->wrong }} salah · {{ $subjectRow->unanswered }} tidak dijawab</p>
                     </div>
                     <div class="member-history-result">

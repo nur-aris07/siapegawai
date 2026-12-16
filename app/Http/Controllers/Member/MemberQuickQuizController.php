@@ -21,14 +21,16 @@ class MemberQuickQuizController extends Controller
     public function index(Request $request, QuickQuizQuotaService $quota): View
     {
         $pilot=app(\App\Services\PilotAccessService::class);
-        $quizzes = QuickQuiz::query()->where('status','published')->when($pilot->enabled(),fn($q)=>$q->where('current_version_id',$pilot->canStart($request->user())?$pilot->version():0))
+        $query = QuickQuiz::query()->where('status','published')->when($pilot->enabled(),fn($q)=>$q->where('current_version_id',$pilot->canStart($request->user())?$pilot->version():0))
             ->whereHas('currentVersion',fn($q)=>$q->where('status','published'))
-            ->with(['currentVersion'=>fn($q)=>$q->withCount('items')])->orderByDesc('id')->paginate(12);
+            ->with(['currentVersion'=>fn($q)=>$q->withCount('items')])->orderByDesc('id');
+        $scope = app(\App\Services\MemberEntitlementService::class)->scope($request->user());
+        [$available,$locked] = \App\Services\ParticipantCatalog::access($query,$scope,'qq');
+        $data = \App\Services\ParticipantCatalog::pages($request,$available,$locked,fn($q,$term) => $q->where(fn($p)=>$p->where(fn($n)=>\App\Services\ParticipantCatalog::match($n,'code',$term))->orWhereHas('currentVersion',fn($n)=>\App\Services\ParticipantCatalog::match($n,'title',$term))));
         $quotaToday = $quota->remaining($request->user());
         $active = QuickQuizAttempt::query()->where('user_id',$request->user()->id)->where('status','active')->when($pilot->enabled(),fn($q)=>$pilot->scopeAttempts($q,$request->user()))
             ->with('version.quiz')->latest('id')->first();
-        $entitlementScope = app(\App\Services\MemberEntitlementService::class)->scope($request->user());
-        return view('member.quick-quizzes.index',compact('quizzes','quotaToday','active','entitlementScope'));
+        return view('member.quick-quizzes.index',$data+compact('quotaToday','active'));
     }
 
     public function show(Request $request, QuickQuiz $quiz, QuickQuizQuotaService $quota): View
@@ -131,8 +133,13 @@ class MemberQuickQuizController extends Controller
     public function history(Request $request): View
     {
         $pilot=app(\App\Services\PilotAccessService::class);
-        $attempts=QuickQuizAttempt::query()->where('user_id',$request->user()->id)
-            ->where('status','!=','active')->when($pilot->enabled(),fn($q)=>$pilot->scopeAttempts($q,$request->user()))->with('version.quiz')->latest('id')->paginate(15);
-        return view('member.quick-quizzes.history',compact('attempts'));
+        $query=QuickQuizAttempt::query()->where('user_id',$request->user()->id)
+            ->when($pilot->enabled(),fn($q)=>$pilot->scopeAttempts($q,$request->user()));
+        $historyStatus=\App\Services\ParticipantCatalog::history($request,$query,['selesai'=>'completed','terhenti'=>'abandoned','berjalan'=>'active']);
+        if ($historyStatus==='semua') $query->where('status','!=','active');
+        $attempts=$query->with('version.quiz')->latest('id')->paginate(15)->withQueryString();
+        $historyOptions=['semua'=>'Semua hasil','selesai'=>'Selesai','terhenti'=>'Terhenti','berjalan'=>'Sedang dikerjakan'];
+        return view('member.quick-quizzes.history',compact('attempts','historyStatus','historyOptions'));
     }
+
 }

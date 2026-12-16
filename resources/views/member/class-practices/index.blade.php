@@ -1,19 +1,37 @@
 @extends('layouts.workspace')
 @section('title','Latihan Kelas')
 @section('content')
-<div class="workspace-heading"><div><span class="workspace-label">LATIHAN KELAS</span><h1>{{ $class->title }}</h1><p>Kerjakan evaluasi kelas. Hasil tersimpan terpisah dari tryout CAT.</p></div><a class="text-link" href="{{ route('member.classes.show',$class) }}">← Detail kelas</a></div>
-<h2>Latihan tersedia</h2><div class="workspace-lines">
+<div class="workspace-heading"><div><span class="workspace-label">LATIHAN KELAS</span><h1>{{ $class->title }}</h1><p>Kerjakan evaluasi kelas. Hasil tersimpan terpisah dari tryout CAT.</p></div><x-sg.action-link class="text-link" :href="route('member.classes.show',$class)">← Detail kelas</x-sg.action-link></div>
+<section class="class-practice-list-section" aria-labelledby="class-practice-list-title">
+<h2 id="class-practice-list-title">Latihan tersedia</h2><div class="workspace-lines">
 @forelse($practices as $practice)
-<article class="workspace-line"><div><h2>{{ $practice->title }}</h2><p>{{ $practice->items_count }} soal · {{ $practice->duration_minutes }} menit · Maks. {{ $practice->max_attempts }} percobaan</p><p>{{ $practice->description }}</p></div><a class="button button-primary" href="{{ route('member.class-practices.show',[$class,$practice]) }}">Lihat latihan</a></article>
+@php($active = $activeAttempts->get($practice->id))
+<article class="workspace-line class-practice-list-item" @if($active) data-active-practice @endif>
+    <div><div class="participant-item-title"><h3>{{ $practice->title }}</h3>@if($active)<x-f5-status :value="$active->status" />@endif</div><p>{{ $practice->items_count }} soal · {{ $practice->duration_minutes }} menit · Maks. {{ $practice->max_attempts }} percobaan</p><p>{{ $practice->description }}</p>
+    </div>
+    <div class="class-practice-actions">
+        @if($active)
+            <x-sg.button variant="primary" data-class-continue :href="route('member.class-practices.take',[$class,$active])">Lanjutkan sesi →</x-sg.button>
+            <x-sg.action-link class="text-link" :href="route('member.class-practices.show',[$class,$practice])">Lihat latihan →</x-sg.action-link>
+        @else
+            <x-sg.button variant="secondary" :href="route('member.class-practices.show',[$class,$practice])">Lihat latihan</x-sg.button>
+        @endif
+    </div>
+</article>
 @empty
 <section class="workspace-note"><p>Belum ada latihan terbit di kelas ini.</p></section>
 @endforelse
-</div>
-<h2>Riwayat Latihan Kelas</h2><div class="workspace-lines">
+</div>@include('member.partials.pagination',['paginator'=>$practices,'paginationLabel'=>'Halaman latihan'])</section>
+<section class="class-practice-history" aria-labelledby="class-practice-history-title">
+<h2 id="class-practice-history-title">Riwayat Latihan Kelas</h2>
+@if($historyPractice)<p>Latihan: {{ $historyPractice->title }} · <a class="text-link" href="{{ route('member.class-practices.index',$class) }}#class-practice-history-title">Semua latihan</a></p>@endif
+@include('member.partials.history-filter',['historyAnchor'=>'#class-practice-history-title'])
+<div class="workspace-lines">
 @forelse($attempts as $attempt)
-<article class="workspace-line"><div><strong>{{ $attempt->practice?->title ?? 'Latihan Kelas' }}</strong><p>Percobaan {{ $attempt->attempt_number }} · {{ $attempt->status==='in_progress'?'Sedang dikerjakan':($attempt->status==='timed_out'?'Waktu habis':'Selesai') }} @if($attempt->status!=='in_progress') · Skor {{ $attempt->score_percent }}% @endif</p></div><a class="button button-outline button-compact" href="{{ $attempt->status==='in_progress' ? route('member.class-practices.take',[$class,$attempt]) : route('member.class-practices.result',[$class,$attempt]) }}">{{ $attempt->status==='in_progress'?'Lanjutkan':'Lihat hasil' }}</a></article>
+    @include('member.class-practices.attempt-row',['showPracticeName'=>true])
 @empty
-<p>Belum ada riwayat latihan pada kelas ini.</p>
+    <p>Belum ada riwayat latihan pada kelas ini.</p>
 @endforelse
-</div><p class="member-disclaimer">Riwayat ini bukan riwayat CAT/Tryout dan tidak mengubah progres materi selesai.</p>
+</div>@include('member.partials.pagination',['paginator'=>$attempts,'paginationAnchor'=>'#class-practice-history-title','paginationLabel'=>'Halaman riwayat latihan'])</section>
+<p class="member-disclaimer">Riwayat ini bukan riwayat CAT/Tryout dan tidak mengubah progres materi selesai.</p>
 @endsection

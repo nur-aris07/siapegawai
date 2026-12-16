@@ -2,15 +2,36 @@
 @section('title',$practice->title)
 @section('content')
 <div class="workspace-heading"><div><span class="workspace-label">LATIHAN KELAS</span><h1>{{ $practice->title }}</h1><p>{{ $practice->description }}</p></div><a class="text-link" href="{{ route('member.class-practices.index',$class) }}">← Daftar latihan</a></div>
-<section class="workspace-note"><h2>Petunjuk</h2><p>{{ $practice->items_count }} soal · Durasi {{ $practice->duration_minutes }} menit untuk seluruh sesi · Maksimal {{ $practice->max_attempts }} percobaan.</p><p>Jawaban disimpan otomatis. Kunci dan pembahasan hanya tersedia setelah sesi selesai. Timer berlanjut meskipun browser ditutup.</p></section>
-@if($attempts->count() >= $practice->max_attempts && !$attempts->contains('status','in_progress'))
-<p>Batas percobaan tercapai. Lihat hasil pada riwayat latihan.</p>
-@else
-<form method="POST" action="{{ route('member.class-practices.start',[$class,$practice]) }}">@csrf <button class="button button-primary" type="submit">{{ $attempts->contains('status','in_progress') ? 'Lanjutkan sesi' : 'Mulai latihan' }}</button></form>
-@endif
-@if($attempts->isNotEmpty())
-<h2>Riwayat percobaan</h2><div class="workspace-lines">@foreach($attempts as $attempt)
-<article class="workspace-line"><div>Percobaan {{ $attempt->attempt_number }} · {{ $attempt->status }} @if($attempt->status!=='in_progress') · {{ $attempt->score_percent }}% @endif</div><a href="{{ $attempt->status==='in_progress' ? route('member.class-practices.take',[$class,$attempt]) : route('member.class-practices.result',[$class,$attempt]) }}">{{ $attempt->status==='in_progress'?'Lanjutkan':'Hasil' }}</a></article>
-@endforeach</div>
-@endif
+@include('components.form-errors')
+<section class="class-practice-intro" aria-labelledby="class-practice-instructions-title">
+    <dl class="class-practice-metrics" aria-label="Ketentuan latihan">
+        <div><dt>Jumlah soal</dt><dd>{{ $practice->items_count }} soal</dd></div>
+        <div><dt>Durasi</dt><dd>{{ $practice->duration_minutes }} menit</dd></div>
+        <div><dt>Batas percobaan</dt><dd>Maks. {{ $practice->max_attempts }} percobaan</dd></div>
+    </dl>
+    <section class="workspace-note class-practice-instructions">
+        <h3 id="class-practice-instructions-title">Petunjuk pengerjaan</h3>
+        <p>Jawaban disimpan otomatis. Kunci dan pembahasan hanya tersedia setelah sesi selesai. Waktu berlaku untuk seluruh sesi dan tetap berjalan meskipun browser ditutup.</p>
+    </section>
+    <div class="class-practice-start">
+        @if($attemptCount >= $practice->max_attempts && !$hasActiveAttempt)
+            <p>Batas percobaan tercapai. Lihat hasil &amp; ulasan pada riwayat latihan.</p>
+        @else
+            <form method="POST" action="{{ route('member.class-practices.start',[$class,$practice]) }}">@csrf
+                <button class="button button-primary" type="submit">{{ $hasActiveAttempt ? 'Lanjutkan sesi' : 'Mulai latihan' }}</button>
+            </form>
+        @endif
+    </div>
+</section>
+<section class="class-practice-history" aria-labelledby="class-practice-history-title">
+    <h2 id="class-practice-history-title">Riwayat percobaan</h2>
+    <div class="workspace-lines">
+        @forelse($attempts as $attempt)
+            @include('member.class-practices.attempt-row',['showPracticeName'=>false])
+        @empty
+            <p>Belum ada percobaan untuk latihan ini.</p>
+        @endforelse
+    </div>
+    @if($attemptCount>0)<p class="participant-history-more"><a class="text-link" href="{{ route('member.class-practices.index',['class'=>$class,'practice'=>$practice->id]) }}#class-practice-history-title">Lihat riwayat lengkap ({{ $attemptCount }}) →</a></p>@endif
+</section>
 @endsection

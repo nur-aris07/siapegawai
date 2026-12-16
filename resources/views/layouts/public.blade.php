@@ -26,7 +26,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 @if(request()->routeIs('page.paket'))@vite(['resources/css/pkg-catalog.css'])@endif
 </head>
-<body class="shell-public{{ $assessmentFocus ? ' f5-assessment-focus' : '' }}">
+<body class="shell-public sg-shell-public{{ $assessmentFocus ? ' f5-assessment-focus' : '' }}">
 <a class="skip-link" href="#main">Langsung ke konten</a>
 @unless($assessmentFocus)
 <div class="utility"><div class="container utility-inner"><span>SIAPEGAWAI <span class="utility-dot"></span> SIAP JADI PEGAWAI</span><span>Layanan belajar CPNS independen · tidak terafiliasi dengan BKN</span></div></div>

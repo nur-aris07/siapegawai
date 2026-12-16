@@ -16,25 +16,23 @@ class MemberClassController extends Controller
 {
     public function index(Request $request, MemberLearningProgressService $service): View
     {
+        $user=$request->user();
         $entitlement = app(\App\Services\MemberEntitlementService::class);
-        if ($entitlement->enabled()) {
-            $classes = $entitlement->classQuery($request->user())->orderByDesc('id')->paginate(10);
-            $progress = $service->summaries($classes->getCollection()->pluck('id')->all(), (int)$request->user()->id);
-            $locked = LearningClass::query()->where('status','open')->where('entitlement_access','package')->whereNull('capacity')->whereDoesntHave('enrollments',fn($e)=>$e->where('user_id',$request->user()->id))
-                ->whereNotIn('id',$entitlement->classQuery($request->user())->select('id'))->orderByDesc('id')->paginate(10,['*'],'locked_page');
-            return view('member.classes.index',compact('classes','locked','progress'));
-        }
-        $enrollments = ClassEnrollment::query()
-            ->with('learningClass')
-            ->where('user_id', $request->user()->id)
-            ->where('status', 'active')
-            ->orderByDesc('approved_at')
-            ->paginate(10);
-
-        $classIds = $enrollments->getCollection()->pluck('class_id')->map(fn ($id) => (int) $id)->all();
-        $progress = $service->summaries($classIds, (int) $request->user()->id);
-
-        return view('member.classes.index', compact('enrollments', 'progress'));
+        $enabled=$entitlement->enabled();
+        $available=$entitlement->classQuery($user);
+        if (!$enabled) $available->orderByDesc(ClassEnrollment::query()->select('approved_at')->whereColumn('class_id','classes.id')->where('user_id',$user->id)->where('status','active')->limit(1));
+        $available->orderByDesc('id');
+        $locked=LearningClass::query()->orderByDesc('id');
+        if ($enabled) {
+            $locked->where('status','open')->where('entitlement_access','package')->whereNull('capacity')->whereDoesntHave('enrollments',fn($e)=>$e->where('user_id',$user->id))
+                ->whereNotIn('id',$entitlement->classQuery($user)->select('id'));
+        } else $locked->whereRaw('1 = 0');
+        $active=\App\Models\ClassPracticeAttempt::query()->where('user_id',$user->id)->where('status','in_progress')->where('expires_at','>',now())
+            ->whereHas('practice',fn($q)=>$q->whereIn('class_id',$entitlement->classQuery($user)->select('id')))
+            ->with('practice:id,class_id,title')->latest('id')->paginate(12,['*'],'active_page')->withQueryString();
+        $data=\App\Services\ParticipantCatalog::pages($request,$available,$locked,fn($q,$term)=>$q->where(fn($p)=>$p->where(fn($n)=>\App\Services\ParticipantCatalog::match($n,'title',$term))->orWhere(fn($n)=>\App\Services\ParticipantCatalog::match($n,'slug',$term))));
+        $progress=$service->summaries($data['catalogAvailable']->getCollection()->modelKeys(),(int)$user->id);
+        return view('member.classes.index',$data+compact('progress','enabled','active'));
     }
 
     public function show(Request $request, LearningClass $class, MemberLearningProgressService $service): View

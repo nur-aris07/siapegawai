@@ -65,26 +65,31 @@ h4,
 p {
   margin: 0;
 }
-h1,
-h2,
-h3,
-h4 {
+/* Functional base; editorial scale belongs exclusively to the public shell. */
+h1, h2, h3, h4 {
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-  letter-spacing: -0.052em;
-  line-height: 1.16;
-}
-h1 {
-  font-size: clamp(43px, 5.25vw, 70px);
-  font-weight: 800;
-}
-h2 {
-  font-size: clamp(29px, 3.3vw, 43px);
-  font-weight: 800;
-}
-h3 {
-  font-size: 21px;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
   font-weight: 700;
 }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.375rem; }
+h3 { font-size: 1.125rem; letter-spacing: -0.01em; }
+h4 { font-size: 1rem; letter-spacing: -0.01em; }
+:where(.sg-shell-public) :is(h1,h2,h3,h4) {
+  letter-spacing: var(--sg-semantic-type-tracking-editorial, -0.052em);
+  line-height: 1.16;
+}
+:where(.sg-shell-public) h1 {
+  font-size: var(--sg-semantic-type-editorial-h1, clamp(43px, 5.25vw, 70px));
+  font-weight: 800;
+}
+:where(.sg-shell-public) h2 {
+  font-size: var(--sg-semantic-type-editorial-h2, clamp(29px, 3.3vw, 43px));
+  font-weight: 800;
+}
+:where(.sg-shell-public) h3 { font-size: 21px; }
+:where(.sg-shell-public) h4 { font-weight: inherit; }
 p {
   line-height: 1.7;
 }
