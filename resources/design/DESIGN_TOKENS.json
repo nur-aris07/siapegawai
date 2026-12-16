@@ -1,0 +1,1697 @@
+{
+  "format": "sg-token/1",
+  "version": "1.0.0",
+  "tokens": {
+    "primitive.color.navy": {
+      "type": "color",
+      "value": "#0B1B40",
+      "description": "Brand inherited where applicable; other values proposed: navy"
+    },
+    "primitive.color.navy-soft": {
+      "type": "color",
+      "value": "#17315C",
+      "description": "Brand inherited where applicable; other values proposed: navy-soft"
+    },
+    "primitive.color.gold": {
+      "type": "color",
+      "value": "#B88928",
+      "description": "Brand inherited where applicable; other values proposed: gold"
+    },
+    "primitive.color.gold-light": {
+      "type": "color",
+      "value": "#F0DFB7",
+      "description": "Brand inherited where applicable; other values proposed: gold-light"
+    },
+    "primitive.color.ink": {
+      "type": "color",
+      "value": "#17243A",
+      "description": "Brand inherited where applicable; other values proposed: ink"
+    },
+    "primitive.color.muted": {
+      "type": "color",
+      "value": "#596575",
+      "description": "Brand inherited where applicable; other values proposed: muted"
+    },
+    "primitive.color.tertiary": {
+      "type": "color",
+      "value": "#626A79",
+      "description": "Refined Phase 5: selected surface requires 4.5:1; original Phase 4 #646E7D failed at 4.425."
+    },
+    "primitive.color.accent-text": {
+      "type": "color",
+      "value": "#8A6314",
+      "description": "Brand inherited where applicable; other values proposed: accent-text"
+    },
+    "primitive.color.legacy-eyebrow": {
+      "type": "color",
+      "value": "#8D641B",
+      "description": "Brand inherited where applicable; other values proposed: legacy-eyebrow"
+    },
+    "primitive.color.legacy-faint": {
+      "type": "color",
+      "value": "#8B93A0",
+      "description": "Brand inherited where applicable; other values proposed: legacy-faint"
+    },
+    "primitive.color.line": {
+      "type": "color",
+      "value": "#E2E4E7",
+      "description": "Brand inherited where applicable; other values proposed: line"
+    },
+    "primitive.color.canvas": {
+      "type": "color",
+      "value": "#F8F7F4",
+      "description": "Brand inherited where applicable; other values proposed: canvas"
+    },
+    "primitive.color.paper": {
+      "type": "color",
+      "value": "#FFFFFF",
+      "description": "Brand inherited where applicable; other values proposed: paper"
+    },
+    "primitive.color.admin-canvas": {
+      "type": "color",
+      "value": "#F5F7FA",
+      "description": "Brand inherited where applicable; other values proposed: admin-canvas"
+    },
+    "primitive.color.sage": {
+      "type": "color",
+      "value": "#E8EFE8",
+      "description": "Brand inherited where applicable; other values proposed: sage"
+    },
+    "primitive.color.green": {
+      "type": "color",
+      "value": "#2F765A",
+      "description": "Brand inherited where applicable; other values proposed: green"
+    },
+    "primitive.color.red": {
+      "type": "color",
+      "value": "#B44B42",
+      "description": "Brand inherited where applicable; other values proposed: red"
+    },
+    "primitive.color.info": {
+      "type": "color",
+      "value": "#1E4E79",
+      "description": "Brand inherited where applicable; other values proposed: info"
+    },
+    "primitive.color.control": {
+      "type": "color",
+      "value": "#768090",
+      "description": "Brand inherited where applicable; other values proposed: control"
+    },
+    "primitive.color.danger-tint": {
+      "type": "color",
+      "value": "#FBEDEA",
+      "description": "Brand inherited where applicable; other values proposed: danger-tint"
+    },
+    "primitive.color.warning-tint": {
+      "type": "color",
+      "value": "#FFF5DB",
+      "description": "Brand inherited where applicable; other values proposed: warning-tint"
+    },
+    "primitive.color.info-tint": {
+      "type": "color",
+      "value": "#EAF2FA",
+      "description": "Brand inherited where applicable; other values proposed: info-tint"
+    },
+    "primitive.color.selected-tint": {
+      "type": "color",
+      "value": "#E8EEF7",
+      "description": "Brand inherited where applicable; other values proposed: selected-tint"
+    },
+    "primitive.color.navy-hover": {
+      "type": "color",
+      "value": "#081630",
+      "description": "Brand inherited where applicable; other values proposed: navy-hover"
+    },
+    "primitive.color.navy-pressed": {
+      "type": "color",
+      "value": "#050E22",
+      "description": "Brand inherited where applicable; other values proposed: navy-pressed"
+    },
+    "primitive.color.disabled-bg": {
+      "type": "color",
+      "value": "#EEF0F3",
+      "description": "Brand inherited where applicable; other values proposed: disabled-bg"
+    },
+    "primitive.color.disabled-text": {
+      "type": "color",
+      "value": "#646E7D",
+      "description": "Brand inherited where applicable; other values proposed: disabled-text"
+    },
+    "primitive.color.black": {
+      "type": "color",
+      "value": "#000000",
+      "description": "Brand inherited where applicable; other values proposed: black"
+    },
+    "primitive.space.0": {
+      "type": "dimension",
+      "value": "0px",
+      "description": "Spacing or sizing step 0"
+    },
+    "primitive.space.2": {
+      "type": "dimension",
+      "value": "2px",
+      "description": "Spacing or sizing step 2"
+    },
+    "primitive.space.4": {
+      "type": "dimension",
+      "value": "4px",
+      "description": "Spacing or sizing step 4"
+    },
+    "primitive.space.6": {
+      "type": "dimension",
+      "value": "6px",
+      "description": "Spacing or sizing step 6"
+    },
+    "primitive.space.8": {
+      "type": "dimension",
+      "value": "8px",
+      "description": "Spacing or sizing step 8"
+    },
+    "primitive.space.10": {
+      "type": "dimension",
+      "value": "10px",
+      "description": "Spacing or sizing step 10"
+    },
+    "primitive.space.12": {
+      "type": "dimension",
+      "value": "12px",
+      "description": "Spacing or sizing step 12"
+    },
+    "primitive.space.16": {
+      "type": "dimension",
+      "value": "16px",
+      "description": "Spacing or sizing step 16"
+    },
+    "primitive.space.20": {
+      "type": "dimension",
+      "value": "20px",
+      "description": "Spacing or sizing step 20"
+    },
+    "primitive.space.24": {
+      "type": "dimension",
+      "value": "24px",
+      "description": "Spacing or sizing step 24"
+    },
+    "primitive.space.28": {
+      "type": "dimension",
+      "value": "28px",
+      "description": "Spacing or sizing step 28"
+    },
+    "primitive.space.32": {
+      "type": "dimension",
+      "value": "32px",
+      "description": "Spacing or sizing step 32"
+    },
+    "primitive.space.36": {
+      "type": "dimension",
+      "value": "36px",
+      "description": "Spacing or sizing step 36"
+    },
+    "primitive.space.40": {
+      "type": "dimension",
+      "value": "40px",
+      "description": "Spacing or sizing step 40"
+    },
+    "primitive.space.44": {
+      "type": "dimension",
+      "value": "44px",
+      "description": "Spacing or sizing step 44"
+    },
+    "primitive.space.48": {
+      "type": "dimension",
+      "value": "48px",
+      "description": "Spacing or sizing step 48"
+    },
+    "primitive.space.56": {
+      "type": "dimension",
+      "value": "56px",
+      "description": "Spacing or sizing step 56"
+    },
+    "primitive.space.64": {
+      "type": "dimension",
+      "value": "64px",
+      "description": "Spacing or sizing step 64"
+    },
+    "primitive.space.72": {
+      "type": "dimension",
+      "value": "72px",
+      "description": "Spacing or sizing step 72"
+    },
+    "primitive.space.80": {
+      "type": "dimension",
+      "value": "80px",
+      "description": "Spacing or sizing step 80"
+    },
+    "primitive.space.96": {
+      "type": "dimension",
+      "value": "96px",
+      "description": "Spacing or sizing step 96"
+    },
+    "primitive.space.104": {
+      "type": "dimension",
+      "value": "104px",
+      "description": "Spacing or sizing step 104"
+    },
+    "primitive.space.112": {
+      "type": "dimension",
+      "value": "112px",
+      "description": "Spacing or sizing step 112"
+    },
+    "primitive.space.120": {
+      "type": "dimension",
+      "value": "120px",
+      "description": "Spacing or sizing step 120"
+    },
+    "primitive.radius.none": {
+      "type": "dimension",
+      "value": "0px",
+      "description": "Radius none"
+    },
+    "primitive.radius.sm": {
+      "type": "dimension",
+      "value": "4px",
+      "description": "Radius sm"
+    },
+    "primitive.radius.md": {
+      "type": "dimension",
+      "value": "6px",
+      "description": "Radius md"
+    },
+    "primitive.radius.lg": {
+      "type": "dimension",
+      "value": "8px",
+      "description": "Radius lg"
+    },
+    "primitive.radius.pill": {
+      "type": "dimension",
+      "value": "999px",
+      "description": "Radius pill"
+    },
+    "primitive.font-size.12": {
+      "type": "dimension",
+      "value": "0.75rem",
+      "description": "Font size relative to root 12"
+    },
+    "primitive.font-size.13": {
+      "type": "dimension",
+      "value": "0.8125rem",
+      "description": "Font size relative to root 13"
+    },
+    "primitive.font-size.14": {
+      "type": "dimension",
+      "value": "0.875rem",
+      "description": "Font size relative to root 14"
+    },
+    "primitive.font-size.16": {
+      "type": "dimension",
+      "value": "1rem",
+      "description": "Font size relative to root 16"
+    },
+    "primitive.font-size.18": {
+      "type": "dimension",
+      "value": "1.125rem",
+      "description": "Font size relative to root 18"
+    },
+    "primitive.font-size.20": {
+      "type": "dimension",
+      "value": "1.25rem",
+      "description": "Font size relative to root 20"
+    },
+    "primitive.font-size.21": {
+      "type": "dimension",
+      "value": "1.3125rem",
+      "description": "Font size relative to root 21"
+    },
+    "primitive.font-size.22": {
+      "type": "dimension",
+      "value": "1.375rem",
+      "description": "Font size relative to root 22"
+    },
+    "primitive.font-size.24": {
+      "type": "dimension",
+      "value": "1.5rem",
+      "description": "Font size relative to root 24"
+    },
+    "primitive.font-size.28": {
+      "type": "dimension",
+      "value": "1.75rem",
+      "description": "Font size relative to root 28"
+    },
+    "primitive.font-size.32": {
+      "type": "dimension",
+      "value": "2rem",
+      "description": "Font size relative to root 32"
+    },
+    "primitive.font-size.34": {
+      "type": "dimension",
+      "value": "2.125rem",
+      "description": "Font size relative to root 34"
+    },
+    "primitive.font-size.43": {
+      "type": "dimension",
+      "value": "2.6875rem",
+      "description": "Font size relative to root 43"
+    },
+    "primitive.font-size.70": {
+      "type": "dimension",
+      "value": "4.375rem",
+      "description": "Font size relative to root 70"
+    },
+    "primitive.weight.400": {
+      "type": "integer",
+      "value": 400,
+      "description": "Font weight 400"
+    },
+    "primitive.weight.500": {
+      "type": "integer",
+      "value": 500,
+      "description": "Font weight 500"
+    },
+    "primitive.weight.600": {
+      "type": "integer",
+      "value": 600,
+      "description": "Font weight 600"
+    },
+    "primitive.weight.700": {
+      "type": "integer",
+      "value": 700,
+      "description": "Font weight 700"
+    },
+    "primitive.weight.800": {
+      "type": "integer",
+      "value": 800,
+      "description": "Font weight 800"
+    },
+    "primitive.line-height.tight": {
+      "type": "number",
+      "value": 1.16,
+      "description": "Unitless line height tight"
+    },
+    "primitive.line-height.heading": {
+      "type": "number",
+      "value": 1.3,
+      "description": "Unitless line height heading"
+    },
+    "primitive.line-height.compact": {
+      "type": "number",
+      "value": 1.45,
+      "description": "Unitless line height compact"
+    },
+    "primitive.line-height.body": {
+      "type": "number",
+      "value": 1.6,
+      "description": "Unitless line height body"
+    },
+    "primitive.line-height.reading": {
+      "type": "number",
+      "value": 1.7,
+      "description": "Unitless line height reading"
+    },
+    "primitive.tracking.editorial": {
+      "type": "dimension",
+      "value": "-0.052em",
+      "description": "Letter spacing editorial"
+    },
+    "primitive.tracking.heading": {
+      "type": "dimension",
+      "value": "-0.025em",
+      "description": "Letter spacing heading"
+    },
+    "primitive.tracking.normal": {
+      "type": "dimension",
+      "value": "0em",
+      "description": "Letter spacing normal"
+    },
+    "primitive.tracking.eyebrow": {
+      "type": "dimension",
+      "value": "0.08em",
+      "description": "Letter spacing eyebrow"
+    },
+    "primitive.duration.none": {
+      "type": "duration",
+      "value": "0ms",
+      "description": "UI duration only; never assessment time none"
+    },
+    "primitive.duration.fast": {
+      "type": "duration",
+      "value": "120ms",
+      "description": "UI duration only; never assessment time fast"
+    },
+    "primitive.duration.normal": {
+      "type": "duration",
+      "value": "180ms",
+      "description": "UI duration only; never assessment time normal"
+    },
+    "primitive.duration.slow": {
+      "type": "duration",
+      "value": "200ms",
+      "description": "UI duration only; never assessment time slow"
+    },
+    "primitive.duration.toast": {
+      "type": "duration",
+      "value": "5200ms",
+      "description": "UI duration only; never assessment time toast"
+    },
+    "primitive.opacity.full": {
+      "type": "number",
+      "value": 1,
+      "description": "Opacity; not a text contrast substitute full"
+    },
+    "primitive.opacity.scrim": {
+      "type": "number",
+      "value": 0.48,
+      "description": "Opacity; not a text contrast substitute scrim"
+    },
+    "primitive.opacity.disabled": {
+      "type": "number",
+      "value": 0.65,
+      "description": "Opacity; not a text contrast substitute disabled"
+    },
+    "primitive.layer.base": {
+      "type": "integer",
+      "value": 0,
+      "description": "Document stacking context; native dialog top layer separate base"
+    },
+    "primitive.layer.sticky": {
+      "type": "integer",
+      "value": 10,
+      "description": "Document stacking context; native dialog top layer separate sticky"
+    },
+    "primitive.layer.dropdown": {
+      "type": "integer",
+      "value": 20,
+      "description": "Document stacking context; native dialog top layer separate dropdown"
+    },
+    "primitive.layer.drawer": {
+      "type": "integer",
+      "value": 30,
+      "description": "Document stacking context; native dialog top layer separate drawer"
+    },
+    "primitive.layer.toast": {
+      "type": "integer",
+      "value": 40,
+      "description": "Document stacking context; native dialog top layer separate toast"
+    },
+    "primitive.width.public": {
+      "type": "dimension",
+      "value": "1180px",
+      "description": "Observed or proposed scoped layout measure public"
+    },
+    "primitive.width.account": {
+      "type": "dimension",
+      "value": "520px",
+      "description": "Observed or proposed scoped layout measure account"
+    },
+    "primitive.width.account-wide": {
+      "type": "dimension",
+      "value": "610px",
+      "description": "Observed or proposed scoped layout measure account-wide"
+    },
+    "primitive.width.admin-sidebar": {
+      "type": "dimension",
+      "value": "252px",
+      "description": "Observed or proposed scoped layout measure admin-sidebar"
+    },
+    "primitive.width.admin-collapsed": {
+      "type": "dimension",
+      "value": "69px",
+      "description": "Observed or proposed scoped layout measure admin-collapsed"
+    },
+    "primitive.width.admin-header": {
+      "type": "dimension",
+      "value": "72px",
+      "description": "Observed or proposed scoped layout measure admin-header"
+    },
+    "primitive.width.participant": {
+      "type": "dimension",
+      "value": "1180px",
+      "description": "Observed or proposed scoped layout measure participant"
+    },
+    "primitive.width.exam-sidebar": {
+      "type": "dimension",
+      "value": "245px",
+      "description": "Observed or proposed scoped layout measure exam-sidebar"
+    },
+    "primitive.width.reading": {
+      "type": "dimension",
+      "value": "72ch",
+      "description": "Observed or proposed scoped layout measure reading"
+    },
+    "primitive.width.toast": {
+      "type": "dimension",
+      "value": "360px",
+      "description": "Observed or proposed scoped layout measure toast"
+    },
+    "primitive.width.min-viewport": {
+      "type": "dimension",
+      "value": "320px",
+      "description": "Observed or proposed scoped layout measure min-viewport"
+    },
+    "primitive.width.break-compact": {
+      "type": "dimension",
+      "value": "768px",
+      "description": "Observed or proposed scoped layout measure break-compact"
+    },
+    "primitive.width.break-nav": {
+      "type": "dimension",
+      "value": "980px",
+      "description": "Observed or proposed scoped layout measure break-nav"
+    },
+    "primitive.width.break-wide": {
+      "type": "dimension",
+      "value": "1200px",
+      "description": "Observed or proposed scoped layout measure break-wide"
+    },
+    "primitive.width.legacy-hero-gap": {
+      "type": "dimension",
+      "value": "47px",
+      "description": "Observed or proposed scoped layout measure legacy-hero-gap"
+    },
+    "primitive.width.legacy-demo-sidebar": {
+      "type": "dimension",
+      "value": "258px",
+      "description": "Observed or proposed scoped layout measure legacy-demo-sidebar"
+    },
+    "primitive.font.family": {
+      "type": "fontFamily",
+      "value": "\"Plus Jakarta Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "description": "Local Fontsource; fallback only when unavailable"
+    },
+    "primitive.shadow.overlay": {
+      "type": "shadow",
+      "value": "0 6px 20px rgb(11 27 64 / 0.12)",
+      "description": "Only floating surface"
+    },
+    "primitive.shadow.none": {
+      "type": "shadow",
+      "value": "none",
+      "description": "Default flat surface"
+    },
+    "primitive.easing.standard": {
+      "type": "easing",
+      "value": "cubic-bezier(0.2, 0, 0, 1)",
+      "description": "Short nonessential transition"
+    },
+    "primitive.type.editorial-h1": {
+      "type": "fluid",
+      "value": "clamp(2.6875rem, 5.25vw, 4.375rem)",
+      "description": "Inherited v4 range, relative endpoints"
+    },
+    "primitive.type.editorial-h2": {
+      "type": "fluid",
+      "value": "clamp(1.8125rem, 3.3vw, 2.6875rem)",
+      "description": "Inherited v4 range"
+    },
+    "semantic.color.surface.paper": {
+      "type": "color",
+      "value": "{primitive.color.paper}",
+      "description": "Semantic role surface.paper"
+    },
+    "semantic.color.surface.canvas": {
+      "type": "color",
+      "value": "{primitive.color.canvas}",
+      "description": "Semantic role surface.canvas"
+    },
+    "semantic.color.surface.admin": {
+      "type": "color",
+      "value": "{primitive.color.admin-canvas}",
+      "description": "Semantic role surface.admin"
+    },
+    "semantic.color.surface.dark": {
+      "type": "color",
+      "value": "{primitive.color.navy}",
+      "description": "Semantic role surface.dark"
+    },
+    "semantic.color.surface.selected": {
+      "type": "color",
+      "value": "{primitive.color.selected-tint}",
+      "description": "Semantic role surface.selected"
+    },
+    "semantic.color.surface.disabled": {
+      "type": "color",
+      "value": "{primitive.color.disabled-bg}",
+      "description": "Semantic role surface.disabled"
+    },
+    "semantic.color.text.primary": {
+      "type": "color",
+      "value": "{primitive.color.ink}",
+      "description": "Semantic role text.primary"
+    },
+    "semantic.color.text.secondary": {
+      "type": "color",
+      "value": "{primitive.color.muted}",
+      "description": "Semantic role text.secondary"
+    },
+    "semantic.color.text.tertiary": {
+      "type": "color",
+      "value": "{primitive.color.tertiary}",
+      "description": "Semantic role text.tertiary"
+    },
+    "semantic.color.text.accent": {
+      "type": "color",
+      "value": "{primitive.color.accent-text}",
+      "description": "Semantic role text.accent"
+    },
+    "semantic.color.text.inverse": {
+      "type": "color",
+      "value": "{primitive.color.paper}",
+      "description": "Semantic role text.inverse"
+    },
+    "semantic.color.text.on-dark-accent": {
+      "type": "color",
+      "value": "{primitive.color.gold-light}",
+      "description": "Semantic role text.on-dark-accent"
+    },
+    "semantic.color.text.disabled": {
+      "type": "color",
+      "value": "{primitive.color.disabled-text}",
+      "description": "Semantic role text.disabled"
+    },
+    "semantic.color.border.decorative": {
+      "type": "color",
+      "value": "{primitive.color.line}",
+      "description": "Semantic role border.decorative"
+    },
+    "semantic.color.border.control": {
+      "type": "color",
+      "value": "{primitive.color.control}",
+      "description": "Semantic role border.control"
+    },
+    "semantic.color.border.selected": {
+      "type": "color",
+      "value": "{primitive.color.navy-soft}",
+      "description": "Semantic role border.selected"
+    },
+    "semantic.color.focus.light": {
+      "type": "color",
+      "value": "{primitive.color.navy-soft}",
+      "description": "Semantic role focus.light"
+    },
+    "semantic.color.focus.dark": {
+      "type": "color",
+      "value": "{primitive.color.gold-light}",
+      "description": "Semantic role focus.dark"
+    },
+    "semantic.color.action.primary": {
+      "type": "color",
+      "value": "{primitive.color.navy}",
+      "description": "Semantic role action.primary"
+    },
+    "semantic.color.action.hover": {
+      "type": "color",
+      "value": "{primitive.color.navy-hover}",
+      "description": "Semantic role action.hover"
+    },
+    "semantic.color.action.pressed": {
+      "type": "color",
+      "value": "{primitive.color.navy-pressed}",
+      "description": "Semantic role action.pressed"
+    },
+    "semantic.color.action.on-primary": {
+      "type": "color",
+      "value": "{primitive.color.paper}",
+      "description": "Semantic role action.on-primary"
+    },
+    "semantic.color.action.link": {
+      "type": "color",
+      "value": "{primitive.color.navy-soft}",
+      "description": "Semantic role action.link"
+    },
+    "semantic.color.brand.accent": {
+      "type": "color",
+      "value": "{primitive.color.gold}",
+      "description": "Semantic role brand.accent"
+    },
+    "semantic.color.status.success.text": {
+      "type": "color",
+      "value": "{primitive.color.green}",
+      "description": "Semantic role status.success.text"
+    },
+    "semantic.color.status.success.surface": {
+      "type": "color",
+      "value": "{primitive.color.sage}",
+      "description": "Semantic role status.success.surface"
+    },
+    "semantic.color.status.danger.text": {
+      "type": "color",
+      "value": "{primitive.color.red}",
+      "description": "Semantic role status.danger.text"
+    },
+    "semantic.color.status.danger.surface": {
+      "type": "color",
+      "value": "{primitive.color.danger-tint}",
+      "description": "Semantic role status.danger.surface"
+    },
+    "semantic.color.status.warning.text": {
+      "type": "color",
+      "value": "{primitive.color.accent-text}",
+      "description": "Semantic role status.warning.text"
+    },
+    "semantic.color.status.warning.surface": {
+      "type": "color",
+      "value": "{primitive.color.warning-tint}",
+      "description": "Semantic role status.warning.surface"
+    },
+    "semantic.color.status.info.text": {
+      "type": "color",
+      "value": "{primitive.color.info}",
+      "description": "Semantic role status.info.text"
+    },
+    "semantic.color.status.info.surface": {
+      "type": "color",
+      "value": "{primitive.color.info-tint}",
+      "description": "Semantic role status.info.surface"
+    },
+    "semantic.spacing.region.editorial": {
+      "type": "dimension",
+      "value": "{primitive.space.64}",
+      "description": "Contextual spacing or size region.editorial"
+    },
+    "semantic.spacing.region.comfortable": {
+      "type": "dimension",
+      "value": "{primitive.space.32}",
+      "description": "Contextual spacing or size region.comfortable"
+    },
+    "semantic.spacing.region.compact": {
+      "type": "dimension",
+      "value": "{primitive.space.24}",
+      "description": "Contextual spacing or size region.compact"
+    },
+    "semantic.spacing.stack.tight": {
+      "type": "dimension",
+      "value": "{primitive.space.4}",
+      "description": "Contextual spacing or size stack.tight"
+    },
+    "semantic.spacing.stack.normal": {
+      "type": "dimension",
+      "value": "{primitive.space.8}",
+      "description": "Contextual spacing or size stack.normal"
+    },
+    "semantic.spacing.stack.relaxed": {
+      "type": "dimension",
+      "value": "{primitive.space.16}",
+      "description": "Contextual spacing or size stack.relaxed"
+    },
+    "semantic.spacing.group": {
+      "type": "dimension",
+      "value": "{primitive.space.24}",
+      "description": "Contextual spacing or size group"
+    },
+    "semantic.spacing.gutter.mobile": {
+      "type": "dimension",
+      "value": "{primitive.space.16}",
+      "description": "Contextual spacing or size gutter.mobile"
+    },
+    "semantic.spacing.gutter.desktop": {
+      "type": "dimension",
+      "value": "{primitive.space.24}",
+      "description": "Contextual spacing or size gutter.desktop"
+    },
+    "semantic.spacing.control.padding-inline": {
+      "type": "dimension",
+      "value": "{primitive.space.16}",
+      "description": "Contextual spacing or size control.padding-inline"
+    },
+    "semantic.spacing.control.compact-inline": {
+      "type": "dimension",
+      "value": "{primitive.space.12}",
+      "description": "Contextual spacing or size control.compact-inline"
+    },
+    "semantic.spacing.control.touch": {
+      "type": "dimension",
+      "value": "{primitive.space.44}",
+      "description": "Contextual spacing or size control.touch"
+    },
+    "semantic.spacing.control.regular": {
+      "type": "dimension",
+      "value": "{primitive.space.44}",
+      "description": "Contextual spacing or size control.regular"
+    },
+    "semantic.spacing.control.large": {
+      "type": "dimension",
+      "value": "{primitive.space.48}",
+      "description": "Contextual spacing or size control.large"
+    },
+    "semantic.spacing.control.compact": {
+      "type": "dimension",
+      "value": "{primitive.space.36}",
+      "description": "Contextual spacing or size control.compact"
+    },
+    "semantic.spacing.focus.width": {
+      "type": "dimension",
+      "value": "{primitive.space.2}",
+      "description": "Contextual spacing or size focus.width"
+    },
+    "semantic.spacing.focus.offset": {
+      "type": "dimension",
+      "value": "{primitive.space.2}",
+      "description": "Contextual spacing or size focus.offset"
+    },
+    "semantic.spacing.navigator.gap": {
+      "type": "dimension",
+      "value": "{primitive.space.6}",
+      "description": "Contextual spacing or size navigator.gap"
+    },
+    "semantic.spacing.icon.sm": {
+      "type": "dimension",
+      "value": "{primitive.space.16}",
+      "description": "Contextual spacing or size icon.sm"
+    },
+    "semantic.spacing.icon.md": {
+      "type": "dimension",
+      "value": "{primitive.space.20}",
+      "description": "Contextual spacing or size icon.md"
+    },
+    "semantic.spacing.icon.lg": {
+      "type": "dimension",
+      "value": "{primitive.space.24}",
+      "description": "Contextual spacing or size icon.lg"
+    },
+    "semantic.layout.public": {
+      "type": "dimension",
+      "value": "{primitive.width.public}",
+      "description": "Layout constraint; breakpoint is compile-time literal where needed"
+    },
+    "semantic.layout.account": {
+      "type": "dimension",
+      "value": "{primitive.width.account}",
+      "description": "Layout constraint; breakpoint is compile-time literal where needed"
+    },
+    "semantic.layout.account-wide": {
+      "type": "dimension",
+      "value": "{primitive.width.account-wide}",
+      "description": "Layout constraint; breakpoint is compile-time literal where needed"
+    },
+    "semantic.layout.participant": {
+      "type": "dimension",
+      "value": "{primitive.width.participant}",
+      "description": "Layout constraint; breakpoint is compile-time literal where needed"
+    },
+    "semantic.layout.reading": {
+      "type": "dimension",
+      "value": "{primitive.width.reading}",
+      "description": "Layout constraint; breakpoint is compile-time literal where needed"
+    },
+    "semantic.layout.admin-sidebar": {
+      "type": "dimension",
+      "value": "{primitive.width.admin-sidebar}",
+      "description": "Layout constraint; breakpoint is compile-time literal where needed"
+    },
+    "semantic.layout.admin-collapsed": {
+      "type": "dimension",
+      "value": "{primitive.width.admin-collapsed}",
+      "description": "Layout constraint; breakpoint is compile-time literal where needed"
+    },
+    "semantic.layout.admin-header": {
+      "type": "dimension",
+      "value": "{primitive.width.admin-header}",
+      "description": "Layout constraint; breakpoint is compile-time literal where needed"
+    },
+    "semantic.layout.exam-sidebar": {
+      "type": "dimension",
+      "value": "{primitive.width.exam-sidebar}",
+      "description": "Layout constraint; breakpoint is compile-time literal where needed"
+    },
+    "semantic.layout.toast": {
+      "type": "dimension",
+      "value": "{primitive.width.toast}",
+      "description": "Layout constraint; breakpoint is compile-time literal where needed"
+    },
+    "semantic.layout.viewport-min": {
+      "type": "dimension",
+      "value": "{primitive.width.min-viewport}",
+      "description": "Layout constraint; breakpoint is compile-time literal where needed"
+    },
+    "semantic.layout.compact": {
+      "type": "dimension",
+      "value": "{primitive.width.break-compact}",
+      "description": "Layout constraint; breakpoint is compile-time literal where needed"
+    },
+    "semantic.layout.nav": {
+      "type": "dimension",
+      "value": "{primitive.width.break-nav}",
+      "description": "Layout constraint; breakpoint is compile-time literal where needed"
+    },
+    "semantic.layout.wide": {
+      "type": "dimension",
+      "value": "{primitive.width.break-wide}",
+      "description": "Layout constraint; breakpoint is compile-time literal where needed"
+    },
+    "semantic.radius.control": {
+      "type": "dimension",
+      "value": "{primitive.radius.md}",
+      "description": "Role radius"
+    },
+    "semantic.radius.panel": {
+      "type": "dimension",
+      "value": "{primitive.radius.lg}",
+      "description": "Role radius"
+    },
+    "semantic.radius.small": {
+      "type": "dimension",
+      "value": "{primitive.radius.sm}",
+      "description": "Role radius"
+    },
+    "semantic.radius.pill": {
+      "type": "dimension",
+      "value": "{primitive.radius.pill}",
+      "description": "Role radius"
+    },
+    "semantic.type.body": {
+      "type": "dimension",
+      "value": "{primitive.font-size.16}",
+      "description": "Role font size"
+    },
+    "semantic.type.body-small": {
+      "type": "dimension",
+      "value": "{primitive.font-size.14}",
+      "description": "Role font size"
+    },
+    "semantic.type.admin": {
+      "type": "dimension",
+      "value": "{primitive.font-size.13}",
+      "description": "Role font size"
+    },
+    "semantic.type.metadata": {
+      "type": "dimension",
+      "value": "{primitive.font-size.12}",
+      "description": "Role font size"
+    },
+    "semantic.type.question": {
+      "type": "dimension",
+      "value": "{primitive.font-size.20}",
+      "description": "Role font size"
+    },
+    "semantic.type.page-title": {
+      "type": "dimension",
+      "value": "{primitive.font-size.28}",
+      "description": "Role font size"
+    },
+    "semantic.type.section-title": {
+      "type": "dimension",
+      "value": "{primitive.font-size.22}",
+      "description": "Role font size"
+    },
+    "semantic.type.label": {
+      "type": "dimension",
+      "value": "{primitive.font-size.14}",
+      "description": "Role font size"
+    },
+    "semantic.leading.body": {
+      "type": "number",
+      "value": "{primitive.line-height.body}",
+      "description": "Role line height"
+    },
+    "semantic.leading.reading": {
+      "type": "number",
+      "value": "{primitive.line-height.reading}",
+      "description": "Role line height"
+    },
+    "semantic.leading.heading": {
+      "type": "number",
+      "value": "{primitive.line-height.heading}",
+      "description": "Role line height"
+    },
+    "semantic.leading.compact": {
+      "type": "number",
+      "value": "{primitive.line-height.compact}",
+      "description": "Role line height"
+    },
+    "semantic.leading.editorial": {
+      "type": "number",
+      "value": "{primitive.line-height.tight}",
+      "description": "Role line height"
+    },
+    "semantic.weight.normal": {
+      "type": "integer",
+      "value": "{primitive.weight.400}",
+      "description": "Role weight"
+    },
+    "semantic.weight.medium": {
+      "type": "integer",
+      "value": "{primitive.weight.500}",
+      "description": "Role weight"
+    },
+    "semantic.weight.semibold": {
+      "type": "integer",
+      "value": "{primitive.weight.600}",
+      "description": "Role weight"
+    },
+    "semantic.weight.bold": {
+      "type": "integer",
+      "value": "{primitive.weight.700}",
+      "description": "Role weight"
+    },
+    "semantic.weight.display": {
+      "type": "integer",
+      "value": "{primitive.weight.800}",
+      "description": "Role weight"
+    },
+    "semantic.type.family": {
+      "type": "fontFamily",
+      "value": "{primitive.font.family}",
+      "description": "Typography role"
+    },
+    "semantic.type.editorial-h1": {
+      "type": "fluid",
+      "value": "{primitive.type.editorial-h1}",
+      "description": "Typography role"
+    },
+    "semantic.type.editorial-h2": {
+      "type": "fluid",
+      "value": "{primitive.type.editorial-h2}",
+      "description": "Typography role"
+    },
+    "semantic.type.tracking-editorial": {
+      "type": "dimension",
+      "value": "{primitive.tracking.editorial}",
+      "description": "Typography role"
+    },
+    "semantic.type.tracking-heading": {
+      "type": "dimension",
+      "value": "{primitive.tracking.heading}",
+      "description": "Typography role"
+    },
+    "semantic.type.tracking-normal": {
+      "type": "dimension",
+      "value": "{primitive.tracking.normal}",
+      "description": "Typography role"
+    },
+    "semantic.type.tracking-eyebrow": {
+      "type": "dimension",
+      "value": "{primitive.tracking.eyebrow}",
+      "description": "Typography role"
+    },
+    "semantic.motion.fast": {
+      "type": "duration",
+      "value": "{primitive.duration.fast}",
+      "description": "Motion role"
+    },
+    "semantic.motion.normal": {
+      "type": "duration",
+      "value": "{primitive.duration.normal}",
+      "description": "Motion role"
+    },
+    "semantic.motion.none": {
+      "type": "duration",
+      "value": "{primitive.duration.none}",
+      "description": "Motion role"
+    },
+    "semantic.motion.easing": {
+      "type": "easing",
+      "value": "{primitive.easing.standard}",
+      "description": "Motion easing"
+    },
+    "semantic.layer.base": {
+      "type": "integer",
+      "value": "{primitive.layer.base}",
+      "description": "Named stack level"
+    },
+    "semantic.layer.sticky": {
+      "type": "integer",
+      "value": "{primitive.layer.sticky}",
+      "description": "Named stack level"
+    },
+    "semantic.layer.dropdown": {
+      "type": "integer",
+      "value": "{primitive.layer.dropdown}",
+      "description": "Named stack level"
+    },
+    "semantic.layer.drawer": {
+      "type": "integer",
+      "value": "{primitive.layer.drawer}",
+      "description": "Named stack level"
+    },
+    "semantic.layer.toast": {
+      "type": "integer",
+      "value": "{primitive.layer.toast}",
+      "description": "Named stack level"
+    },
+    "semantic.elevation.overlay": {
+      "type": "shadow",
+      "value": "{primitive.shadow.overlay}",
+      "description": "Surface elevation"
+    },
+    "semantic.elevation.none": {
+      "type": "shadow",
+      "value": "{primitive.shadow.none}",
+      "description": "Surface elevation"
+    },
+    "semantic.opacity.scrim": {
+      "type": "number",
+      "value": "{primitive.opacity.scrim}",
+      "description": "Overlay scrim"
+    },
+    "component.button.primary.bg": {
+      "type": "color",
+      "value": "{semantic.color.action.primary}",
+      "description": "Scoped component contract"
+    },
+    "component.button.primary.fg": {
+      "type": "color",
+      "value": "{semantic.color.action.on-primary}",
+      "description": "Scoped component contract"
+    },
+    "component.button.primary.hover": {
+      "type": "color",
+      "value": "{semantic.color.action.hover}",
+      "description": "Scoped component contract"
+    },
+    "component.button.primary.pressed": {
+      "type": "color",
+      "value": "{semantic.color.action.pressed}",
+      "description": "Scoped component contract"
+    },
+    "component.button.height": {
+      "type": "dimension",
+      "value": "{semantic.spacing.control.regular}",
+      "description": "Scoped component contract"
+    },
+    "component.field.border": {
+      "type": "color",
+      "value": "{semantic.color.border.control}",
+      "description": "Scoped component contract"
+    },
+    "component.field.error": {
+      "type": "color",
+      "value": "{semantic.color.status.danger.text}",
+      "description": "Scoped component contract"
+    },
+    "component.field.height": {
+      "type": "dimension",
+      "value": "{semantic.spacing.control.regular}",
+      "description": "Scoped component contract"
+    },
+    "component.exam.navigator.gap": {
+      "type": "dimension",
+      "value": "{semantic.spacing.navigator.gap}",
+      "description": "Scoped component contract"
+    },
+    "component.exam.navigator.target": {
+      "type": "dimension",
+      "value": "{semantic.spacing.control.touch}",
+      "description": "Scoped component contract"
+    },
+    "component.exam.navigator.current": {
+      "type": "color",
+      "value": "{semantic.color.action.primary}",
+      "description": "Scoped component contract"
+    },
+    "component.toast.width": {
+      "type": "dimension",
+      "value": "{semantic.layout.toast}",
+      "description": "Scoped component contract"
+    },
+    "component.toast.elevation": {
+      "type": "shadow",
+      "value": "{semantic.elevation.overlay}",
+      "description": "Scoped component contract"
+    },
+    "legacy.v4.hero-gap": {
+      "type": "dimension",
+      "value": "{primitive.width.legacy-hero-gap}",
+      "description": "Historical exception; use only preserved page region"
+    },
+    "legacy.v4.demo-sidebar": {
+      "type": "dimension",
+      "value": "{primitive.width.legacy-demo-sidebar}",
+      "description": "Historical exception; use only preserved page region"
+    }
+  },
+  "legacy_aliases": {
+    "--navy": "primitive.color.navy",
+    "--navy-soft": "primitive.color.navy-soft",
+    "--gold": "primitive.color.gold",
+    "--gold-light": "primitive.color.gold-light",
+    "--ink": "primitive.color.ink",
+    "--muted": "primitive.color.muted",
+    "--faint": "primitive.color.legacy-faint",
+    "--line": "primitive.color.line",
+    "--canvas": "primitive.color.canvas",
+    "--paper": "primitive.color.paper",
+    "--sage": "primitive.color.sage",
+    "--green": "primitive.color.green",
+    "--red": "primitive.color.red",
+    "--max": "primitive.width.public",
+    "--radius": "primitive.radius.lg"
+  },
+  "tailwind_bridge": {
+    "--color-sg-paper": "semantic.color.surface.paper",
+    "--color-sg-canvas": "semantic.color.surface.canvas",
+    "--color-sg-admin": "semantic.color.surface.admin",
+    "--color-sg-ink": "semantic.color.text.primary",
+    "--color-sg-muted": "semantic.color.text.secondary",
+    "--color-sg-primary": "semantic.color.action.primary",
+    "--color-sg-accent": "semantic.color.text.accent",
+    "--color-sg-control": "semantic.color.border.control",
+    "--color-sg-divider": "semantic.color.border.decorative",
+    "--font-sg": "semantic.type.family",
+    "--radius-sg": "semantic.radius.control"
+  },
+  "contrast_pairs": [
+    {
+      "foreground": "semantic.color.text.primary",
+      "background": "semantic.color.surface.paper",
+      "minimum": 4.5,
+      "context": "Text on paper"
+    },
+    {
+      "foreground": "semantic.color.text.secondary",
+      "background": "semantic.color.surface.paper",
+      "minimum": 4.5,
+      "context": "Text on paper"
+    },
+    {
+      "foreground": "semantic.color.text.tertiary",
+      "background": "semantic.color.surface.paper",
+      "minimum": 4.5,
+      "context": "Text on paper"
+    },
+    {
+      "foreground": "semantic.color.text.accent",
+      "background": "semantic.color.surface.paper",
+      "minimum": 4.5,
+      "context": "Text on paper"
+    },
+    {
+      "foreground": "semantic.color.border.control",
+      "background": "semantic.color.surface.paper",
+      "minimum": 3,
+      "context": "Required boundary on paper"
+    },
+    {
+      "foreground": "semantic.color.border.selected",
+      "background": "semantic.color.surface.paper",
+      "minimum": 3,
+      "context": "Required boundary on paper"
+    },
+    {
+      "foreground": "semantic.color.focus.light",
+      "background": "semantic.color.surface.paper",
+      "minimum": 3,
+      "context": "Focus outside control on paper"
+    },
+    {
+      "foreground": "semantic.color.action.link",
+      "background": "semantic.color.surface.paper",
+      "minimum": 4.5,
+      "context": "Underlined inline link"
+    },
+    {
+      "foreground": "semantic.color.text.primary",
+      "background": "semantic.color.surface.canvas",
+      "minimum": 4.5,
+      "context": "Text on canvas"
+    },
+    {
+      "foreground": "semantic.color.text.secondary",
+      "background": "semantic.color.surface.canvas",
+      "minimum": 4.5,
+      "context": "Text on canvas"
+    },
+    {
+      "foreground": "semantic.color.text.tertiary",
+      "background": "semantic.color.surface.canvas",
+      "minimum": 4.5,
+      "context": "Text on canvas"
+    },
+    {
+      "foreground": "semantic.color.text.accent",
+      "background": "semantic.color.surface.canvas",
+      "minimum": 4.5,
+      "context": "Text on canvas"
+    },
+    {
+      "foreground": "semantic.color.border.control",
+      "background": "semantic.color.surface.canvas",
+      "minimum": 3,
+      "context": "Required boundary on canvas"
+    },
+    {
+      "foreground": "semantic.color.border.selected",
+      "background": "semantic.color.surface.canvas",
+      "minimum": 3,
+      "context": "Required boundary on canvas"
+    },
+    {
+      "foreground": "semantic.color.focus.light",
+      "background": "semantic.color.surface.canvas",
+      "minimum": 3,
+      "context": "Focus outside control on canvas"
+    },
+    {
+      "foreground": "semantic.color.action.link",
+      "background": "semantic.color.surface.canvas",
+      "minimum": 4.5,
+      "context": "Underlined inline link"
+    },
+    {
+      "foreground": "semantic.color.text.primary",
+      "background": "semantic.color.surface.admin",
+      "minimum": 4.5,
+      "context": "Text on admin"
+    },
+    {
+      "foreground": "semantic.color.text.secondary",
+      "background": "semantic.color.surface.admin",
+      "minimum": 4.5,
+      "context": "Text on admin"
+    },
+    {
+      "foreground": "semantic.color.text.tertiary",
+      "background": "semantic.color.surface.admin",
+      "minimum": 4.5,
+      "context": "Text on admin"
+    },
+    {
+      "foreground": "semantic.color.text.accent",
+      "background": "semantic.color.surface.admin",
+      "minimum": 4.5,
+      "context": "Text on admin"
+    },
+    {
+      "foreground": "semantic.color.border.control",
+      "background": "semantic.color.surface.admin",
+      "minimum": 3,
+      "context": "Required boundary on admin"
+    },
+    {
+      "foreground": "semantic.color.border.selected",
+      "background": "semantic.color.surface.admin",
+      "minimum": 3,
+      "context": "Required boundary on admin"
+    },
+    {
+      "foreground": "semantic.color.focus.light",
+      "background": "semantic.color.surface.admin",
+      "minimum": 3,
+      "context": "Focus outside control on admin"
+    },
+    {
+      "foreground": "semantic.color.action.link",
+      "background": "semantic.color.surface.admin",
+      "minimum": 4.5,
+      "context": "Underlined inline link"
+    },
+    {
+      "foreground": "semantic.color.text.primary",
+      "background": "semantic.color.surface.selected",
+      "minimum": 4.5,
+      "context": "Text on selected"
+    },
+    {
+      "foreground": "semantic.color.text.secondary",
+      "background": "semantic.color.surface.selected",
+      "minimum": 4.5,
+      "context": "Text on selected"
+    },
+    {
+      "foreground": "semantic.color.text.tertiary",
+      "background": "semantic.color.surface.selected",
+      "minimum": 4.5,
+      "context": "Text on selected"
+    },
+    {
+      "foreground": "semantic.color.text.accent",
+      "background": "semantic.color.surface.selected",
+      "minimum": 4.5,
+      "context": "Text on selected"
+    },
+    {
+      "foreground": "semantic.color.border.control",
+      "background": "semantic.color.surface.selected",
+      "minimum": 3,
+      "context": "Required boundary on selected"
+    },
+    {
+      "foreground": "semantic.color.border.selected",
+      "background": "semantic.color.surface.selected",
+      "minimum": 3,
+      "context": "Required boundary on selected"
+    },
+    {
+      "foreground": "semantic.color.focus.light",
+      "background": "semantic.color.surface.selected",
+      "minimum": 3,
+      "context": "Focus outside control on selected"
+    },
+    {
+      "foreground": "semantic.color.action.link",
+      "background": "semantic.color.surface.selected",
+      "minimum": 4.5,
+      "context": "Underlined inline link"
+    },
+    {
+      "foreground": "semantic.color.status.success.text",
+      "background": "semantic.color.status.success.surface",
+      "minimum": 4.5,
+      "context": "Status label and icon; verify actual adjacent boundary separately"
+    },
+    {
+      "foreground": "semantic.color.status.success.text",
+      "background": "semantic.color.surface.paper",
+      "minimum": 4.5,
+      "context": "Status label and icon; verify actual adjacent boundary separately"
+    },
+    {
+      "foreground": "semantic.color.status.success.text",
+      "background": "semantic.color.surface.canvas",
+      "minimum": 4.5,
+      "context": "Status label and icon; verify actual adjacent boundary separately"
+    },
+    {
+      "foreground": "semantic.color.status.success.text",
+      "background": "semantic.color.surface.admin",
+      "minimum": 4.5,
+      "context": "Status label and icon; verify actual adjacent boundary separately"
+    },
+    {
+      "foreground": "semantic.color.status.danger.text",
+      "background": "semantic.color.status.danger.surface",
+      "minimum": 4.5,
+      "context": "Status label and icon; verify actual adjacent boundary separately"
+    },
+    {
+      "foreground": "semantic.color.status.danger.text",
+      "background": "semantic.color.surface.paper",
+      "minimum": 4.5,
+      "context": "Status label and icon; verify actual adjacent boundary separately"
+    },
+    {
+      "foreground": "semantic.color.status.danger.text",
+      "background": "semantic.color.surface.canvas",
+      "minimum": 4.5,
+      "context": "Status label and icon; verify actual adjacent boundary separately"
+    },
+    {
+      "foreground": "semantic.color.status.danger.text",
+      "background": "semantic.color.surface.admin",
+      "minimum": 4.5,
+      "context": "Status label and icon; verify actual adjacent boundary separately"
+    },
+    {
+      "foreground": "semantic.color.status.warning.text",
+      "background": "semantic.color.status.warning.surface",
+      "minimum": 4.5,
+      "context": "Status label and icon; verify actual adjacent boundary separately"
+    },
+    {
+      "foreground": "semantic.color.status.warning.text",
+      "background": "semantic.color.surface.paper",
+      "minimum": 4.5,
+      "context": "Status label and icon; verify actual adjacent boundary separately"
+    },
+    {
+      "foreground": "semantic.color.status.warning.text",
+      "background": "semantic.color.surface.canvas",
+      "minimum": 4.5,
+      "context": "Status label and icon; verify actual adjacent boundary separately"
+    },
+    {
+      "foreground": "semantic.color.status.warning.text",
+      "background": "semantic.color.surface.admin",
+      "minimum": 4.5,
+      "context": "Status label and icon; verify actual adjacent boundary separately"
+    },
+    {
+      "foreground": "semantic.color.status.info.text",
+      "background": "semantic.color.status.info.surface",
+      "minimum": 4.5,
+      "context": "Status label and icon; verify actual adjacent boundary separately"
+    },
+    {
+      "foreground": "semantic.color.status.info.text",
+      "background": "semantic.color.surface.paper",
+      "minimum": 4.5,
+      "context": "Status label and icon; verify actual adjacent boundary separately"
+    },
+    {
+      "foreground": "semantic.color.status.info.text",
+      "background": "semantic.color.surface.canvas",
+      "minimum": 4.5,
+      "context": "Status label and icon; verify actual adjacent boundary separately"
+    },
+    {
+      "foreground": "semantic.color.status.info.text",
+      "background": "semantic.color.surface.admin",
+      "minimum": 4.5,
+      "context": "Status label and icon; verify actual adjacent boundary separately"
+    },
+    {
+      "foreground": "semantic.color.text.inverse",
+      "background": "semantic.color.surface.dark",
+      "minimum": 4.5,
+      "context": "Inverse/action text"
+    },
+    {
+      "foreground": "semantic.color.focus.dark",
+      "background": "semantic.color.surface.dark",
+      "minimum": 3,
+      "context": "Dark-context focus"
+    },
+    {
+      "foreground": "semantic.color.text.inverse",
+      "background": "semantic.color.action.primary",
+      "minimum": 4.5,
+      "context": "Inverse/action text"
+    },
+    {
+      "foreground": "semantic.color.focus.dark",
+      "background": "semantic.color.action.primary",
+      "minimum": 3,
+      "context": "Dark-context focus"
+    },
+    {
+      "foreground": "semantic.color.text.inverse",
+      "background": "semantic.color.action.hover",
+      "minimum": 4.5,
+      "context": "Inverse/action text"
+    },
+    {
+      "foreground": "semantic.color.focus.dark",
+      "background": "semantic.color.action.hover",
+      "minimum": 3,
+      "context": "Dark-context focus"
+    },
+    {
+      "foreground": "semantic.color.text.inverse",
+      "background": "semantic.color.action.pressed",
+      "minimum": 4.5,
+      "context": "Inverse/action text"
+    },
+    {
+      "foreground": "semantic.color.focus.dark",
+      "background": "semantic.color.action.pressed",
+      "minimum": 3,
+      "context": "Dark-context focus"
+    },
+    {
+      "foreground": "semantic.color.text.on-dark-accent",
+      "background": "semantic.color.surface.dark",
+      "minimum": 4.5,
+      "context": "Dark accent text"
+    },
+    {
+      "foreground": "semantic.color.text.disabled",
+      "background": "semantic.color.surface.disabled",
+      "minimum": 4.5,
+      "context": "Internal readable disabled state"
+    },
+    {
+      "foreground": "primitive.color.legacy-eyebrow",
+      "background": "semantic.color.surface.canvas",
+      "minimum": 4.5,
+      "context": "Preserved eyebrow only"
+    },
+    {
+      "foreground": "semantic.color.text.primary",
+      "background": "semantic.color.status.success.surface",
+      "minimum": 4.5,
+      "context": "Content/action/focus on success tint"
+    },
+    {
+      "foreground": "semantic.color.action.link",
+      "background": "semantic.color.status.success.surface",
+      "minimum": 4.5,
+      "context": "Content/action/focus on success tint"
+    },
+    {
+      "foreground": "semantic.color.focus.light",
+      "background": "semantic.color.status.success.surface",
+      "minimum": 3,
+      "context": "Content/action/focus on success tint"
+    },
+    {
+      "foreground": "semantic.color.text.primary",
+      "background": "semantic.color.status.danger.surface",
+      "minimum": 4.5,
+      "context": "Content/action/focus on danger tint"
+    },
+    {
+      "foreground": "semantic.color.action.link",
+      "background": "semantic.color.status.danger.surface",
+      "minimum": 4.5,
+      "context": "Content/action/focus on danger tint"
+    },
+    {
+      "foreground": "semantic.color.focus.light",
+      "background": "semantic.color.status.danger.surface",
+      "minimum": 3,
+      "context": "Content/action/focus on danger tint"
+    },
+    {
+      "foreground": "semantic.color.text.primary",
+      "background": "semantic.color.status.warning.surface",
+      "minimum": 4.5,
+      "context": "Content/action/focus on warning tint"
+    },
+    {
+      "foreground": "semantic.color.action.link",
+      "background": "semantic.color.status.warning.surface",
+      "minimum": 4.5,
+      "context": "Content/action/focus on warning tint"
+    },
+    {
+      "foreground": "semantic.color.focus.light",
+      "background": "semantic.color.status.warning.surface",
+      "minimum": 3,
+      "context": "Content/action/focus on warning tint"
+    },
+    {
+      "foreground": "semantic.color.text.primary",
+      "background": "semantic.color.status.info.surface",
+      "minimum": 4.5,
+      "context": "Content/action/focus on info tint"
+    },
+    {
+      "foreground": "semantic.color.action.link",
+      "background": "semantic.color.status.info.surface",
+      "minimum": 4.5,
+      "context": "Content/action/focus on info tint"
+    },
+    {
+      "foreground": "semantic.color.focus.light",
+      "background": "semantic.color.status.info.surface",
+      "minimum": 3,
+      "context": "Content/action/focus on info tint"
+    },
+    {
+      "foreground": "semantic.color.action.primary",
+      "background": "semantic.color.surface.paper",
+      "minimum": 3,
+      "context": "Primary action boundary"
+    },
+    {
+      "foreground": "semantic.color.action.primary",
+      "background": "semantic.color.surface.canvas",
+      "minimum": 3,
+      "context": "Primary action boundary"
+    },
+    {
+      "foreground": "semantic.color.action.primary",
+      "background": "semantic.color.surface.admin",
+      "minimum": 3,
+      "context": "Primary action boundary"
+    }
+  ]
+}

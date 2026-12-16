@@ -218,10 +218,10 @@ class SiapegawaiMemberEntitlementTest extends TestCase
         $this->post(route('admin.classes.store'),array_replace($class,['title'=>'Kelas kapasitas QA','capacity'=>5]))->assertSessionHasErrors('capacity');
         $this->post(route('admin.classes.store'),array_replace($class,['title'=>'Kelas enrollment QA','capacity'=>5,'entitlement_access'=>'enrollment']))->assertRedirect()->assertSessionHasNoErrors();
         $this->assertDatabaseHas('classes',['title'=>'Kelas enrollment QA','entitlement_access'=>'enrollment','capacity'=>5]);
-        $this->get(route('admin.learning.content-access'))->assertOk()->assertSee('Klasifikasi Konten')->assertDontSee('Kembali ke katalog')->assertDontSee('name="confirmed"',false);
+        $this->get(route('admin.learning.content-access'))->assertOk()->assertSee('Klasifikasi Konten')->assertDontSee('Kembali ke katalog')->assertDontSee('name="confirmed"',false)->assertSee('id="classification-dialog"',false)->assertSee('data-sg-classification-link',false);
         $this->get(route('admin.learning.content-access',['kind'=>'qq','q'=>'F3-NEW-SPECIAL','access'=>'package','status'=>'draft','draw'=>1,'start'=>0,'length'=>15]),['X-Requested-With'=>'XMLHttpRequest','Accept'=>'application/json'])->assertOk()->assertJsonPath('recordsFiltered',1)->assertJsonPath('data.0.code_display','F3-NEW-SPECIAL');
         $item=\App\Models\QuickQuiz::query()->where('code','F3-NEW-SPECIAL')->firstOrFail();
-        $this->get(route('admin.learning.content-access',['kind'=>'qq','edit'=>$item->id]))->assertOk()->assertSee('Konfirmasi dan simpan')->assertDontSee('data-content-access-table',false);
+        $this->get(route('admin.learning.content-access',['kind'=>'qq','edit'=>$item->id]))->assertOk()->assertSee('Konfirmasi dan simpan')->assertSee('sg-classification-editor',false)->assertSee('data-sg-transition',false)->assertSee('data-sg-classification-submit',false)->assertSee('Belum ada perubahan klasifikasi.')->assertDontSee('data-content-access-table',false);
         $payload=['kind'=>'qq','id'=>$item->id,'access'=>'general','expected_access'=>'package'];
         $this->post(route('admin.learning.content-access.save'),$payload)->assertSessionHasErrors('confirmed');
         $this->post(route('admin.learning.content-access.save'),array_replace($payload,['expected_access'=>'general','confirmed'=>1]))->assertSessionHasErrors('access');

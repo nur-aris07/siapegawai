@@ -78,6 +78,7 @@ class SiapegawaiAdminNavigationTest extends TestCase
             'admin.participants.show'=>'admin.participants.index',
             'questions.admin.edit'=>'questions.admin.index',
             'questions.import.show'=>'questions.import.index',
+            'questions.qc.show'=>'questions.qc.index',
             'subjects.admin.topics.update'=>'subjects.admin.index',
             'tryouts.admin.edit'=>'tryouts.admin.index',
             'admin.quick-quizzes.edit'=>'admin.quick-quizzes.index',
@@ -108,7 +109,7 @@ class SiapegawaiAdminNavigationTest extends TestCase
             ->assertSee('admin-nav-collapse', false)
             ->assertSee('admin-menu-toggle', false)
             ->assertSee('admin-nav-overlay', false)
-            ->assertSee('Impor CSV')
+            ->assertSee('Impor Soal')->assertSee('QC Workspace')
             ->assertSee('Email &amp; SMTP', false)
             ->assertSee('Lihat website publik');
         $content = $response->getContent();
@@ -120,7 +121,7 @@ class SiapegawaiAdminNavigationTest extends TestCase
     public function test_operational_role_does_not_render_superadmin_destinations(): void
     {
         $response = $this->actingAs($this->admin('operational_admin'))->get(route('admin.dashboard'));
-        $response->assertOk()->assertSee('Registrasi Peserta')->assertSee('Impor CSV')
+        $response->assertOk()->assertSee('Registrasi Peserta')->assertSee('Impor Soal')->assertSee('QC Workspace')
             ->assertDontSee('Pengaturan Website')->assertDontSee('Email &amp; SMTP', false)
             ->assertDontSee('Katalog Paket')->assertDontSee('Manfaat Quiz Kilat');
     }

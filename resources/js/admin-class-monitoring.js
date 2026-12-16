@@ -1,3 +1,4 @@
+import { adminActionLink } from './ui/admin-actions.js';
 /* CLS-MON: progressive enhancement of the existing server-rendered admin table.
  * Yajra JSON uses the SAME URL as the Blade page; user data is always text-only. */
 const form = document.querySelector('[data-monitoring-table]');
@@ -109,7 +110,7 @@ if (form) {
                 if (href) {
                     const link = document.createElement('a');
                     link.href = href;
-                    link.textContent = 'Lihat';
+                    adminActionLink(link); link.textContent = 'Rincian';
                     action.append(link);
                 } else action.textContent = '—';
                 tr.append(action);

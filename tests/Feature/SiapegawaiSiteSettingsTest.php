@@ -48,9 +48,9 @@ class SiapegawaiSiteSettingsTest extends TestCase
             ->assertSee('data-site-settings-table', false)
             ->assertSee('site-settings-search', false)
             ->assertSee('Tambah pengaturan')->assertSee('Edit')->assertSee('Hapus')
-            ->assertSee('disabled aria-label="Hapus Nama tampilan website tidak tersedia"', false)
             ->assertDontSee('<th scope="col">Status</th>', false)
             ->assertDontSee('Belum diisi');
+        $this->assertMatchesRegularExpression('/<button\b(?=[^>]*\bdisabled\b)(?=[^>]*aria-label="Hapus Nama tampilan website tidak tersedia")[^>]*>/u', $response->getContent());
         foreach (PublicSiteSettings::FIELDS as $meta) $response->assertSee($meta['label']);
         $this->assertDatabaseCount('site_settings', 0);
     }
@@ -283,11 +283,11 @@ class SiapegawaiSiteSettingsTest extends TestCase
         $response = $this->get('/admin/website');
         $response->assertOk()
             ->assertSee('class="site-settings-toolbar-actions"', false)
-            ->assertSee('id="site-settings-create" data-site-settings-open-editor', false)
             ->assertSee('id="site-settings-editor-message"', false)
             ->assertSee('Lihat website')
-            ->assertSee('data-site-settings-open-editor>Edit</a>', false)
             ->assertDontSee('id="site-settings-dialog"', false);
+        $this->assertMatchesRegularExpression('~<a\b(?=[^>]*id="site-settings-create")(?=[^>]*data-site-settings-open-editor)[^>]*>~s', $response->getContent());
+        $this->assertMatchesRegularExpression('~<a\b(?=[^>]*data-site-settings-open-editor)[^>]*>\s*Edit\s*</a>~s', $response->getContent());
         // Server-rendered GET remains a working fallback for no-JS and deep links.
         $this->get('/admin/website?create=1')->assertOk()
             ->assertSee('id="site-settings-dialog"', false)

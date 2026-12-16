@@ -1,0 +1,36 @@
+/* Active Design System v1.0.0; common primitives. Keep existing domain-specific controls. */
+.shell-public,.shell-account,.shell-workspace{color:var(--sg-semantic-color-text-primary)}
+.shell-account :is(input:not([type]),input[type=email],input[type=text],input[type=password],input[type=tel]),.shell-admin :is(input:not([type]),input[type=email],input[type=text],input[type=password],input[type=number],input[type=search],select,textarea){border-color:var(--sg-component-field-border);border-radius:var(--sg-semantic-radius-control)}
+.shell-account input:is([type=checkbox],[type=radio]),.shell-admin input:is([type=checkbox],[type=radio]){accent-color:var(--sg-semantic-color-action-primary);width:1.125rem;height:1.125rem;min-height:0;flex:none;padding:0}
+.shell-account input[type=file],.shell-admin input[type=file]{max-width:100%;min-width:0;font:inherit;color:var(--sg-semantic-color-text-primary)}
+.shell-account :is(a,button,input,textarea,select,summary):focus-visible,.shell-admin :is(a,button,input,textarea,select,summary):focus-visible,.shell-public :is(a,button,input,textarea,select,summary):focus-visible,.shell-participant :is(a,button,input,textarea,select,summary):focus-visible{outline:2px solid var(--sg-semantic-color-focus-light);outline-offset:3px}
+.button-primary:not(:disabled){background:var(--sg-component-button-primary-bg);color:var(--sg-component-button-primary-fg)}
+.button-primary:not(:disabled):hover{background:var(--sg-component-button-primary-hover)}
+.button-primary:not(:disabled):active{background:var(--sg-component-button-primary-pressed)}
+.form-error-summary{background:var(--sg-semantic-color-status-danger-surface);border-color:var(--sg-semantic-color-status-danger-text)}
+.state-tag{background:var(--sg-semantic-color-status-warning-surface);color:var(--sg-semantic-color-status-warning-text)}
+.state-active{background:var(--sg-semantic-color-status-success-surface);color:var(--sg-semantic-color-status-success-text)}
+.account-main{padding-block:clamp(28px,5vw,64px)}
+.account-heading{margin-bottom:var(--sg-semantic-spacing-group);padding-bottom:var(--sg-semantic-spacing-stack-relaxed)}
+.shell-account .form-stack{gap:var(--sg-semantic-spacing-stack-relaxed)}
+.shell-account .account-submit,.shell-account .account-google-button{min-height:var(--sg-component-button-height)}
+.shell-public .bank-item{overflow-wrap:anywhere}
+.shell-public .bank-item .button{white-space:normal}
+.shell-public .site-nav a[data-current-section]{color:var(--navy)}
+.notification-region{width:min(var(--sg-component-toast-width),calc(100vw - 32px));top:calc(var(--f5-toast-offset,0px) + 16px);right:max(16px,env(safe-area-inset-right));gap:8px;z-index:110}
+.shell-admin,.shell-participant{--f5-toast-offset:78px}
+.shell-public{--f5-toast-offset:100px}
+.shell-account,.f5-assessment-focus{--f5-toast-offset:0px}
+.ui-toast{padding:12px 52px 12px 14px;border-radius:var(--sg-semantic-radius-panel);box-shadow:var(--sg-component-toast-elevation);background:var(--sg-semantic-color-surface-paper)}
+.ui-toast strong{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--sg-semantic-color-text-primary)}
+.ui-toast p{font-size:13px;line-height:1.5;color:var(--sg-semantic-color-text-secondary)}
+.ui-toast .icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}
+.ui-toast-success{border-left-color:var(--sg-semantic-color-status-success-text)}
+.ui-toast-info{border-left-color:var(--sg-semantic-color-status-info-text)}
+.ui-toast-warning{border-left-color:var(--sg-semantic-color-status-warning-text)}
+.ui-toast-error{border-left-color:var(--sg-semantic-color-status-danger-text)}
+.ui-toast-close{width:44px;height:44px;display:grid;place-items:center;right:3px;top:2px;padding:0}
+body:has(dialog[open]) .notification-region{visibility:hidden}
+@media(max-width:830px){.shell-public .utility{display:none}.shell-public{--f5-toast-offset:64px}}
+@media(max-width:760px){.shell-account .account-header-inner{height:auto;min-height:60px;flex-wrap:wrap;padding-block:10px;gap:8px}.shell-account .account-header-inner img{width:140px}.shell-account .account-footer-inner{padding-block:14px}.shell-account .account-heading h1{font-size:26px}.shell-account .account-main{width:calc(100% - 32px)}.shell-admin,.shell-participant{--f5-toast-offset:66px}.notification-region{top:calc(var(--f5-toast-offset,0px) + 8px);right:12px;max-height:calc(100dvh - var(--f5-toast-offset,0px) - 92px);overflow:auto;overscroll-behavior:contain}.f5-assessment-focus .notification-region{top:auto;bottom:max(76px,env(safe-area-inset-bottom));max-height:40dvh}.shell-public .bank-controls{gap:8px}.shell-public .bank-item{padding-block:18px}}
+@media(prefers-reduced-motion:reduce){.ui-toast{animation:none;transition:none}}

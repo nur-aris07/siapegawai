@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 @section('title', $practice ? 'Kelola Latihan Kelas' : 'Buat Latihan Kelas')
 @section('content')
+<div class="f5-admin-detail">
 <div class="admin-v1-heading"><div><p class="admin-v1-crumb"><a href="{{ route('admin.classes.edit',$learningClass) }}">Kelas</a> / <a href="{{ route('admin.class-practices.index',$learningClass) }}">Latihan</a></p><h1>{{ $practice?->title ?? 'Buat Latihan Kelas' }}</h1><p>Latihan kelas menggunakan timer sesi dan versi soal yang dibekukan saat terbit.</p></div></div>
 @if(!$practice || $practice->status==='draft')
 <form method="POST" action="{{ $practice ? route('admin.class-practices.update',[$learningClass,$practice]) : route('admin.class-practices.store',$learningClass) }}" class="admin-v1-tryout-editor sg-editor-layout" data-tryout-editor data-search-url="{{ route('admin.class-practices.search',$learningClass) }}">
@@ -16,30 +17,27 @@
 @foreach($materials as $material)<option value="{{ $material->id }}" @selected((string)old('material_id',$practice?->material_id)===(string)$material->id)>{{ $material->title }}</option>@endforeach
 </select></label>
 <label class="admin-v1-field">Urutan<input type="number" name="sort_order" min="0" max="65535" required value="{{ old('sort_order',$practice?->sort_order ?? 0) }}"></label></div>
-<div class="sg-editor-desktop-actions"><div class="admin-v1-editor-actions"><button class="button button-primary" type="submit">{{ $practice ? 'Simpan draft' : 'Buat draft' }}</button><a class="button button-outline" href="{{ route('admin.class-practices.index',$learningClass) }}">Kembali</a></div></div>
+
 </section>
 @include('admin.bulk-assignment.composer',[
  'composerCreate'=>!$practice, 'composerMax'=>100, 'composerDomain'=>'kelas',
  'composerSearchUrl'=>route('admin.class-practices.search',$learningClass)
 ])
-<div class="admin-v1-editor-actions"><button class="button button-primary" type="submit">{{ $practice ? 'Simpan draft' : 'Buat draft' }}</button><a class="button button-outline" href="{{ route('admin.class-practices.index',$learningClass) }}">Kembali</a></div>
+<div class="admin-v1-editor-actions"><x-sg.button variant="primary" type="submit">{{ $practice ? 'Simpan draft' : 'Buat draft' }}</x-sg.button><x-sg.button variant="secondary" :href="route('admin.class-practices.index',$learningClass)">Batal</x-sg.button></div>
 </form>
 @if($practice)
 @include('admin.bulk-assignment.picker',['bulkDomain'=>'kelas','bulkTarget'=>$practice->id])
 @endif
 @else
-<section class="admin-v1-panel"><h2>Latihan {{ $practice->status==='published'?'terbit':'diarsipkan' }}</h2><p>Konten sudah dibekukan dan tidak bisa diubah. Buat latihan baru untuk revisi.</p>
-<p>Durasi {{ $practice->duration_minutes }} menit · Maksimal {{ $practice->max_attempts }} percobaan · {{ $practice->items()->count() }} soal.</p>
-<ol>@foreach($practice->items()->with('version.question')->get() as $item)<li>{{ $item->version?->question?->code }} · v{{ $item->version?->version_number }} — {{ \Illuminate\Support\Str::limit($item->version?->body,100) }}</li>@endforeach</ol></section>
-@if($practice->status==='published')
-<section class="admin-v1-panel"><h2>Arsipkan latihan</h2><form method="POST" class="admin-v1-action-form" action="{{ route('admin.class-practices.archive',[$learningClass,$practice]) }}">@csrf
-<label class="admin-v1-field">Alasan arsip (min. 10 karakter)<textarea name="reason" required minlength="10" maxlength="500" rows="2"></textarea></label><button type="submit" class="button button-outline">Arsipkan tanpa menghapus histori</button></form></section>
-@endif
+<div class="f5-detail-grid f5-detail-65"><section class="admin-v1-panel"><h2>Versi soal yang dikunci</h2><p>Konten sudah dibekukan dan tidak bisa diubah. Buat latihan baru untuk revisi.</p>@include('admin.partials.f5-pinned-table')</section>
+<aside class="f5-detail-side"><section class="admin-v1-panel"><h2>Ringkasan latihan</h2><dl class="f5-metadata"><div><dt>Status</dt><dd><x-f5-status :value="$practice->status" /></dd></div><div><dt>Durasi</dt><dd>{{ $practice->duration_minutes }} menit</dd></div><div><dt>Maks. percobaan</dt><dd>{{ $practice->max_attempts }}</dd></div><div><dt>Jumlah soal</dt><dd>{{ count($selected) }}</dd></div></dl></section>
+@if($practice->status==='published')<section class="admin-v1-panel"><h2>Pengelolaan status</h2><p>Arsipkan latihan tanpa menghapus histori peserta.</p>@include('admin.partials.f5-reason-dialog',['dialogId'=>'archive-practice','actionLabel'=>'Arsipkan latihan','actionUrl'=>route('admin.class-practices.archive',[$learningClass,$practice]),'consequence'=>'Riwayat pengerjaan dan versi soal tetap dipertahankan.'])</section>@endif</aside></div>
 @endif
 @if($practice && $practice->status==='draft')
 <section class="admin-v1-panel"><h2>Publikasi latihan</h2><p>Pastikan soal, kunci, dan pembahasan sudah benar. Setelah terbit, versi soal tidak bisa diganti.</p>
 <form method="POST" action="{{ route('admin.class-practices.publish',[$learningClass,$practice]) }}">@csrf
 <label class="check-line"><input type="checkbox" name="confirmed_review" value="1" required> Saya sudah meninjau soal dan aturan latihan.</label>
-<button class="button button-primary" type="submit">Terbitkan Latihan Kelas</button></form></section>
+<x-sg.button variant="primary" type="submit">Terbitkan Latihan Kelas</x-sg.button></form></section>
 @endif
+</div>
 @endsection

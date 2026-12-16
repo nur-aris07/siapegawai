@@ -2,11 +2,12 @@
 @section('title','Detail Peserta')
 @section('content')
 @if(config('pilot.mode') && auth()->user()->role==='superadmin' && app(\App\Services\PilotAccessService::class)->grant($participant)?->status==='active')
-<section class="admin-v1-panel"><h2>Akses cohort pilot</h2><form method="POST" action="{{ route('pilot.revoke',$participant) }}">@csrf
-<label>Alasan pencabutan<input name="reason" required maxlength="500"></label><button class="button button-outline">Cabut akses memulai baru</button></form></section>
+<section class="admin-v1-panel"><h2>Akses cohort pilot</h2><x-sg.button variant="destructive" :compact="true" type="button" data-f5-dialog-open="revoke-pilot">Cabut akses memulai baru</x-sg.button><dialog id="revoke-pilot" class="f5-dialog" aria-labelledby="revoke-pilot-title"><div class="f5-dialog-head"><h2 id="revoke-pilot-title">Cabut akses memulai baru</h2><x-sg.button variant="secondary" :compact="true" type="button" data-f5-dialog-close>Tutup</x-sg.button></div><form method="POST" action="{{ route('pilot.revoke',$participant) }}">@csrf
+<label>Alasan pencabutan<input name="reason" required maxlength="500"></label><x-sg.button variant="destructive" type="submit">Cabut akses memulai baru</x-sg.button><x-sg.button variant="secondary" type="button" data-f5-dialog-close>Batal</x-sg.button></form></dialog></section>
 @endif
 <div class="admin-v1-heading"><div><p class="admin-v1-crumb"><a href="{{ route('admin.participants.index') }}">Direktori peserta</a> / Detail akun</p><h1>Detail peserta</h1><p>Informasi akun dan pengamanan akses tanpa mengubah hasil tryout.</p></div></div>
-<div class="admin-v1-catalog-grid">
+<div class="f5-detail-grid f5-detail-62 f5-participant-detail">
+<div class="f5-detail-side">
  <section class="admin-v1-panel">
   <h2>Identitas dan akses</h2>
   <dl class="status-details">
@@ -27,7 +28,7 @@
       @if(! $invitationPasswordSet && auth()->user()->role === 'superadmin')
       <form method="POST" action="{{ route('admin.participants.invitation.resend', $participant) }}">
        @csrf
-       <button class="button button-outline button-compact" type="submit">Kirim ulang tautan pengaturan password</button>
+       <x-sg.button variant="secondary" :compact="true" type="submit">Kirim ulang tautan pengaturan password</x-sg.button>
       </form>
       @endif
       <p class="admin-v1-muted">Email hanya dikirim melalui password broker; tautan dan token tidak ditampilkan kepada admin.</p>
@@ -35,28 +36,11 @@
    @endif
    @if($registration?->status === 'pending')
    <p class="admin-v1-muted">Aktivasi akun pending hanya melalui proses verifikasi pendaftaran.</p>
-   <a class="admin-v1-inline-link" href="{{ route('registration.show', $participant) }}">Tinjau registrasi →</a>
+   <x-sg.action-link :arrow="true" :href="route('registration.show', $participant)" class="admin-v1-inline-link">Tinjau registrasi</x-sg.action-link>
   @endif
  </section>
- <section class="admin-v1-panel">
-  <h2>Keamanan akun</h2>
-  @if(auth()->user()->role !== 'superadmin')
-   <p>Perubahan status hanya dapat dilakukan oleh Superadmin.</p>
-  @elseif($participant->status === 'active' || $participant->status === 'suspended')
-   <p>{{ $participant->status === 'active' ? 'Tangguhkan akses ke CAT dan dashboard privat. Riwayat tryout tetap disimpan.' : 'Aktifkan kembali akses yang sebelumnya ditangguhkan. Tidak membuat grant baru atau mengubah keputusan registrasi.' }}</p>
-   <form method="POST" class="admin-v1-action-form" action="{{ route('admin.participants.status', $participant) }}">
-    @csrf
-    <input type="hidden" name="action" value="{{ $participant->status === 'active' ? 'suspend' : 'restore' }}">
-    <label class="admin-v1-field" for="participant-reason">Alasan tindakan (wajib, minimal 12 karakter)<textarea id="participant-reason" name="reason" required minlength="12" maxlength="500" rows="4">{{ old('reason') }}</textarea></label>
-    <label class="check-line"><input type="checkbox" name="confirmed" value="1" required><span>Saya telah memeriksa akun dan menyetujui pencatatan audit tindakan ini.</span></label>
-    <button class="button {{ $participant->status === 'active' ? 'button-outline' : 'button-primary' }}" type="submit">{{ $participant->status === 'active' ? 'Tangguhkan peserta' : 'Aktifkan kembali' }}</button>
-   </form>
-  @else
-   <p>Akun belum aktif atau ditolak. {{ $adminInvitation ? 'Peserta perlu menyelesaikan password dan persetujuan kebijakan melalui undangan.' : 'Gunakan alur verifikasi Registrasi apabila tersedia.' }} Perubahan status langsung tidak tersedia di sini.</p>
-  @endif
- </section>
-</div>
-<section class="admin-v1-panel admin-v1-catalog-topics" aria-labelledby="member-plan-title">
+
+<section class="admin-v1-panel" aria-labelledby="member-plan-title">
  <h2 id="member-plan-title">Paket peserta</h2>
  <p><strong>{{ $currentMemberPlan['plan']->name }}</strong> — {{ $currentMemberPlan['plan']->is_paid ? 'Paket berbayar' : 'Gratis (Pejuang)' }}</p>
  <p class="admin-v1-muted">Paket melekat pada akun peserta, bukan akses per Quiz Kilat. Paket berbayar harus didukung konfirmasi administrasi yang nyata.</p>
@@ -70,8 +54,12 @@
   @endif
  </p>
  @if(auth()->user()->role === 'superadmin' && $participant->status === 'active')
+<x-sg.button variant="primary" type="button" data-f5-dialog-open="participant-plan">Perbarui paket peserta</x-sg.button>
+<dialog class="f5-dialog" id="participant-plan" aria-labelledby="participant-plan-title" @if($errors->any() && old('_f5_dialog') === 'participant-plan') data-f5-reopen @endif >
+<div class="f5-dialog-head"><h2 id="participant-plan-title">Perbarui paket peserta</h2><x-sg.button variant="secondary" :compact="true" type="button" data-f5-dialog-close>Tutup</x-sg.button></div>
+ @if($errors->any()) @include('components.form-errors') @endif
  <form method="POST" action="{{ route('admin.participants.plan',$participant) }}" class="admin-v1-action-form">
-  @csrf
+  @csrf <input type="hidden" name="_f5_dialog" value="participant-plan">
   <label class="admin-v1-field" for="member-plan-select">Paket peserta
    <select id="member-plan-select" name="member_plan_id" required>
     @foreach($memberPlans as $plan)
@@ -86,11 +74,36 @@
    <textarea id="member-plan-reason" name="reason" required minlength="12" maxlength="500" rows="3" placeholder="Catatan keputusan administrasi atau konfirmasi pembayaran yang benar-benar diterima"></textarea>
   </label>
   <label class="check-line"><input type="checkbox" name="confirmed" value="1" required><span>Saya telah memverifikasi dasar penetapan paket, bukan pemberian grant Quiz Kilat.</span></label>
-  <button class="button button-primary" type="submit">Perbarui paket peserta</button>
- </form>
+  <div class="f5-dialog-actions"><x-sg.button variant="primary" type="submit">Perbarui paket peserta</x-sg.button><x-sg.button variant="secondary" type="button" data-f5-dialog-close>Batal</x-sg.button></div></form>
+</dialog>
  @endif
 </section>
-<section class="admin-v1-panel admin-v1-catalog-topics">
+</div>
+<aside class="f5-detail-side">
+ <section class="admin-v1-panel">
+  <h2>Keamanan akun</h2>
+  @if(auth()->user()->role !== 'superadmin')
+   <p>Perubahan status hanya dapat dilakukan oleh Superadmin.</p>
+  @elseif($participant->status === 'active' || $participant->status === 'suspended')
+   <p>{{ $participant->status === 'active' ? 'Tangguhkan akses ke CAT dan dashboard privat. Riwayat tryout tetap disimpan.' : 'Aktifkan kembali akses yang sebelumnya ditangguhkan. Tidak membuat grant baru atau mengubah keputusan registrasi.' }}</p>
+<x-sg.button :variant="$participant->status === 'active' ? 'destructive' : 'primary'" type="button" data-f5-dialog-open="participant-status">{{ $participant->status === 'active' ? 'Tangguhkan peserta' : 'Aktifkan kembali' }}</x-sg.button>
+<dialog class="f5-dialog" id="participant-status" aria-labelledby="participant-status-title" @if($errors->any() && old('_f5_dialog') === 'participant-status') data-f5-reopen @endif >
+<div class="f5-dialog-head"><h2 id="participant-status-title">{{ $participant->status === 'active' ? 'Tangguhkan peserta' : 'Aktifkan kembali' }}</h2><x-sg.button variant="secondary" :compact="true" type="button" data-f5-dialog-close>Tutup</x-sg.button></div>
+ @if($errors->any()) @include('components.form-errors') @endif
+<p>{{ $participant->status === 'active' ? 'Akses CAT dan dashboard privat akan ditangguhkan. Riwayat tetap tersimpan.' : 'Akses sebelumnya dipulihkan tanpa membuat grant baru atau mengubah keputusan registrasi.' }}</p>
+   <form method="POST" class="admin-v1-action-form" action="{{ route('admin.participants.status', $participant) }}">
+    @csrf <input type="hidden" name="_f5_dialog" value="participant-status">
+    <input type="hidden" name="action" value="{{ $participant->status === 'active' ? 'suspend' : 'restore' }}">
+    <label class="admin-v1-field" for="participant-reason">Alasan tindakan (wajib, minimal 12 karakter)<textarea id="participant-reason" name="reason" required minlength="12" maxlength="500" rows="4">{{ old('reason') }}</textarea></label>
+    <label class="check-line"><input type="checkbox" name="confirmed" value="1" required><span>Saya telah memeriksa akun dan menyetujui pencatatan audit tindakan ini.</span></label>
+    <x-sg.button :variant="$participant->status === 'active' ? 'destructive' : 'primary'" type="submit">{{ $participant->status === 'active' ? 'Tangguhkan peserta' : 'Aktifkan kembali' }}</x-sg.button>
+   <x-sg.button variant="secondary" type="button" data-f5-dialog-close>Batal</x-sg.button></form>
+</dialog>
+  @else
+   <p>Akun belum aktif atau ditolak. {{ $adminInvitation ? 'Peserta perlu menyelesaikan password dan persetujuan kebijakan melalui undangan.' : 'Gunakan alur verifikasi Registrasi apabila tersedia.' }} Perubahan status langsung tidak tersedia di sini.</p>
+  @endif
+ </section>
+<section class="admin-v1-panel">
  <h2>Audit pengamanan akun</h2>
  @forelse($accountAudits as $entry)
   <div class="admin-v1-topic-row"><strong>{{ $entry->action === 'participant.suspend' ? 'Penangguhan' : 'Aktivasi kembali' }}</strong>
@@ -99,4 +112,6 @@
   <p class="admin-v1-muted">Belum ada tindakan keamanan akun yang tercatat.</p>
  @endforelse
 </section>
+</aside>
+</div>
 @endsection

@@ -102,3 +102,11 @@
   .fig-participant-figure img{max-height:min(42vh,var(--fig-media-max-height))}
 }
 @media(max-width:480px){.fig-participant-result-options li{gap:6px}}
+
+/* F5 semantic tuning uses canonical token aliases imported by app.css. */
+.member-option.selected{background:var(--sg-semantic-color-surface-selected);border-color:var(--sg-semantic-color-border-selected)}
+.member-option-letter{border-color:var(--sg-semantic-color-border-control);border-radius:var(--sg-semantic-radius-control)}
+.member-option:focus-within{outline-color:var(--sg-semantic-color-focus-light)}
+.member-result-summary>div{border-top-color:var(--sg-semantic-color-action-primary)}
+.member-review-item{border-color:var(--sg-semantic-color-border-decorative);overflow-wrap:anywhere}
+@media(max-width:600px){.member-result-summary{gap:12px;margin-top:18px}.member-result-summary>div{padding:12px 0}.member-review-item{padding:16px 0}}

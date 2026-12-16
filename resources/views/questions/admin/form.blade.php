@@ -47,6 +47,6 @@
     @include('questions.admin.media-composer')
     </div>
     @include('questions.admin.preview-workbench')
-    <div class="admin-v1-editor-actions fig-workbench-actions"><button class="button button-primary" type="submit">{{ $question ? 'Simpan soal dan gambar' : 'Buat draft beserta gambar' }}</button><a href="{{ route('questions.admin.index') }}" class="button button-outline">Kembali ke daftar</a></div>
+    <div class="admin-v1-editor-actions fig-workbench-actions"><x-sg.button variant="primary" type="submit">{{ $question ? 'Simpan soal dan gambar' : 'Buat draft beserta gambar' }}</x-sg.button><x-sg.button variant="secondary" :href="route('questions.admin.index')">Batal</x-sg.button></div>
   </form>
 </section>

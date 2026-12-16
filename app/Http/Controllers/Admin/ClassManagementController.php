@@ -52,14 +52,22 @@ class ClassManagementController extends Controller
         return redirect()->route('admin.classes.edit',$class)->with('success','Kelas draft dibuat. Tambahkan materi sebelum membukanya.');
     }
 
-    public function edit(LearningClass $class): View
+    public function edit(Request $request, LearningClass $class): View
     {
-        return view('admin.classes.edit', [
-            'learningClass'=>$class,
-            'materials'=>$class->materials()->with(['chapter', 'mediaAssets', 'versions'=>fn ($query)=>$query->orderByDesc('version_number')])->orderBy('sort_order')->orderBy('id')->get(),
-            'chapters'=>$class->chapters()->orderBy('sort_order')->orderBy('id')->get(),
-            'enrollments'=>$class->enrollments()->with('user:id,name,email,status')->where('status','active')->orderByDesc('id')->limit(100)->get(),
-        ]);
+        $input=$request->validate(['tab'=>['nullable',Rule::in(['materials','access','settings'])],'material'=>['nullable','integer','min:1'],'q'=>['nullable','string','max:100']]);
+        $classTab=$input['tab']??'materials';
+        $rosterSearch=trim((string)($input['q']??''));
+        $materials=$classTab==='materials'?$class->materials()->with(['chapter','mediaAssets','versions'=>fn($query)=>$query->orderByDesc('version_number')])->orderBy('sort_order')->orderBy('id')->get():collect();
+        $selectedMaterial=null;
+        if($classTab==='materials' && isset($input['material'])) {
+            $selectedMaterial=$materials->firstWhere('id',(int)$input['material']);
+            abort_unless($selectedMaterial,404);
+        }
+        $enrollments=$classTab==='access'?$class->enrollments()->with('user:id,name,email,status')->where('status','active')
+            ->when($rosterSearch!=='',fn($q)=>$q->whereHas('user',fn($u)=>$u->where(fn($inner)=>$inner->where('name','like','%'.$rosterSearch.'%')->orWhere('email','like','%'.$rosterSearch.'%'))))
+            ->orderByDesc('id')->paginate(15)->withQueryString():null;
+        return view('admin.classes.edit', ['learningClass'=>$class,'materials'=>$materials,'selectedMaterial'=>$selectedMaterial,'classTab'=>$classTab,'rosterSearch'=>$rosterSearch,'enrollments'=>$enrollments,
+            'chapters'=>$classTab==='materials'?$class->chapters()->orderBy('sort_order')->orderBy('id')->get():collect()]);
     }
 
     public function update(Request $request, LearningClass $class): RedirectResponse

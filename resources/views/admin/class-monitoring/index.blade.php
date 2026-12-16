@@ -1,14 +1,10 @@
 @extends('layouts.admin')
 @section('title','Monitoring kelas')
 @section('content')
-<div class="admin-monitoring" data-monitoring-published="{{ $totals['publishedMaterials'] }}">
-<div class="admin-v1-heading"><div>
-    <p class="admin-v1-crumb"><a href="{{ route('admin.classes.index') }}">Kelas</a> / <a href="{{ route('admin.classes.edit',$class) }}">Detail</a> / Monitoring</p>
-    <h1>Monitoring: {{ $class->title }}</h1>
-    <p>Ringkasan progres materi terbit dan hasil Latihan Kelas. Data ini hanya untuk dibaca.</p>
-</div></div>
+<div class="f5-admin-detail"><div class="admin-monitoring" data-monitoring-published="{{ $totals['publishedMaterials'] }}">
+@include('admin.classes.f5-tabs',['learningClass'=>$class,'activeClassTab'=>'monitoring'])
 <section class="admin-v1-panel" aria-labelledby="monitor-summary-title">
-    <h2 id="monitor-summary-title">Ringkasan kelas</h2>
+    <h2 id="monitor-summary-title">Monitoring: ringkasan kelas</h2>
     <dl class="admin-monitoring-summary">
         <div><dt>Enrollment aktif</dt><dd>{{ $totals['active'] }}</dd></div>
         <div><dt>Akses dicabut</dt><dd>{{ $totals['revoked'] }}</dd></div>
@@ -36,8 +32,8 @@
                 @endforeach
             </select>
         </label>
-        <button type="submit" class="button button-outline button-compact">Terapkan</button>
-        <a class="button button-outline button-compact" id="monitoring-reset" href="{{ route('admin.classes.monitoring.index',$class) }}">Reset</a>
+        <x-sg.button variant="secondary" :compact="true" type="submit">Terapkan</x-sg.button>
+        <x-sg.action-link id="monitoring-reset" :href="route('admin.classes.monitoring.index',$class)">Reset</x-sg.action-link>
     </form>
     <p class="admin-monitoring-scroll-hint">Tabel dapat digeser ke samping untuk melihat semua kolom.</p>
     <div class="table-scroll admin-monitoring-table-wrap" role="region" tabindex="0" aria-label="Tabel monitoring peserta, dapat digeser secara horizontal">
@@ -54,7 +50,7 @@
                     <td>{{ $participant->finished_attempts }}</td>
                     <td>{{ $participant->latest_score === null ? '—' : number_format((float)$participant->latest_score,2,',','.') . '%' }}</td>
                     <td>{{ $participant->best_score === null ? '—' : number_format((float)$participant->best_score,2,',','.') . '%' }}</td>
-                    <td><a href="{{ route('admin.classes.monitoring.show',[$class,$participant->user_id]) }}">Lihat</a></td>
+                    <td><x-sg.action-link :href="route('admin.classes.monitoring.show',[$class,$participant->user_id])">Rincian</x-sg.action-link></td>
                 </tr>
             @empty
                 <tr><td colspan="8">Tidak ada peserta yang sesuai filter.</td></tr>
@@ -63,12 +59,12 @@
     </div>
     <div class="admin-v1-table-foot" id="monitoring-ajax-foot" hidden>
         <span id="monitoring-info" role="status" aria-live="polite"></span>
-        <div><button type="button" id="monitoring-prev" class="button button-outline button-compact">Sebelumnya</button>
-        <button type="button" id="monitoring-next" class="button button-outline button-compact">Berikutnya</button></div>
+        <div><x-sg.button variant="secondary" :compact="true" type="button" id="monitoring-prev">Sebelumnya</x-sg.button>
+        <x-sg.button variant="secondary" :compact="true" type="button" id="monitoring-next">Berikutnya</x-sg.button></div>
     </div>
     <div id="monitoring-plain-pagination">{{ $participants->links() }}</div>
     <p class="admin-v1-muted">Skor Latihan Kelas adalah nilai internal, bukan nilai resmi CPNS; tidak digabung dengan CAT/Tryout.</p>
 </section>
-</div>
+</div></div>
 @vite('resources/js/admin-class-monitoring.js')
 @endsection

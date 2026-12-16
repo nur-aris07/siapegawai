@@ -10,5 +10,5 @@
   @empty<p>Belum ada konten yang dapat dipilih.</p>@endforelse
   </div>
   <p data-picker-empty hidden>Tidak ada hasil yang cocok.</p>
-  <div class="pkg-picker-pager" data-picker-pager hidden><button class="button button-outline button-compact" type="button" data-picker-prev>Sebelumnya</button><span data-picker-range></span><button class="button button-outline button-compact" type="button" data-picker-next>Berikutnya</button></div>
+  <div class="pkg-picker-pager" data-picker-pager hidden><x-sg.button variant="secondary" :compact="true" type="button" data-picker-prev>Sebelumnya</x-sg.button><span data-picker-range></span><x-sg.button variant="secondary" :compact="true" type="button" data-picker-next>Berikutnya</x-sg.button></div>
 </section>

@@ -5,7 +5,7 @@
 <div class="admin-v1-catalog-grid">
 <section class="admin-v1-panel"><h2>Daftar kelas</h2><div class="table-scroll"><table class="data-table admin-v1-table"><thead><tr><th>Judul</th><th>Status</th><th>Materi</th><th>Peserta aktif</th><th>Aksi</th></tr></thead><tbody>
 @forelse($classes as $class)
-<tr><td>{{ $class->title }}</td><td>{{ ['draft'=>'Draft','open'=>'Dibuka','closed'=>'Ditutup'][$class->status] ?? $class->status }}</td><td>{{ $class->materials_count }}</td><td>{{ $class->enrollments_count }}</td><td><a href="{{ route('admin.classes.edit',$class) }}">Kelola</a></td></tr>
+<tr><td>{{ $class->title }}</td><td>{{ ['draft'=>'Draft','open'=>'Dibuka','closed'=>'Ditutup'][$class->status] ?? $class->status }}</td><td>{{ $class->materials_count }}</td><td>{{ $class->enrollments_count }}</td><td><x-sg.action-link :href="route('admin.classes.edit',$class)">Kelola</x-sg.action-link></td></tr>
 @empty<tr><td colspan="5">Belum ada kelas. Tambahkan kelas pertama melalui formulir.</td></tr>@endforelse
 </tbody></table></div>{{ $classes->links() }}</section>
 <section class="admin-v1-panel"><h2>Buat kelas draft</h2><p>Kelas baru tidak langsung terlihat peserta.</p>
@@ -15,6 +15,6 @@
 <label class="admin-v1-field">Silabus (opsional)<textarea name="syllabus" rows="4" maxlength="6000">{{ old('syllabus') }}</textarea></label>
 @include('admin.packages.create-access',['kind'=>'class'])
 <label class="admin-v1-field">Kapasitas (opsional)<input name="capacity" type="number" min="1" max="100000" value="{{ old('capacity') }}"></label>
-<button class="button button-primary" type="submit">Buat kelas draft</button></form></section>
+<x-sg.button variant="primary" type="submit">Buat kelas draft</x-sg.button></form></section>
 </div>
 @endsection

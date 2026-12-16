@@ -24,7 +24,8 @@ final class AdminNavigation
             ['type' => 'group', 'id' => 'questions', 'label' => 'Bank Soal', 'icon' => 'book', 'items' => [
                 ['label' => 'Bank Soal', 'icon' => 'book', 'route' => 'questions.admin.index', 'matches' => ['questions.admin.*']],
                 ['label' => 'Kategori & Topik', 'icon' => 'book', 'route' => 'subjects.admin.index', 'matches' => ['subjects.admin.*']],
-                ['label' => 'Impor CSV', 'icon' => 'clipboard', 'route' => 'questions.import.index', 'matches' => ['questions.import.*']],
+                ['label' => 'Impor Soal', 'icon' => 'clipboard', 'route' => 'questions.import.index', 'matches' => ['questions.import.*']],
+                ['label' => 'QC Workspace', 'icon' => 'clipboard', 'route' => 'questions.qc.index', 'matches' => ['questions.qc.*']],
             ]],
             ['type' => 'group', 'id' => 'learning', 'label' => 'Program Belajar', 'icon' => 'graduation-cap', 'items' => [
                 ['label' => 'Template Tryout', 'icon' => 'clipboard', 'route' => 'tryouts.admin.index', 'matches' => ['tryouts.admin.*']],
@@ -59,6 +60,7 @@ final class AdminNavigation
                     }
                     if (($item['qa_only'] ?? false) && !app(\App\Services\MemberEntitlementService::class)->enabled()) continue;
                     $item['active'] = self::matches($routeName, $item['matches']);
+                    $item['exact'] = $routeName === $item['route'];
                     $visible[] = $item;
                 }
                 if ($visible === []) {
@@ -68,6 +70,7 @@ final class AdminNavigation
                 $entry['active'] = collect($visible)->contains('active', true);
             } else {
                 $entry['active'] = self::matches($routeName, $entry['matches']);
+                $entry['exact'] = $routeName === $entry['route'];
             }
             $navigation[] = $entry;
         }

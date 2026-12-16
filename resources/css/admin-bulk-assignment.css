@@ -125,3 +125,11 @@
 @media(max-width:360px){
   .sg-bulk-assign__page-actions {grid-template-columns:minmax(0,1fr)}
 }
+
+/* F5 semantic tuning uses canonical token aliases imported by app.css. */
+.sg-bulk-assign :is(button,input,select):focus-visible{outline:2px solid var(--sg-semantic-color-focus-light);outline-offset:2px}
+.sg-bulk-assign :is(input[type=checkbox],input[type=radio]){width:18px;height:18px;min-height:0;padding:0;accent-color:var(--navy)}
+@media(max-width:760px){.sg-bulk-assign .sg-bulk-assign__page-actions .button{min-height:44px;font-size:12px}}
+
+/* Single form command footer follows the final selection input on all viewports. */
+.sg-editor-layout > .admin-v1-editor-actions,.sg-editor-layout > .admin-qq-actions {display:flex;grid-column:1/-1;justify-content:flex-start;align-items:center;gap:10px;flex-wrap:wrap;margin:0;padding-top:14px;border-top:1px solid #E2E4E7}

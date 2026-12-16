@@ -167,6 +167,9 @@ class SiapegawaiQuickQuizEditorialTest extends TestCase
         $quiz=$this->createQuiz($this->versions(1,30));
         $this->post(route('admin.quick-quizzes.publish',$quiz),['confirmed_review'=>1])->assertRedirect();
         $versionId=$quiz->fresh()->current_version_id;
+        $this->get(route('admin.quick-quizzes.edit',$quiz))->assertOk()
+            ->assertSee('f5-qq-management')->assertSee('Ringkasan quiz')->assertSee('Tidak ada draft aktif')
+            ->assertSee('id="archive-qq"',false)->assertSee('name="reason"',false);
         $this->post(route('admin.quick-quizzes.archive',$quiz),['reason'=>'short'])->assertSessionHasErrors('reason');
         $this->post(route('admin.quick-quizzes.archive',$quiz),['reason'=>'Publikasi lama diganti dengan konten baru.'])->assertRedirect();
         $this->assertSame('archived',$quiz->fresh()->status);

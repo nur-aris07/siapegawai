@@ -1,3 +1,4 @@
+import { adminButton, adminActionLink } from './ui/admin-actions.js';
 /* QQ-CORE-01. CSP-safe, DOM-safe admin directory and editorial controls. */
 const listing = document.querySelector('[data-qq-table]');
 if (listing) {
@@ -40,7 +41,7 @@ if (listing) {
                 if (typeof item.detail_url === 'string') {
                     const linkUrl=new URL(item.detail_url, location.origin);
                     if (linkUrl.origin===location.origin && linkUrl.pathname.startsWith('/admin/quiz-kilat/')) {
-                        const link=document.createElement('a');link.href=linkUrl.href;link.textContent='Kelola';action.append(link);
+                        const link=document.createElement('a');link.href=linkUrl.href;adminActionLink(link);link.textContent='Kelola';action.append(link);
                     }
                 }
                 tr.append(action);rows.append(tr);
@@ -80,7 +81,7 @@ if (editor && document.getElementById('qq-question-search')) {
     function actions(li) {
         const span=document.createElement('span');span.className='admin-v1-selected-actions';
         [['Naik','up'],['Turun','down'],['Hapus','remove']].forEach(([label,action])=>{
-            const button=document.createElement('button');button.type='button';button.className='button button-outline button-compact';
+            const button=document.createElement('button');button.type='button';adminButton(button, typeof label !== 'undefined' && label==='Hapus'?'destructive':'secondary');
             button.textContent=label;
             if (action==='remove') button.dataset.remove=''; else button.dataset.move=action;
             span.append(button);
@@ -120,7 +121,7 @@ if (editor && document.getElementById('qq-question-search')) {
             payload.data.forEach(row=>{
                 const wrapper=document.createElement('div');wrapper.className='admin-v1-search-row';
                 const span=document.createElement('span');span.textContent=`${row.code} · ${row.subject} · v${row.version}: ${row.summary}`;
-                const button=document.createElement('button');button.type='button';button.className='button button-outline button-compact';
+                const button=document.createElement('button');button.type='button';adminButton(button, typeof label !== 'undefined' && label==='Hapus'?'destructive':'secondary');
                 button.textContent='Tambahkan';button.addEventListener('click',()=>add(row));wrapper.append(span,button);results.append(wrapper);
             });
             message.textContent=payload.data.length ? `${payload.data.length} soal ditemukan (maksimal 30 per pencarian).` : 'Tidak ada soal terbit yang cocok.';

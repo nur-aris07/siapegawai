@@ -105,6 +105,7 @@ class SiapegawaiQuestionManagementTest extends TestCase
         $this->post(route('questions.admin.store'),$this->input())->assertRedirect();
         $question = Question::query()->firstOrFail();
         $this->post(route('questions.admin.publish',$question), [])->assertSessionHasErrors('confirmed_review');
+        $this->get(route('questions.admin.edit',$question))->assertOk()->assertSee('id="archive-question"',false)->assertSee('name="archive_reason"',false);
         $this->post(route('questions.admin.archive',$question),['archive_reason'=>'Konten diganti karena sudah tidak relevan'])->assertRedirect();
         $this->assertSame('archived',$question->fresh()->status);
         $this->assertDatabaseHas('audit_logs',['action'=>'question.archive','subject_id'=>$question->id]);

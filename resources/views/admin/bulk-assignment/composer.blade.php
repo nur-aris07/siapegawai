@@ -14,7 +14,7 @@
             <span class="sg-editor-grip" aria-hidden="true">⠿</span><strong data-sg-rank>{{ $loop->iteration }}</strong>
             <span class="sg-editor-pin-label">{{ $row['code'] }} · {{ $row['subject'] }} · v{{ $row['version'] }} — {{ $row['summary'] }}</span>
             <div class="sg-editor-pin-actions"><label>Ke nomor <input type="number" data-sg-jump min="1" max="{{ $composerMax }}" value="{{ $loop->iteration }}" aria-label="Pindahkan {{ $row['code'] }} ke nomor"></label>
-            <button type="button" class="button button-outline button-compact" data-sg-jump-go>Pindahkan</button><button type="button" class="button button-outline button-compact" data-sg-remove>Hapus</button></div>
+            <x-sg.button variant="secondary" :compact="true" type="button" data-sg-jump-go>Pindahkan</x-sg.button><x-sg.button variant="destructive" :compact="true" type="button" data-sg-remove>Hapus</x-sg.button></div>
             <input type="hidden" name="version_ids[]" value="{{ $row['version_id'] }}">
           </li>
         @endforeach

@@ -28,11 +28,13 @@ class SiapegawaiSubjectCatalogTest extends TestCase
     public function test_admin_can_manage_subjects_and_topics_with_audit(): void
     {
         $this->actingAs($this->admin());
-        $this->get(route('subjects.admin.index'))->assertOk()->assertSee('Kategori materi');
+        $this->get(route('subjects.admin.index'))->assertOk()->assertSee('Kategori materi')->assertSee('id="create-category"',false);
         $this->post(route('subjects.admin.store'),['code'=>'BID','name'=>'Bidang Teknologi','sort_order'=>10])->assertRedirect();
         $subject=Subject::query()->where('code','BID')->firstOrFail();
         $this->post(route('subjects.admin.topics.store',$subject), ['name'=>'Keamanan Sistem','sort_order'=>2])->assertRedirect();
         $topic=$subject->topics()->firstOrFail();
+        $this->get(route('subjects.admin.show',$subject))->assertOk()->assertSee('admin-container--standard')
+            ->assertSee('class="f5-short-code"',false)->assertSee('readonly',false)->assertSee('Simpan kategori')->assertSee('Tambah topik')->assertSee('id="create-topic"',false);
         $this->assertSame('keamanan-sistem',$topic->slug);
         $this->put(route('subjects.admin.topics.update',$topic),['name'=>'Keamanan Sistem dan Jaringan','status'=>'inactive','sort_order'=>2])->assertRedirect();
         $this->assertSame('inactive',$topic->fresh()->status);

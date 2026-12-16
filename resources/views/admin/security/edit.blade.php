@@ -8,9 +8,10 @@
     <p>Ubah kata sandi administrator dengan verifikasi kata sandi saat ini.</p>
   </div>
 </div>
+<div class="f5-detail-grid f5-detail-65 f5-security-workbench">
 <section class="admin-v1-panel admin-v1-form-panel">
   <h2>Ganti kata sandi</h2>
-  <p>Setelah berhasil, semua sesi administrator lama akan ditolak saat mencoba mengakses panel. Kamu juga perlu login kembali di perangkat ini.</p>
+  <p>Verifikasi kata sandi saat ini sebelum menyimpan perubahan.</p>
   <form method="POST" action="{{ route('admin.security.password') }}" class="admin-v1-action-form" autocomplete="off">
     @csrf
     <label class="admin-v1-field" for="current-password">Kata sandi saat ini
@@ -22,7 +23,9 @@
     <label class="admin-v1-field" for="confirm-password">Konfirmasi kata sandi baru
       <input id="confirm-password" name="password_confirmation" type="password" autocomplete="new-password" required minlength="12" maxlength="200">
     </label>
-    <button class="button button-primary" type="submit">Ganti kata sandi dan akhiri sesi</button>
+    <x-sg.button variant="primary" type="submit">Ganti kata sandi dan akhiri sesi</x-sg.button>
   </form>
 </section>
+<aside class="f5-detail-side"><section class="admin-v1-panel"><h2>Keamanan sesi</h2><dl class="f5-metadata-list"><div><dt>Akun</dt><dd>{{ auth()->user()->name }}</dd></div><div><dt>Peran</dt><dd>{{ auth()->user()->role === 'superadmin' ? 'Superadmin' : 'Admin Operasional' }}</dd></div></dl><p>Setelah berhasil, semua sesi administrator lama akan ditolak saat mencoba mengakses panel. Kamu juga perlu login kembali di perangkat ini.</p><p class="admin-v1-muted">Gunakan kata sandi unik, minimal 12 karakter, dengan huruf dan angka.</p></section></aside>
+</div>
 @endsection

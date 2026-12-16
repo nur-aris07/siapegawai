@@ -19,7 +19,7 @@
     <a class="admin-v1-brand" href="{{ route('admin.dashboard') }}" aria-label="Beranda administrasi Siapegawai"><img src="{{ asset('assets/brand/logo-accent.svg') }}" width="163" height="38" alt="Siapegawai"></a>
     <span class="admin-v1-app-name">Workspace Admin</span>
     <div class="admin-v1-profile"><span class="admin-v1-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span><span class="admin-v1-identity"><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->role === 'superadmin' ? 'Superadmin' : 'Admin Operasional' }}</small></span></div>
-    <form class="admin-v1-header-logout" method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="button button-outline button-compact">Keluar</button></form>
+    <form class="admin-v1-header-logout" method="POST" action="{{ route('logout') }}">@csrf<x-sg.button variant="secondary" :compact="true" type="submit">Keluar</x-sg.button></form>
   </div>
 </header>
 <div class="admin-frame admin-v1-frame">
@@ -47,15 +47,26 @@
       </div>
       <form method="POST" action="{{ route('logout') }}">
         @csrf
-        <button class="admin-nav-account-logout" type="submit">Keluar akun</button>
+        <x-sg.action-link type="submit" class="admin-nav-account-logout">Keluar akun</x-sg.action-link>
       </form>
     </section>
   </aside>
   <main id="main" class="admin-main admin-v1-main" tabindex="-1">
-    @include('components.form-errors')
-    @yield('content')
+    @php
+        $adminContainer = match (true) {
+            request()->routeIs('admin.participants.create') => 'narrow',
+            request()->routeIs('admin.learning.content-access','admin.packages.content-access') && request()->filled('edit') => 'narrow',
+            request()->routeIs('questions.admin.index','questions.qc.index','admin.participants.index','registration.index','admin.quick-quizzes.index','tryouts.admin.index','admin.classes.monitoring.index','admin.site-settings.index','admin.account-emails.index','admin.packages.requests') && !request()->filled('request') => 'wide',
+            default => 'standard',
+        };
+    @endphp
+    <div class="admin-container admin-container--{{ $adminContainer }}">
+      @include('components.form-errors')
+      @yield('content')
+    </div>
   </main>
 </div>
+@include('admin.partials.sg-command-confirm')
 @include('components.icon-sprite')
 @include('components.toast-region')
 </body>

@@ -1,7 +1,8 @@
+import { adminButton } from './ui/admin-actions.js';
 /* SIAPEGAWAI Q-BULK-ASSIGN-01 C-02: one picker UI for initial creation and append-only edit.
  * All untrusted question content is rendered with textContent. No inline event handlers. */
-const button = (label, onClick, className='button button-outline button-compact') => {
-  const b=document.createElement('button');b.type='button';b.className=className;b.textContent=label;b.addEventListener('click',onClick);return b;
+const button = (label, onClick, variant=label==='Hapus'?'destructive':'secondary') => {
+  const b=document.createElement('button');b.type='button';adminButton(b,variant);b.textContent=label;b.addEventListener('click',onClick);return b;
 };
 function makeSortable(list,onChange) {
   // Desktop grip-only native DnD; touch and keyboard have exact-position controls.

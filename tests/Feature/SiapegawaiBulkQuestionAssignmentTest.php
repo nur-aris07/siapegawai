@@ -164,7 +164,7 @@ class SiapegawaiBulkQuestionAssignmentTest extends TestCase
         }
     }
 
-    public function test_editor_forms_keep_submit_near_settings_on_desktop_and_after_selection_on_mobile(): void
+    public function test_editor_forms_use_one_command_footer_after_selection(): void
     {
         foreach ([
             'resources/views/admin/tryouts/form.blade.php',
@@ -172,8 +172,14 @@ class SiapegawaiBulkQuestionAssignmentTest extends TestCase
             'resources/views/admin/class-practices/form.blade.php',
         ] as $file) {
             $content=file_get_contents(base_path($file));
-            $this->assertSame(1,substr_count($content,'sg-editor-desktop-actions'));
-            $this->assertTrue(strpos($content,'sg-editor-desktop-actions') < strpos($content,"@include('admin.bulk-assignment.composer'"));
+            $this->assertStringNotContainsString('sg-editor-desktop-actions',$content);
+            $composer = strpos($content,"@include('admin.bulk-assignment.composer'");
+            $this->assertNotFalse($composer);
+            $footer = strpos($content,'<div class="admin-v1-editor-actions">');
+            if ($footer === false) $footer = strpos($content,'<div class="admin-qq-actions">');
+            $this->assertNotFalse($footer);
+            $this->assertGreaterThan($composer,$footer);
+            $this->assertSame(1,substr_count(substr($content,$footer,strpos($content,'</form>',$footer)-$footer), 'variant="primary"'));
         }
         $picker=file_get_contents(base_path('resources/views/admin/bulk-assignment/picker.blade.php'));
         $this->assertStringContainsString('data-bulk-unselect-page',$picker);

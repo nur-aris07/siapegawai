@@ -39,11 +39,11 @@
               </div>
               <input type="hidden" name="media_existing_remove[]" value="0" data-fig-remove-value>
               <div class="fig-composer-card-actions">
-                <button type="button" data-fig-move="up">Naik</button><button type="button" data-fig-move="down">Turun</button>
+                <x-sg.button variant="secondary" :compact="true" type="button" data-fig-move="up">Naik</x-sg.button><x-sg.button variant="secondary" :compact="true" type="button" data-fig-move="down">Turun</x-sg.button>
                 <details class="fig-composer-move-menu"><summary>Pindahkan ke…</summary><div class="fig-composer-move-options">
                   @foreach($composerSlots as $target => $targetName)<button type="button" data-fig-destination="{{ $target }}">{{ $targetName }}</button>@endforeach
                 </div></details>
-                <button type="button" data-fig-remove>Jadwalkan lepas</button>
+                <x-sg.button variant="destructive" :compact="true" type="button" data-fig-remove>Jadwalkan lepas</x-sg.button>
               </div>
             </div>
           </li>

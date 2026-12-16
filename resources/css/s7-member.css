@@ -559,3 +559,38 @@
 .participant-dashboard .dashboard-links{display:flex;flex-wrap:wrap;gap:10px 14px}
 @media(max-width:900px){.participant-dashboard .dashboard-columns{grid-template-columns:minmax(0,1fr);gap:0}.participant-dashboard .dashboard-aside{padding-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}}
 @media(max-width:680px){.participant-dashboard .dashboard-aside{grid-template-columns:minmax(0,1fr);gap:16px}.shell-participant .participant-dashboard .participant-home-task,.shell-participant .participant-dashboard .participant-home-task+.participant-home-task{padding:12px 0}.participant-dashboard .dashboard-recent{grid-template-columns:36px minmax(0,1fr)}.participant-dashboard .dashboard-recent a{grid-column:2}.participant-dashboard .dashboard-action-primary{padding:18px}.participant-dashboard .dashboard-metrics dd{font-size:22px}}
+
+/* F5 semantic tuning uses canonical token aliases imported by app.css. */
+/* F5 participant composition; all counts and domain access remain server-owned. */
+.shell-participant .workspace-nav a[data-current-section]{color:var(--navy);border-bottom-color:var(--gold)}
+.shell-participant .workspace-account-panel a[data-current-section]{color:var(--navy);background:var(--sg-semantic-color-surface-selected)}
+.participant-dashboard .dashboard-columns{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-areas:'tasks aside' 'choices aside' 'reflection reflection';gap:20px 36px;align-items:start}
+.participant-dashboard .dashboard-main{grid-area:tasks}.participant-dashboard .dashboard-aside{grid-area:aside;padding-top:0}.participant-dashboard .f5-dashboard-choices{grid-area:choices;min-width:0}.participant-dashboard .f5-dashboard-reflection{grid-area:reflection;min-width:0}
+.participant-dashboard .f5-active-band{border-top:3px solid var(--navy);border-bottom:1px solid var(--line);background:var(--paper);margin-bottom:12px}
+.participant-dashboard .dashboard-action.f5-active-action{margin:0;background:var(--paper);border:0;border-radius:0;border-bottom:1px solid var(--line);padding:16px 10px}
+.participant-dashboard .dashboard-action.f5-active-action:last-child{border-bottom:0}
+.participant-dashboard .f5-active-action .dashboard-action-link{background:var(--navy);color:var(--paper);padding:10px 14px;border-radius:4px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.participant-dashboard .dashboard-action.f5-follow-action{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0}
+.participant-dashboard .f5-dashboard-choices .dashboard-domains{display:grid;grid-template-columns:1fr;gap:0;margin:0}
+.participant-dashboard .f5-dashboard-choices .participant-home-task{border:0;border-bottom:1px solid var(--line);padding:12px 0;border-radius:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.participant-dashboard .f5-dashboard-choices .participant-home-task h3{grid-column:1;grid-row:1;margin:0}.participant-dashboard .f5-dashboard-choices .participant-home-task p{grid-column:1;grid-row:2;margin:0}.participant-dashboard .f5-dashboard-choices .participant-home-task a{grid-column:2;grid-row:1/3;margin:0}
+.participant-dashboard .dashboard-access{background:var(--sg-semantic-color-surface-canvas);border-left:0;border-top:2px solid var(--navy)}
+.participant-dashboard .dashboard-side-section h2{margin:4px 0 8px}
+.shell-participant .class-course-lesson-body{line-height:1.75;overflow-wrap:anywhere}.shell-participant .class-course-lesson-body img{max-width:100%;height:auto}
+.shell-participant .domain-hub-grid,.shell-participant .domain-hub-figure{min-width:0}.shell-participant .domain-hub-figure svg{max-width:100%;height:auto}
+@media(max-width:900px){.participant-dashboard .dashboard-columns{grid-template-columns:minmax(0,1fr);grid-template-areas:'tasks' 'aside' 'choices' 'reflection';gap:16px}.participant-dashboard .dashboard-aside{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:680px){.participant-dashboard .dashboard-aside{display:grid;grid-template-columns:1fr;gap:10px}.participant-dashboard .dashboard-side-section{padding:12px 0}.participant-dashboard .dashboard-access{padding:12px}.participant-dashboard .dashboard-action.f5-active-action{padding:12px 8px;gap:10px}.participant-dashboard .workspace-heading .workspace-label,.participant-dashboard .dashboard-learning>.workspace-label,.participant-dashboard .dashboard-section-heading .workspace-label{display:none}.participant-dashboard .f5-dashboard-choices .participant-home-task p{display:none}.participant-dashboard .f5-dashboard-choices .participant-home-task a{grid-row:1}.shell-participant .workspace-nav a[data-current-section]{border-left-color:var(--gold);border-bottom:0;background:var(--canvas)}.shell-participant .class-course-header .workspace-label,.shell-participant .domain-hub-head .workspace-label,.shell-participant .domain-hub-intro .workspace-label{display:none}.shell-participant .class-course-lesson-summary{gap:8px}.shell-participant .class-course-lesson-index{display:none}.shell-participant .class-course-lesson-status{margin-left:0}.shell-participant .class-course-lesson-label{flex-basis:auto}.shell-participant .domain-hub-head{gap:8px}.shell-participant .domain-hub-figure{padding:12px}.shell-participant .qq-review-filters{flex-wrap:wrap;gap:6px}}
+
+/* F5: domain-specific reading surfaces, semantic feedback and compact mobile metadata. */
+.shell-participant .class-course-lesson{border-radius:var(--sg-semantic-radius-panel);border-color:var(--sg-semantic-color-border-decorative)}
+.shell-participant .class-course-lesson-body{max-width:100%;overflow-wrap:anywhere}
+.shell-participant .class-course-lesson-body .learning-markdown{max-width:76ch;line-height:1.75}
+.shell-participant .class-course-lesson-status--done{color:var(--sg-semantic-color-status-success-text)}
+.shell-participant .domain-hub-figure{border:0;border-top:1px solid var(--sg-semantic-color-border-decorative);border-radius:0;padding:14px 0}
+.shell-participant .domain-hub-metrics>div{border-top:1px solid var(--sg-semantic-color-border-decorative)}
+.shell-participant .domain-hub-metrics dd{font-variant-numeric:tabular-nums}
+.shell-participant .domain-hub-mix-correct{fill:var(--sg-semantic-color-status-success-text)}
+.shell-participant .domain-hub-mix-wrong{fill:var(--sg-semantic-color-status-danger-text)}
+.shell-participant .qq-review-filters{gap:6px;flex-wrap:wrap}
+.shell-participant .qq-review-filter{min-height:44px;display:inline-flex;align-items:center;gap:5px}
+@media(max-width:760px){.shell-participant .class-course-header{padding-bottom:14px;gap:10px}.shell-participant .class-course-lesson-summary{padding:12px 10px;gap:8px}.shell-participant .class-course-lesson-index{display:none}.shell-participant .class-course-lesson-body{padding-inline:12px}.shell-participant .domain-hub-section{padding:20px 0}.shell-participant .domain-hub-head{margin-bottom:12px;gap:8px}.shell-participant .domain-hub-link{width:auto;max-width:100%}.shell-participant .domain-hub-figure{padding:12px 0}.shell-participant .qq-review-item{padding:16px 0;gap:10px}.shell-participant .qq-review-filters{margin-block:10px}}

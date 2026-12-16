@@ -1,3 +1,4 @@
+import { adminActionLink } from './ui/admin-actions.js';
 // PKG-CATALOG-01: local Vite progressive enhancement. No inline handlers or raw HTML injection.
 const init = () => {
   const table = document.querySelector('[data-pkg-table]');
@@ -54,7 +55,7 @@ const init = () => {
         cell(tr, data.is_archived ? 'Diarsipkan' : (availability[data.availability] || 'Dalam perencanaan'));
         cell(tr, data.published_version_id ? 'Terbit' : 'Draft');
         const actions = cell(tr, ''); actions.textContent = '';
-        const open = document.createElement('a'); open.className = 'pkg-manage-link'; open.href = data.url;
+        const open = document.createElement('a'); adminActionLink(open); open.href = data.url;
         open.textContent = 'Kelola'; actions.append(open); rows.append(tr);
       }
       if (!total) {const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 6; td.textContent = 'Tidak ada paket yang cocok.'; tr.append(td); rows.append(tr);}
@@ -218,7 +219,7 @@ const initRequests = () => {
         const tr=document.createElement('tr');const cell=(text,tag='td')=>{const td=document.createElement(tag);td.textContent=text??'—';tr.append(td);return td;};
         const name=cell(item.reference,'th');name.scope='row';const small=document.createElement('small');small.textContent=item.participant_name;name.append(small);
         cell(item.target_title);cell(item.quote_display);const st=cell('');const badge=document.createElement('span');badge.className='pkg-status pkg-status--'+(Object.hasOwn(statusLabels,item.status)?item.status:'unknown');badge.textContent=statusLabels[item.status]||'Tidak dikenal';st.append(badge);cell(item.created_display);
-        const actions=cell('');const a=document.createElement('a');a.href=item.url;a.className='pkg-manage-link';a.textContent=item.status==='pending'?'Periksa':'Rincian';actions.append(a);fragment.append(tr);
+        const actions=cell('');const a=document.createElement('a');a.href=item.url;adminActionLink(a);a.textContent=item.status==='pending'?'Tinjau':'Rincian';actions.append(a);fragment.append(tr);
       }
       if(!total){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='Tidak ada pengajuan.';tr.append(td);fragment.append(tr);}
       rows.replaceChildren(fragment);document.getElementById('pkg-request-fallback').hidden=true;pager.hidden=false;
@@ -289,7 +290,7 @@ const initContentAccess = () => {
         const tr=document.createElement('tr');const cell=(text,tag='td')=>{const el=document.createElement(tag);el.textContent=text??'—';tr.append(el);return el;};
         const title=cell(item.title_display,'th');title.scope='row';const code=document.createElement('small');code.textContent=item.code_display;title.append(code);
         cell(Object.hasOwn(statuses,item.status)?statuses[item.status]:item.status);const td=cell('');const badge=document.createElement('span');badge.className='pkg-status'+(item.entitlement_access==='general'?' pkg-status--completed':item.entitlement_access==='package'?' pkg-status--pending':'');badge.textContent=Object.hasOwn(labels,item.entitlement_access)?labels[item.entitlement_access]:'Tidak dikenal';td.append(badge);
-        const action=cell('');const a=document.createElement('a');const url=new URL(item.url,location.origin);if(url.origin!==location.origin)throw new Error();a.href=url.href;a.className='pkg-manage-link';a.textContent='Ubah';action.append(a);fragment.append(tr);
+        const action=cell('');const a=document.createElement('a');const url=new URL(item.url,location.origin);if(url.origin!==location.origin)throw new Error();a.href=url.href;adminActionLink(a);a.dataset.sgClassificationLink='';a.setAttribute('aria-haspopup','dialog');a.setAttribute('aria-controls','classification-dialog');a.textContent='Edit';action.append(a);fragment.append(tr);
       }
       if(!json.data.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='Tidak ada konten yang sesuai.';tr.append(td);fragment.append(tr);}
       rows.replaceChildren(fragment);root.querySelector('[data-access-fallback]').hidden=true;pager.hidden=false;

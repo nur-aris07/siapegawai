@@ -105,3 +105,8 @@
 @media(max-width:600px){.fig-composer-hierarchy{grid-template-columns:1fr}.fig-dropzone-label{padding:19px 12px}.fig-composer-card{grid-template-columns:90px minmax(0,1fr)}}
 @media(max-width:360px){.fig-composer-card{grid-template-columns:1fr}.fig-composer-thumb{max-height:170px}.fig-preview-meta{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.fig-dropzone,.fig-dropzone-icon,.fig-composer-group{transition:none}}
+
+/* F5 semantic tuning uses canonical token aliases imported by app.css. */
+.admin-v1 .admin-v1-options{border-color:var(--sg-semantic-color-border-decorative);border-radius:var(--sg-semantic-radius-panel)}
+.admin-v1 .admin-v1-option-letter{border-color:var(--sg-semantic-color-border-control)}
+@media(max-width:760px){.admin-v1 .admin-v1-options{padding:10px}.admin-v1 .admin-v1-option-row{grid-template-columns:28px minmax(0,1fr);gap:8px}}

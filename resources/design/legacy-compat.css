@@ -1,0 +1,18 @@
+/* GENERATED; integration requires cascade review. */
+:root {
+  --canvas: var(--sg-primitive-color-canvas);
+  --faint: var(--sg-primitive-color-legacy-faint);
+  --gold: var(--sg-primitive-color-gold);
+  --gold-light: var(--sg-primitive-color-gold-light);
+  --green: var(--sg-primitive-color-green);
+  --ink: var(--sg-primitive-color-ink);
+  --line: var(--sg-primitive-color-line);
+  --max: var(--sg-primitive-width-public);
+  --muted: var(--sg-primitive-color-muted);
+  --navy: var(--sg-primitive-color-navy);
+  --navy-soft: var(--sg-primitive-color-navy-soft);
+  --paper: var(--sg-primitive-color-paper);
+  --radius: var(--sg-primitive-radius-lg);
+  --red: var(--sg-primitive-color-red);
+  --sage: var(--sg-primitive-color-sage);
+}

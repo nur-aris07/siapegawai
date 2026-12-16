@@ -25,7 +25,7 @@ class SiapegawaiParticipantOperationsTest extends TestCase
         $admin = $this->account('operational_admin');
         $p = $this->account();
         $this->actingAs($admin)->get(route('admin.participants.index'))
-            ->assertOk()->assertSee('Direktori peserta');
+            ->assertOk()->assertSee('Direktori peserta')->assertDontSee('id="invite-participant"',false);
         $result = $this->actingAs($admin)->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
             ->get(route('admin.participants.index', ['draw' => 1, 'start' => 0, 'length' => 10]));
         $result->assertOk()->assertJsonStructure(['draw','recordsTotal','recordsFiltered','data'])
@@ -61,6 +61,10 @@ class SiapegawaiParticipantOperationsTest extends TestCase
         $root = $this->account('superadmin');
         $participant = $this->account();
         $url = route('admin.participants.status', $participant);
+        $this->actingAs($root)->get(route('admin.participants.show',$participant))->assertOk()
+            ->assertSee('data-f5-dialog-open="participant-status"',false)
+            ->assertSee('id="participant-status"',false)
+            ->assertSee('Audit pengamanan akun')->assertSee($url);
         $this->actingAs($root)->post($url, [
             'action'=>'suspend','reason'=>'Akun sedang ditinjau berdasarkan laporan keamanan.','confirmed'=>'1',
         ])->assertRedirect(route('admin.participants.show', $participant));

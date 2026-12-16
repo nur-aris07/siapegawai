@@ -60,7 +60,12 @@ if (examRoot) {
         if (focus) {
             const target = root.querySelector(data.phase === 'feedback' ? '#qq-feedback-heading' : '#qq-question-title');
             target?.focus({ preventScroll: true });
-            if (data.phase === 'question') root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (window.matchMedia('(max-width: 760px)').matches && target) {
+                const strip = document.querySelector('.f5-task-heading.f5-compact-sticky');
+                const top = Math.max(0, strip?.getBoundingClientRect().bottom ?? 0);
+                const rect = target.getBoundingClientRect();
+                if (rect.top < top + 8 || rect.bottom > window.innerHeight) window.scrollBy({top:rect.top-top-12,behavior:'instant'});
+            } else if (data.phase === 'question') root.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     };
 

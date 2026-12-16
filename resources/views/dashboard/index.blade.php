@@ -21,18 +21,19 @@
             <section class="participant-home-section dashboard-learning" aria-labelledby="participant-learning-title">
                 <span class="workspace-label">LANGKAH BERIKUTNYA</span>
                 <h2 id="participant-learning-title">Lanjut belajar</h2>
-                @if(count($learning['actions']))
-                    @foreach($learning['actions'] as $action)
-                    <article class="dashboard-action {{ $loop->first ? 'dashboard-action-primary' : '' }}" data-dashboard-action="{{ $action['kind'] }}">
-                        <div>
-                            <span class="dashboard-action-label">{{ match($action['kind']){'cat'=>'SESI TRYOUT AKTIF','qq'=>'SESI QUIZ KILAT AKTIF',default=>'PEMBELAJARAN KELAS'} }}</span>
-                            <h3>{{ $action['title'] }}</h3><p>{{ $action['detail'] }}</p>
-                        </div>
+                @php($activeActions = collect($learning['actions'])->filter(fn($action) => in_array($action['kind'], ['cat', 'qq'], true)))
+                @php($followActions = collect($learning['actions'])->reject(fn($action) => in_array($action['kind'], ['cat', 'qq'], true)))
+                @if($activeActions->isNotEmpty())
+                    <div class="f5-active-band" aria-label="Sesi aktif">
+                    @foreach($activeActions as $action)
+                    <article class="dashboard-action f5-active-action" data-dashboard-action="{{ $action['kind'] }}">
+                        <div><span class="dashboard-action-label">{{ $action['kind'] === 'cat' ? 'SESI TRYOUT AKTIF' : 'SESI QUIZ KILAT AKTIF' }}</span><h3>{{ $action['title'] }}</h3><p>{{ $action['detail'] }}</p></div>
                         <a class="dashboard-action-link" href="{{ $action['url'] }}">{{ $action['label'] }} →</a>
                     </article>
                     @endforeach
-                @else
-                    <article class="dashboard-action dashboard-action-primary" data-dashboard-empty>
+                    </div>
+                @elseif($followActions->isEmpty())
+                    <article class="dashboard-action" data-dashboard-empty>
                         <div><span class="dashboard-action-label">PILIH LANGKAH BELAJAR</span>
                             @if($learning['review'] && $learning['review']['counts']['tersisa'] > 0)
                                 <h3>Tinjau kembali latihan terakhir</h3><p>{{ $learning['review']['counts']['tersisa'] }} soal masih perlu dibaca.</p>
@@ -51,6 +52,9 @@
                         @endif
                     </article>
                 @endif
+                @foreach($followActions as $action)
+                    <article class="dashboard-action f5-follow-action" data-dashboard-action="{{ $action['kind'] }}"><div><span class="dashboard-action-label">PEMBELAJARAN KELAS</span><h3>{{ $action['title'] }}</h3><p>{{ $action['detail'] }}</p></div><a class="dashboard-action-link" href="{{ $action['url'] }}">{{ $action['label'] }} →</a></article>
+                @endforeach
                 @if($learning['staleQq'] || $learning['expiredCat'])
                     <div class="dashboard-notice dashboard-notice-compact" data-dashboard-expired>
                         <div><strong>Sesi melewati batas waktu</strong><p>Periksa sesi untuk menyelesaikan statusnya. Tidak ada waktu tambahan.</p></div>
@@ -60,31 +64,6 @@
                         </div>
                     </div>
                 @endif
-                <div class="participant-home-tasks dashboard-domains">
-                    <article class="participant-home-task"><h3><svg class="participant-task-icon" aria-hidden="true"><use href="#ic-clipboard"/></svg>Tryout saya</h3><p>{{ $availableTryouts }} template diterbitkan dalam akses Anda.</p><a class="text-link" href="{{ route('member.tryouts.index') }}">Buka Tryout →</a></article>
-                    <article class="participant-home-task"><h3><svg class="participant-task-icon" aria-hidden="true"><use href="#ic-book"/></svg>Kelas saya</h3><p>Materi dan latihan kelas sesuai akses Anda.</p><a class="text-link" href="{{ route('member.classes.index') }}">Buka Kelas →</a></article>
-                    <article class="participant-home-task"><h3><svg class="participant-task-icon" aria-hidden="true"><use href="#ic-clock"/></svg>Quiz Kilat</h3><p>Latihan singkat dan pembahasan jawaban.</p><a class="text-link" href="{{ route('member.quick-quizzes.index') }}">Buka Quiz Kilat →</a></article>
-                </div>
-            </section>
-            <section class="participant-home-section" aria-labelledby="dashboard-activity-title">
-                <div class="dashboard-section-heading"><div><span class="workspace-label">REFLEKSI BELAJAR</span><h2 id="dashboard-activity-title">Aktivitas belajar</h2></div><span class="dashboard-muted">{{ $learning['period'] }}</span></div>
-                <dl class="dashboard-metrics" data-dashboard-metrics>
-                    <div><dt>Quiz selesai</dt><dd data-stat="qq">{{ $learning['stats']['qq'] }}</dd></div>
-                    <div><dt>Tryout final</dt><dd data-stat="cat">{{ $learning['stats']['cat'] }}</dd></div>
-                    <div><dt>Materi selesai</dt><dd data-stat="class">{{ $learning['stats']['class'] }}</dd></div>
-                </dl>
-                <p class="dashboard-muted">7 hari kalender (WIB) · Materi dari kelas yang masih dapat diakses.</p>
-                <h3 class="dashboard-recent-title">Aktivitas terakhir</h3>
-                @forelse($learning['recent'] as $activity)
-                    <article class="dashboard-recent" data-dashboard-recent>
-                        <div class="dashboard-recent-type">{{ $activity['kind'] }}</div>
-                        <div><h4>{{ $activity['title'] }}</h4><p>{{ $activity['at']->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB · {{ $activity['detail'] }}</p></div>
-                        <a class="text-link" href="{{ $activity['url'] }}">{{ $activity['label'] }} →</a>
-                    </article>
-                @empty
-                    <p class="dashboard-empty" data-dashboard-no-history>Belum ada aktivitas selesai. Hasil belajar akan muncul setelah Anda menyelesaikan latihan atau materi.</p>
-                @endforelse
-                <div class="dashboard-analysis"><h3><svg class="participant-task-icon" aria-hidden="true"><use href="#ic-chart-bar"/></svg>Analisis Kemampuan</h3><p>Pelajari hasil QQ, CAT dan Kelas secara terpisah.</p><a class="text-link" href="{{ route('member.analytics.index') }}">Buka Analisis Kemampuan →</a></div>
             </section>
         </div>
         <aside class="dashboard-aside" aria-label="Fokus ulasan dan akses belajar">
@@ -120,6 +99,35 @@
                 <div class="dashboard-links"><a class="text-link" href="{{ route('page.paket') }}">Rincian paket →</a><a class="text-link" href="{{ route('member.packages.requests.index') }}">Riwayat pengajuan →</a></div>
             </section>
         </aside>
+        <section class="participant-home-section f5-dashboard-choices" aria-label="Pilihan pembelajaran"><h2>Jelajahi pembelajaran</h2>
+                <div class="participant-home-tasks dashboard-domains">
+                    <article class="participant-home-task"><h3><svg class="participant-task-icon" aria-hidden="true"><use href="#ic-clipboard"/></svg>Tryout saya</h3><p>{{ $availableTryouts }} template diterbitkan dalam akses Anda.</p><a class="text-link" href="{{ route('member.tryouts.index') }}">Buka Tryout →</a></article>
+                    <article class="participant-home-task"><h3><svg class="participant-task-icon" aria-hidden="true"><use href="#ic-book"/></svg>Kelas saya</h3><p>Materi dan latihan kelas sesuai akses Anda.</p><a class="text-link" href="{{ route('member.classes.index') }}">Buka Kelas →</a></article>
+                    <article class="participant-home-task"><h3><svg class="participant-task-icon" aria-hidden="true"><use href="#ic-clock"/></svg>Quiz Kilat</h3><p>Latihan singkat dan pembahasan jawaban.</p><a class="text-link" href="{{ route('member.quick-quizzes.index') }}">Buka Quiz Kilat →</a></article>
+                </div>
+        </section>
+        <div class="f5-dashboard-reflection">
+            <section class="participant-home-section" aria-labelledby="dashboard-activity-title">
+                <div class="dashboard-section-heading"><div><span class="workspace-label">REFLEKSI BELAJAR</span><h2 id="dashboard-activity-title">Aktivitas belajar</h2></div><span class="dashboard-muted">{{ $learning['period'] }}</span></div>
+                <dl class="dashboard-metrics" data-dashboard-metrics>
+                    <div><dt>Quiz selesai</dt><dd data-stat="qq">{{ $learning['stats']['qq'] }}</dd></div>
+                    <div><dt>Tryout final</dt><dd data-stat="cat">{{ $learning['stats']['cat'] }}</dd></div>
+                    <div><dt>Materi selesai</dt><dd data-stat="class">{{ $learning['stats']['class'] }}</dd></div>
+                </dl>
+                <p class="dashboard-muted">7 hari kalender (WIB) · Materi dari kelas yang masih dapat diakses.</p>
+                <h3 class="dashboard-recent-title">Aktivitas terakhir</h3>
+                @forelse($learning['recent'] as $activity)
+                    <article class="dashboard-recent" data-dashboard-recent>
+                        <div class="dashboard-recent-type">{{ $activity['kind'] }}</div>
+                        <div><h4>{{ $activity['title'] }}</h4><p>{{ $activity['at']->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB · {{ $activity['detail'] }}</p></div>
+                        <a class="text-link" href="{{ $activity['url'] }}">{{ $activity['label'] }} →</a>
+                    </article>
+                @empty
+                    <p class="dashboard-empty" data-dashboard-no-history>Belum ada aktivitas selesai. Hasil belajar akan muncul setelah Anda menyelesaikan latihan atau materi.</p>
+                @endforelse
+                <div class="dashboard-analysis"><h3><svg class="participant-task-icon" aria-hidden="true"><use href="#ic-chart-bar"/></svg>Analisis Kemampuan</h3><p>Pelajari hasil QQ, CAT dan Kelas secara terpisah.</p><a class="text-link" href="{{ route('member.analytics.index') }}">Buka Analisis Kemampuan →</a></div>
+            </section>
+        </div>
     </div>
     <section class="participant-home-public" aria-labelledby="participant-public-title">
         <h2 id="participant-public-title">Jelajahi konten publik</h2>

@@ -116,3 +116,7 @@
     page.classList.toggle('admin-nav-reduced-motion', noMotion.matches);
     noMotion.addEventListener?.('change', e => page.classList.toggle('admin-nav-reduced-motion', e.matches));
 })();
+
+import "./f5-admin-review.js";
+
+import "./ui/admin-command-guard.js";

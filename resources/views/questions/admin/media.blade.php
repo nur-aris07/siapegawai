@@ -23,13 +23,13 @@
                 <input type="hidden" name="edit_token" value="{{ $editToken }}">
                 <label class="admin-v1-field">Teks alternatif<input name="alt_text" maxlength="300" value="{{ $media->alt_text }}" placeholder="Deskripsi gambar untuk aksesibilitas"></label>
                 <label class="admin-v1-field">Keterangan gambar<input name="caption" maxlength="300" value="{{ $media->caption }}" placeholder="Keterangan opsional"></label>
-                <button type="submit" class="button button-outline button-compact">Simpan keterangan</button>
+                <x-sg.button variant="secondary" :compact="true" type="submit">Simpan keterangan</x-sg.button>
               </form>
-              <form method="POST" action="{{ route('questions.admin.media.detach', [$question,$media]) }}" class="fig-editor-detach">@csrf
+              <x-sg.button variant="destructive" :compact="true" type="button" data-f5-dialog-open="detach-question-media-{{ $media->id }}">Lepas dari draft</x-sg.button><dialog id="detach-question-media-{{ $media->id }}" class="f5-dialog" aria-labelledby="detach-question-media-{{ $media->id }}-title"><div class="f5-dialog-head"><h2 id="detach-question-media-{{ $media->id }}-title">Lepas dari draft</h2><x-sg.button variant="secondary" :compact="true" type="button" data-f5-dialog-close>Tutup</x-sg.button></div><form method="POST" action="{{ route('questions.admin.media.detach', [$question,$media]) }}" class="fig-editor-detach">@csrf
                 <input type="hidden" name="edit_token" value="{{ $editToken }}">
                 <label class="check-line"><input type="checkbox" name="confirmed_detach" value="1" required> Lepas referensi gambar ini</label>
-                <button type="submit" class="button button-outline button-compact">Lepas dari draft</button>
-              </form>
+                <x-sg.button variant="destructive" :compact="true" type="submit">Lepas dari draft</x-sg.button>
+              <x-sg.button variant="secondary" type="button" data-f5-dialog-close>Batal</x-sg.button></form></dialog>
             @endif
           </article>
         @endforeach
@@ -50,7 +50,7 @@
             </label>
           @endforeach
           </div>
-          <button type="submit" class="button button-outline button-compact">Simpan urutan</button>
+          <x-sg.button variant="secondary" :compact="true" type="submit">Simpan urutan</x-sg.button>
         </form>
       @endif
     </section>
@@ -72,7 +72,7 @@
         <label class="admin-v1-field">Keterangan (opsional)<input name="caption" maxlength="300" placeholder="Keterangan untuk editor"></label>
       </div>
       <div data-fig-editor-local-preview class="fig-editor-local-preview" hidden aria-live="polite"></div>
-      <button type="submit" class="button button-primary">Unggah gambar ke draft</button>
+      <x-sg.button variant="primary" type="submit">Unggah gambar ke draft</x-sg.button>
     </form>
   @endif
 </section>

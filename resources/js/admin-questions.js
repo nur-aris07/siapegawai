@@ -1,3 +1,4 @@
+import { adminActionLink } from './ui/admin-actions.js';
 /* Admin question table only. Navigation is initialized by admin-navigation.js. */
 const table = document.querySelector('[data-questions-table]');
 if (table) {
@@ -103,7 +104,7 @@ if (table) {
                 td(tr, dateInJakarta(q.created_at));
                 const action = document.createElement('td');
                 const href = trustedSameOriginPath(q.detail_url);
-                if (href) { const link = document.createElement('a'); link.href = href; link.textContent = 'Kelola'; action.append(link); }
+                if (href) { const link = document.createElement('a'); link.href = href; adminActionLink(link); link.textContent = 'Edit'; action.append(link); }
                 else action.textContent = '—';
                 tr.append(action); rows.append(tr);
             });

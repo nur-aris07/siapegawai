@@ -1,8 +1,9 @@
 @extends('layouts.workspace')
 @section('title','Mengerjakan '.$attempt->version->title)
+@section('assessment-focus','1')
 @section('content')
 @include('components.form-errors')
-<div class="member-exam-heading qq-exam-head">
+<div class="member-exam-heading qq-exam-head f5-task-heading">
     <div><span class="workspace-label">QUIZ KILAT · V{{ $attempt->version->version_number }}</span>
         <h1>{{ $attempt->version->title }}</h1>
         <p id="qq-heading-progress">Soal {{ $attempt->current_index + 1 }} dari {{ $attempt->total_questions }} · {{ $attempt->version->seconds_per_question }} detik/soal</p>

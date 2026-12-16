@@ -1,3 +1,4 @@
+import { adminButton, adminActionLink } from './ui/admin-actions.js';
 /* Siapegawai tryout editor: DOM-safe textContent, AJAX search and ordered pinned versions. */
 const listing = document.querySelector('[data-tryouts-table]');
 if (listing) {
@@ -53,7 +54,7 @@ if (listing) {
                 try {
                     const detail=new URL(item.detail_url,location.origin);
                     if (detail.origin===location.origin && detail.pathname.startsWith('/admin/tryout/')) {
-                        const a=document.createElement('a'); a.href=detail.href; a.textContent='Kelola'; action.append(a);
+                        const a=document.createElement('a'); a.href=detail.href; adminActionLink(a); a.textContent=item.status==='draft'?'Edit':'Rincian'; action.append(a);
                     }
                 } catch (_) { /* Untrusted URL ignored. */ }
                 tr.append(action); rows.append(tr);
@@ -88,7 +89,7 @@ if (editor && document.getElementById('tryout-question-search')) {
     const buttons = li => {
         const wrapper=document.createElement('span'); wrapper.className='admin-v1-selected-actions';
         [['up','Naik'],['down','Turun'],['remove','Hapus']].forEach(([action,label])=>{
-            const b=document.createElement('button');b.type='button';b.className='button button-outline button-compact';
+            const b=document.createElement('button');b.type='button';adminButton(b, label==='Hapus'?'destructive':'secondary');
             b.textContent=label;
             if(action==='remove')b.dataset.remove='';else b.dataset.move=action;
             wrapper.append(b);
@@ -135,7 +136,7 @@ if (editor && document.getElementById('tryout-question-search')) {
             payload.data.forEach(row=>{
                 const div=document.createElement('div');div.className='admin-v1-search-row';
                 const text=document.createElement('span');text.textContent=`${row.code} · ${row.subject} · v${row.version}: ${row.summary}`;
-                const addButton=document.createElement('button');addButton.type='button';addButton.className='button button-outline button-compact';
+                const addButton=document.createElement('button');addButton.type='button';adminButton(addButton);
                 addButton.textContent='Tambahkan';addButton.addEventListener('click',()=>add(row));
                 div.append(text,addButton);results.append(div);
             });

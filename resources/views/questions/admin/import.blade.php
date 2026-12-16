@@ -4,33 +4,33 @@
 <div class="qi-page qi-import-page">
  <div class="admin-v1-heading qi-heading">
   <div><p class="admin-v1-crumb"><a href="{{ route('questions.admin.index') }}">Bank soal</a> / Content Studio</p><h1>Content Studio — Impor soal</h1><p>Masukkan banyak soal sekaligus melalui template. Setiap soal masuk sebagai <strong>draft</strong>, bukan langsung terbit.</p></div>
-  <a class="button button-outline button-compact" href="{{ route('questions.admin.index') }}">Kembali ke Bank Soal</a>
+  
  </div>
- <div class="qi-callout qi-callout-info" role="note"><svg class="qi-icon" aria-hidden="true"><use href="#ic-info"></use></svg><span><strong>Alur aman:</strong> unduh template → isi kolom → unggah untuk preview → periksa hasil → konfirmasi bila semua valid. Batas <strong>{{ $maxRecords }} soal</strong>; CSV hingga <strong>{{ number_format($maxBytes,0,',','.') }} byte</strong>, ZIP hingga <strong>25 MiB</strong>.</span></div>
+ <div class="qi-callout qi-callout-info" role="note"><svg class="qi-icon" aria-hidden="true"><use href="#ic-info"></use></svg><span><strong>Alur aman:</strong> unduh template → isi kolom → unggah untuk pratinjau → periksa hasil → konfirmasi bila semua valid.</span></div>
  <section class="admin-v1-panel qi-panel" aria-labelledby="qi-help-title">
-  <div class="qi-section-heading"><div><p class="qi-step">LANGKAH 01</p><h2 id="qi-help-title">Siapkan berkas impor</h2><p>Gunakan contoh ZIP untuk soal bergambar, atau template CSV 11 kolom untuk soal tanpa gambar.</p></div><svg class="qi-icon qi-icon-soft" aria-hidden="true"><use href="#ic-clipboard"></use></svg></div>
+  <div class="qi-section-heading"><div><p class="qi-step">LANGKAH 01</p><h2 id="qi-help-title">Siapkan berkas impor</h2><p>Gunakan contoh ZIP untuk soal bergambar, atau template CSV untuk soal tanpa gambar.</p></div><svg class="qi-icon qi-icon-soft" aria-hidden="true"><use href="#ic-clipboard"></use></svg></div>
   <div class="qi-tool-actions" aria-label="Template dan bantuan impor">
    <div class="qi-tool-actions-main">
-    <a href="{{ route('questions.import.zip-template') }}" class="button button-primary"><svg class="qi-icon" aria-hidden="true"><use href="#ic-package"></use></svg> Contoh ZIP+CSV</a>
-    <a href="{{ route('questions.import.template') }}" class="button button-outline"><svg class="qi-icon" aria-hidden="true"><use href="#ic-clipboard"></use></svg> Unduh template CSV</a>
+    <x-sg.button variant="secondary" :href="route('questions.import.zip-template')"><svg class="qi-icon" aria-hidden="true"><use href="#ic-package"></use></svg> Contoh ZIP+CSV</x-sg.button>
+    <x-sg.button variant="secondary" :href="route('questions.import.template')"><svg class="qi-icon" aria-hidden="true"><use href="#ic-clipboard"></use></svg> Unduh template CSV</x-sg.button>
    </div>
    <div class="qi-tool-actions-links">
-    <a href="{{ route('questions.import.references') }}" class="qi-text-action"><svg class="qi-icon" aria-hidden="true"><use href="#ic-book"></use></svg> Daftar materi &amp; topik</a>
-    <button type="button" class="qi-text-action" data-import-dialog-open aria-haspopup="dialog" aria-controls="question-import-help"><svg class="qi-icon" aria-hidden="true"><use href="#ic-info"></use></svg> Panduan langkah demi langkah</button>
-    <a href="{{ route('questions.qc.index') }}" class="qi-text-action"><svg class="qi-icon" aria-hidden="true"><use href="#ic-check"></use></svg> QC Workspace</a>
+    <x-sg.action-link :href="route('questions.import.references')" class="qi-text-action"><svg class="qi-icon" aria-hidden="true"><use href="#ic-book"></use></svg> Daftar materi &amp; topik</x-sg.action-link>
+    <x-sg.action-link type="button" data-import-dialog-open aria-haspopup="dialog" aria-controls="question-import-help" class="qi-text-action"><svg class="qi-icon" aria-hidden="true"><use href="#ic-info"></use></svg> Panduan langkah demi langkah</x-sg.action-link>
+    <x-sg.action-link :href="route('questions.qc.index')" class="qi-text-action"><svg class="qi-icon" aria-hidden="true"><use href="#ic-check"></use></svg> QC Workspace</x-sg.action-link>
    </div>
   </div>
-  <p class="qi-muted">Template CSV menyediakan 11 kolom dan satu baris kosong; contoh ZIP menyertakan berkas media. Gunakan pasangan <code>subject_code</code> dan <code>topic_slug</code> dari daftar referensi, bukan nama materi atau ID database.</p>
+  <p class="qi-muted">Gunakan pasangan <code>subject_code</code> dan <code>topic_slug</code> dari daftar referensi, bukan nama tampilan. Contoh ZIP menyertakan berkas media.</p>
  </section>
  <section class="admin-v1-panel qi-panel" aria-labelledby="qi-upload-title">
-  <div class="qi-section-heading"><div><p class="qi-step">LANGKAH 02</p><h2 id="qi-upload-title">Unggah &amp; validasi</h2><p>File diperiksa terlebih dahulu. Belum ada soal yang tersimpan ketika preview dibuat.</p></div><svg class="qi-icon qi-icon-soft" aria-hidden="true"><use href="#ic-check"></use></svg></div>
+  <div class="qi-section-heading"><div><p class="qi-step">LANGKAH 02</p><h2 id="qi-upload-title">Unggah &amp; validasi</h2><p>File diperiksa terlebih dahulu. Belum ada soal yang tersimpan ketika pratinjau dibuat.</p></div></div>
   <form method="POST" action="{{ route('questions.import.upload') }}" enctype="multipart/form-data" class="qi-upload-form">@csrf
    <fieldset class="qi-format-chooser" aria-describedby="qi-format-description">
     <legend>Format file</legend>
-    <label class="qi-format-option"><input type="radio" name="mode" value="csv" checked data-qi-mode><span class="qi-format-option-copy"><strong>CSV biasa</strong><small>11 kolom</small></span></label>
+    <label class="qi-format-option"><input type="radio" name="mode" value="csv" checked data-qi-mode><span class="qi-format-option-copy"><strong>CSV biasa</strong><small>Tanpa gambar</small></span></label>
     <label class="qi-format-option"><input type="radio" name="mode" value="zip" data-qi-mode><span class="qi-format-option-copy"><strong>ZIP+CSV</strong><small>Dengan media privat</small></span></label>
    </fieldset>
-   <p class="qi-muted qi-mode-description" id="qi-format-description">CSV menggunakan template 11 kolom. Mode ZIP berisi questions.csv, media.csv, dan gambar privat. Semua soal masuk sebagai draft.</p>
+   <p class="qi-muted qi-mode-description" id="qi-format-description">Mode ZIP berisi questions.csv, media.csv, dan gambar privat.</p>
    <div class="qi-dropzone" data-qi-dropzone aria-label="Area unggah file CSV">
     <svg class="qi-icon qi-upload-icon" aria-hidden="true"><use href="#ic-clipboard"></use></svg>
     <strong data-qi-drop-title>Tarik dan lepas file CSV di sini</strong>
@@ -40,17 +40,17 @@
     </label>
     <span class="qi-selected" id="qi-file-status" data-qi-selected role="status" aria-live="polite">Belum ada file dipilih</span>
    </div>
-   <p class="qi-muted qi-upload-hint" id="qi-upload-hint" data-qi-upload-hint data-qi-hint-csv="CSV: maksimum {{ $maxRecords }} soal dan {{ number_format($maxBytes,0,',','.') }} byte. Jika server menolak unggahan, periksa batas PHP/web server." data-qi-hint-zip="ZIP + CSV bergambar: maksimum {{ $maxRecords }} soal dan 25 MiB. Jika server menolak unggahan, periksa batas PHP/web server.">CSV: maksimum {{ $maxRecords }} soal dan {{ number_format($maxBytes,0,',','.') }} byte. Jika server menolak unggahan, periksa batas PHP/web server.</p>
+   <p class="qi-muted qi-upload-hint" id="qi-upload-hint" data-qi-upload-hint data-qi-hint-csv="CSV: maksimum {{ $maxRecords }} soal, 11 kolom, hingga {{ $maxBytes / 1048576 }} MiB." data-qi-hint-zip="ZIP + CSV bergambar: maksimum {{ $maxRecords }} soal, 11 kolom pada questions.csv, hingga 25 MiB.">CSV: maksimum {{ $maxRecords }} soal, 11 kolom, hingga {{ $maxBytes / 1048576 }} MiB.</p>
    @error('file')<p class="qi-callout qi-callout-danger" role="alert"><svg class="qi-icon" aria-hidden="true"><use href="#ic-alert-circle"></use></svg>{{ $message }}</p>@enderror
-   <button type="submit" class="button button-primary qi-submit"><svg class="qi-icon" aria-hidden="true"><use href="#ic-check"></use></svg> Validasi &amp; lihat preview</button>
+   <x-sg.button variant="primary" type="submit" class="qi-submit"><svg class="qi-icon" aria-hidden="true"><use href="#ic-check"></use></svg> Validasi &amp; lihat pratinjau</x-sg.button>
   </form>
  </section>
  <section class="admin-v1-panel qi-panel" aria-labelledby="qi-batches-title">
-  <div class="qi-section-heading"><div><p class="qi-step">RIWAYAT</p><h2 id="qi-batches-title">Batch impor milik Anda</h2><p>Batch gagal atau belum dikonfirmasi dapat dibuang tanpa menghapus soal maupun riwayat yang sudah di-commit.</p></div></div>
+  <div class="qi-section-heading"><div><p class="qi-step">RIWAYAT</p><h2 id="qi-batches-title">Batch impor milik Anda</h2><p>Batch gagal atau belum dikonfirmasi dapat dibuang tanpa menghapus soal maupun riwayat yang sudah tersimpan.</p></div></div>
   <div class="table-scroll" tabindex="0" aria-label="Daftar batch impor"><table class="data-table admin-v1-table qi-table"><thead><tr><th>Waktu</th><th>Record</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
   @forelse($batches as $batch)
-  <tr><td>{{ $batch->created_at->format('d M Y H:i') }}</td><td>{{ $batch->row_count }}</td><td><span class="qi-status qi-status-{{ $batch->status }}">{{ ['ready'=>'Siap','invalid'=>'Invalid','failed'=>'Gagal','expired'=>'Kedaluwarsa','committed'=>'Tersimpan'][$batch->status] ?? $batch->status }}</span></td><td><div class="qi-row-actions"><a href="{{ route('questions.import.show', $batch->id) }}">Lihat</a>
-  @if(in_array($batch->status, ['ready','invalid','failed','expired'], true))<details class="qi-discard"><summary><svg class="qi-icon" aria-hidden="true"><use href="#ic-trash"></use></svg> Buang</summary><form method="POST" action="{{ route('questions.import.discard', $batch->id) }}">@csrf @method('DELETE')<p>Buang batch ini? Berkas privat akan dihapus. Tidak ada soal yang terhapus.</p><label><input type="checkbox" name="confirmed_discard" value="1" required> Saya mengerti</label><button type="submit" class="button qi-danger-button">Buang batch</button></form></details>@endif</div></td></tr>
+  <tr><td>{{ $batch->created_at->format('d M Y H:i') }}</td><td>{{ $batch->row_count }}</td><td><span class="qi-status qi-status-{{ $batch->status }}">{{ ['ready'=>'Siap','invalid'=>'Tidak valid','failed'=>'Gagal','expired'=>'Kedaluwarsa','committed'=>'Tersimpan'][$batch->status] ?? $batch->status }}</span></td><td><div class="qi-row-actions"><x-sg.action-link :href="route('questions.import.show', $batch->id)">Rincian</x-sg.action-link>
+  @if(in_array($batch->status, ['ready','invalid','failed','expired'], true))<x-sg.action-link :danger="true" data-f5-dialog-open="discard-batch-{{ $batch->id }}">Buang batch</x-sg.action-link><dialog id="discard-batch-{{ $batch->id }}" class="f5-dialog" aria-labelledby="discard-title-{{ $batch->id }}"><h2 id="discard-title-{{ $batch->id }}">Buang batch?</h2><form method="POST" action="{{ route('questions.import.discard', $batch->id) }}">@csrf @method('DELETE')<p>Buang batch ini? Berkas privat akan dihapus. Tidak ada soal yang terhapus.</p><label><input type="checkbox" name="confirmed_discard" value="1" required> Saya mengerti</label><div class="f5-dialog-actions"><x-sg.button variant="destructive" type="submit">Buang batch</x-sg.button><x-sg.button variant="secondary" type="button" data-f5-dialog-close>Batal</x-sg.button></div></form></dialog>@endif</div></td></tr>
   @empty<tr><td colspan="4">Belum ada batch impor. Unggah CSV atau ZIP untuk memulai.</td></tr>@endforelse
   </tbody></table></div>
  </section>
@@ -66,7 +66,7 @@
    </ol>
    <div class="qi-callout qi-callout-info"><svg class="qi-icon" aria-hidden="true"><use href="#ic-info"></use></svg><span>Contoh teks CSV: <code>"Apa arti ""integritas"", dalam pelayanan?"</code>. Setiap opsi maksimal 1.200 karakter.</span></div>
   </div>
-  <div class="qi-dialog-actions"><a href="{{ route('questions.import.template') }}" class="button button-outline">Unduh template</a><button type="button" class="button button-primary" data-import-dialog-close>Tutup panduan</button></div>
+  <div class="qi-dialog-actions"><x-sg.button variant="secondary" :href="route('questions.import.template')">Unduh template</x-sg.button><x-sg.button variant="primary" type="button" data-import-dialog-close>Tutup panduan</x-sg.button></div>
  </dialog>
 </div>
 @endsection

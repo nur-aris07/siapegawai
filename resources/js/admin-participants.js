@@ -1,3 +1,4 @@
+import { adminActionLink } from './ui/admin-actions.js';
 /* Participant directory: same URL serves Blade and Yajra JSON, no dynamic HTML insertion. */
 const panel = document.querySelector('[data-participants-table]');
 if (panel) {
@@ -82,7 +83,7 @@ if (panel) {
                 if (href) {
                     const a = document.createElement('a');
                     a.href = href;
-                    a.textContent = 'Lihat detail';
+                    adminActionLink(a); a.textContent = 'Rincian';
                     action.append(a);
                 } else action.textContent = '—';
                 tr.append(action);

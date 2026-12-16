@@ -7,3 +7,8 @@
 @import '@fontsource/plus-jakarta-sans/800.css';
 @import './prototype-v4.css';
 @import './application.css';
+@import '../design/tokens.css';
+@import '../design/tailwind-theme.css';
+@import '../design/legacy-compat.css';
+@import './f5-foundations.css';
+@import './f5-assessment-mobile.css';

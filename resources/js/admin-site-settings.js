@@ -1,3 +1,4 @@
+import { adminActionLink } from './ui/admin-actions.js';
 /* SITE-SETTINGS-01 C-06: Yajra DataTables and native modal without full-page navigation. */
 const panel = document.querySelector('[data-site-settings-table]');
 if (panel) {
@@ -72,14 +73,14 @@ if (panel) {
                     const editUrl = new URL(panel.dataset.url, location.origin);
                     editUrl.searchParams.set('setting', item.key);
                     link.href = editUrl.pathname + editUrl.search;
-                    link.textContent = 'Edit';
+                    adminActionLink(link); link.textContent = 'Edit';
                     link.dataset.siteSettingsOpenEditor = '';
                     group.append(link);
                 }
                 const del = document.createElement('button');
                 del.type = 'button';
                 del.disabled = true;
-                del.textContent = 'Hapus';
+                adminActionLink(del,true); del.textContent = 'Hapus';
                 del.title = 'Penghapusan pengaturan tidak tersedia';
                 del.setAttribute('aria-label', `Hapus ${String(item.label || 'pengaturan')} tidak tersedia`);
                 group.append(del);

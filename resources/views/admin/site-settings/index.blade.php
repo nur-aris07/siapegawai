@@ -17,8 +17,8 @@
   <div class="site-settings-toolbar">
     <div><h2 id="site-settings-list-title">Daftar pengaturan</h2><p>Nilai dapat diubah tanpa menghapus kuncinya.</p></div>
     <div class="site-settings-toolbar-actions">
-      <a class="button button-outline" href="{{ route('home') }}" target="_blank" rel="noopener noreferrer">Lihat website</a>
-      <a class="button button-primary" href="{{ route('admin.site-settings.index', ['create' => 1]) }}" id="site-settings-create" data-site-settings-open-editor>Tambah pengaturan</a>
+      <x-sg.button variant="secondary" :href="route('home')" target="_blank" rel="noopener noreferrer">Lihat website</x-sg.button>
+      <x-sg.button variant="primary" :href="route('admin.site-settings.index', ['create' => 1])" id="site-settings-create" data-site-settings-open-editor>Tambah pengaturan</x-sg.button>
     </div>
   </div>
   <p id="site-settings-editor-message" class="site-settings-error site-settings-load-error" role="alert" hidden></p>
@@ -29,7 +29,7 @@
     <label class="site-settings-length-label" for="site-settings-page-size">Tampilkan
       <select id="site-settings-page-size"><option value="10">10</option><option value="25">25</option><option value="50">50</option></select>
     </label>
-    <button type="button" class="button button-outline button-compact" id="site-settings-refresh">Muat ulang</button>
+    <x-sg.button variant="secondary" :compact="true" type="button" id="site-settings-refresh">Muat ulang</x-sg.button>
   </div>
   <div class="table-responsive site-settings-scroll">
     <table class="data-table admin-v1-table site-settings-table" aria-label="Daftar pengaturan website">
@@ -41,16 +41,16 @@
         @foreach($rows as $row)
           <tr><th scope="row">{{ $row['label'] }}</th><td class="site-settings-key">{{ $row['key'] }}</td>
             <td class="site-settings-value">{{ $row['value'] !== '' ? $row['value'] : '—' }}</td>
-            <td><div class="site-settings-row-actions"><a href="{{ route('admin.site-settings.index', ['setting' => $row['key']]) }}" data-site-settings-open-editor>Edit</a>
-              <button type="button" disabled aria-label="Hapus {{ $row['label'] }} tidak tersedia" title="Penghapusan tidak tersedia">Hapus</button>
+            <td><div class="site-settings-row-actions"><x-sg.action-link :href="route('admin.site-settings.index', ['setting' => $row['key']])" data-site-settings-open-editor>Edit</x-sg.action-link>
+              <x-sg.action-link :danger="true" :disabled="true" aria-label="Hapus {{ $row['label'] }} tidak tersedia" title="Penghapusan tidak tersedia">Hapus</x-sg.action-link>
             </div></td></tr>
         @endforeach
       </tbody>
     </table>
   </div>
   <div class="admin-v1-table-foot site-settings-table-foot"><span id="site-settings-info" aria-live="polite">{{ count($rows) }} pengaturan</span>
-    <div><button class="button button-outline button-compact" id="site-settings-prev" type="button" disabled>Sebelumnya</button>
-      <button class="button button-outline button-compact" id="site-settings-next" type="button" disabled>Berikutnya</button></div>
+    <div><x-sg.button variant="secondary" :compact="true" id="site-settings-prev" type="button" :disabled="true">Sebelumnya</x-sg.button>
+      <x-sg.button variant="secondary" :compact="true" id="site-settings-next" type="button" :disabled="true">Berikutnya</x-sg.button></div>
   </div>
 </section>
 <p class="site-settings-scope-note">Pengaturan tambahan tidak otomatis tampil di website. Paket, legal, dan kredensial dikelola terpisah.</p>
@@ -99,8 +99,8 @@
     @endif
     @error('settings')<p class="site-settings-error" role="alert">{{ $message }}</p>@enderror
     <div class="site-settings-editor-actions">
-      <button class="button button-primary" type="submit">Pratinjau perubahan</button>
-      <a href="{{ route('admin.site-settings.index') }}" class="button button-outline">Batal</a>
+      <x-sg.button variant="primary" type="submit">Pratinjau perubahan</x-sg.button>
+      <x-sg.button variant="secondary" :href="route('admin.site-settings.index')">Batal</x-sg.button>
     </div>
   </form>
 </dialog>

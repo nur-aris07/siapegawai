@@ -11,11 +11,11 @@
       <label class="admin-v1-field">Durasi (menit, 5–360)<input type="number" name="duration_minutes" min="5" max="360" value="{{ old('duration_minutes',$package->duration_minutes??'90') }}" required></label>
       <label class="admin-v1-field">Maksimum percobaan (1–20)<input type="number" name="max_attempts" min="1" max="20" value="{{ old('max_attempts',$package->max_attempts??'1') }}" required></label>
     </div>
-  <div class="sg-editor-desktop-actions"><div class="admin-v1-editor-actions"><button type="submit" class="button button-primary">Simpan draft tryout</button><a href="{{ route('tryouts.admin.index') }}" class="button button-outline">Kembali ke daftar</a></div></div>
+  
 </section>
   @include('admin.bulk-assignment.composer',[
     'composerCreate'=>!isset($package), 'composerMax'=>100, 'composerDomain'=>'cat',
     'composerSearchUrl'=>route('tryouts.admin.search')
   ])
-  <div class="admin-v1-editor-actions"><button type="submit" class="button button-primary">Simpan draft tryout</button><a href="{{ route('tryouts.admin.index') }}" class="button button-outline">Kembali ke daftar</a></div>
+  <div class="admin-v1-editor-actions"><x-sg.button variant="primary" type="submit">Simpan draft tryout</x-sg.button><x-sg.button variant="secondary" :href="route('tryouts.admin.index')">Batal</x-sg.button></div>
 </form>

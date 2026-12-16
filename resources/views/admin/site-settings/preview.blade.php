@@ -22,7 +22,7 @@
     @endif
     <input type="hidden" name="custom_value" value="{{ $customPreview['value'] }}">
     <label class="site-settings-confirm-label"><input type="checkbox" name="confirmed" value="1" required> Saya sudah memeriksa perubahan ini.</label>
-    <div class="site-settings-editor-actions"><button type="submit" class="button button-primary">Simpan pengaturan</button><a href="{{ route('admin.site-settings.index') }}" class="button button-outline">Batal</a></div>
+    <div class="site-settings-editor-actions"><x-sg.button variant="primary" type="submit">Simpan pengaturan</x-sg.button><x-sg.button variant="secondary" :href="route('admin.site-settings.index')">Batal</x-sg.button></div>
   </form>
 @else
   <h2 id="site-settings-preview-title">Tampilan publik</h2>
@@ -53,7 +53,7 @@
     @csrf @method('PUT')<input type="hidden" name="version" value="{{ $version }}">
     @foreach($proposed as $key => $value)<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endforeach
     <label class="site-settings-confirm-label"><input type="checkbox" name="confirmed" value="1" required> Saya sudah memeriksa dan menyetujui perubahan ini.</label>
-    <div class="site-settings-editor-actions"><button type="submit" class="button button-primary">Simpan pengaturan</button><a href="{{ route('admin.site-settings.index') }}" class="button button-outline">Batal</a></div>
+    <div class="site-settings-editor-actions"><x-sg.button variant="primary" type="submit">Simpan pengaturan</x-sg.button><x-sg.button variant="secondary" :href="route('admin.site-settings.index')">Batal</x-sg.button></div>
   </form>
 @endif
 </section>

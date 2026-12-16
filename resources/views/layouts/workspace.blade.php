@@ -9,8 +9,10 @@
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/css/member-cat.css', 'resources/js/member-cat.js', 'resources/css/s7-member.css', 'resources/js/member-workspace-nav.js'])
     @if(request()->routeIs('member.packages.*'))@vite(['resources/css/pkg-catalog.css'])@endif
 </head>
-<body class="shell-workspace shell-participant">
+@php($assessmentFocus = trim($__env->yieldContent('assessment-focus')) === '1')
+<body class="shell-workspace shell-participant{{ $assessmentFocus ? ' f5-assessment-focus' : '' }}">
 <a class="skip-link" href="#main">Langsung ke konten</a>
+@unless($assessmentFocus)
 <header class="workspace-header">
     <div class="container workspace-header-inner">
         <a class="workspace-brand" href="{{ route('dashboard') }}" aria-label="Siapegawai — ringkasan peserta">
@@ -26,12 +28,12 @@
         <nav id="participant-workspace-nav" aria-label="Navigasi utama peserta" class="workspace-nav" data-workspace-nav>
             <a href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>Ringkasan</a>
             @unless(config('pilot.mode'))
-            <a href="{{ route('member.tryouts.index') }}" @if(request()->routeIs('member.tryouts.*')) aria-current="page" @endif>Tryout saya</a>
+            <a href="{{ route('member.tryouts.index') }}" @if(request()->routeIs('member.tryouts.index')) aria-current="page" @elseif(request()->routeIs('member.tryouts.*')) data-current-section @endif>Tryout saya</a>
             @endunless
             @unless(config('pilot.mode'))
-            <a href="{{ route('member.classes.index') }}" @if(request()->routeIs('member.classes.*')) aria-current="page" @endif>Kelas saya</a>
+            <a href="{{ route('member.classes.index') }}" @if(request()->routeIs('member.classes.index')) aria-current="page" @elseif(request()->routeIs('member.classes.*', 'member.class-practices.*')) data-current-section @endif>Kelas saya</a>
             @endunless
-            <a href="{{ route('member.quick-quizzes.index') }}" @if(request()->routeIs('member.quick-quizzes.*')) aria-current="page" @endif>Quiz Kilat</a>
+            <a href="{{ route('member.quick-quizzes.index') }}" @if(request()->routeIs('member.quick-quizzes.index')) aria-current="page" @elseif(request()->routeIs('member.quick-quizzes.*')) data-current-section @endif>Quiz Kilat</a>
             @unless(config('pilot.mode'))
             <a href="{{ route('member.analytics.index') }}" @if(request()->routeIs('member.analytics.index')) aria-current="page" @endif>Analisis kemampuan</a>
             @endunless
@@ -43,8 +45,8 @@
                 <span class="workspace-account-chevron" aria-hidden="true"></span>
             </summary>
             <div class="workspace-account-panel">
-                @unless(config('pilot.mode'))<a href="{{ route('member.packages.requests.index') }}" @if(request()->routeIs('member.packages.*')) aria-current="page" @endif>Pengajuan paket</a>@endunless
-                <a href="{{ route('member.profile.edit') }}" @if(request()->routeIs('member.profile.*')) aria-current="page" @endif>Profil saya</a>
+                @unless(config('pilot.mode'))<a href="{{ route('member.packages.requests.index') }}" @if(request()->routeIs('member.packages.requests.index')) aria-current="page" @elseif(request()->routeIs('member.packages.*')) data-current-section @endif>Pengajuan paket</a>@endunless
+                <a href="{{ route('member.profile.edit') }}" @if(request()->routeIs('member.profile.edit')) aria-current="page" @elseif(request()->routeIs('member.profile.*')) data-current-section @endif>Profil saya</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit">Keluar</button>
@@ -53,6 +55,7 @@
         </details>
     </div>
 </header>
+@endunless
 <main id="main" class="workspace-main" tabindex="-1"><div class="container">@yield('content')</div></main>
 @include('components.icon-sprite')
 @include('components.toast-region')

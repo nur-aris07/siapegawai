@@ -204,7 +204,9 @@ class SiapegawaiMemberSubjectAnalysisTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'superadmin', 'status' => 'active']))
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('hasil tersimpan di MySQL')
+            ->assertSee('Peserta aktif dapat mengerjakan template yang diterbitkan')
+            ->assertSee('hasil terekam otomatis di sistem')
+            ->assertDontSee('hasil tersimpan di MySQL')
             ->assertDontSee('Engine CAT peserta belum aktif');
     }
 }

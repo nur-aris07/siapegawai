@@ -9,9 +9,9 @@
   </div>
 </div>
 <nav class="pkg-detail-nav" aria-label="Navigasi pengelolaan paket">
-  <a href="{{ route('admin.packages.index') }}" class="button button-outline">Kembali ke katalog</a>
-  <a href="{{ route('admin.packages.ordering') }}" class="button button-outline">Atur urutan</a>
-  <a href="{{ route('admin.qq-quota.index') }}" class="button button-outline">Kebijakan kuota QQ</a>
+  
+  <x-sg.button variant="secondary" :href="route('admin.packages.ordering')">Atur urutan</x-sg.button>
+  <x-sg.button variant="secondary" :href="route('admin.qq-quota.index')">Kebijakan kuota QQ</x-sg.button>
 </nav>
 @if ($errors->any())
   <div class="pkg-detail-errors" role="alert"><strong>Perubahan belum disimpan.</strong>
@@ -58,7 +58,7 @@
         @if($entitlementEditor)
         @include('admin.packages.entitlement-fields')
         @endif
-        <div class="pkg-modal-buttons"><button type="button" id="pkg-detail-preview-open" class="button button-outline">Pratinjau perubahan</button><button type="submit" class="button button-primary">Simpan draft</button></div>
+        <div class="pkg-modal-buttons"><x-sg.button variant="primary" type="submit">Simpan draft</x-sg.button><x-sg.button variant="secondary" type="button" id="pkg-detail-preview-open">Pratinjau perubahan</x-sg.button></div>
       </form>
       <section id="pkg-detail-preview" class="pkg-detail-preview" aria-label="Pratinjau perubahan belum tersimpan" hidden>
         <p class="pkg-detail-eyebrow">Pratinjau sementara — belum disimpan</p>
@@ -70,19 +70,19 @@
           <p><strong>Terbitkan draft tersimpan</strong></p><p class="pkg-hint">Hanya isi draft yang terakhir disimpan yang diterbitkan, bukan perubahan yang belum disimpan di form.</p>
           <label class="pkg-check"><input type="checkbox" name="confirmed" value="1" required> Saya sudah memeriksa draft tersimpan dan menyetujui penerbitan versi ini.</label>
           <p id="pkg-detail-unsaved" class="pkg-detail-unsaved" role="status" hidden>Ada perubahan di form yang belum disimpan. Simpan draft terlebih dahulu sebelum menerbitkan.</p>
-          <button class="button button-primary" type="submit">Terbitkan versi ini</button>
+          <x-sg.button variant="primary" type="submit">Terbitkan versi ini</x-sg.button>
         </form>
-        <form method="POST" action="{{ route('admin.packages.discard', $plan) }}" class="pkg-detail-decision">
+        <x-sg.button variant="destructive" :compact="true" type="button" data-f5-dialog-open="discard-package-draft">Batalkan draft</x-sg.button><dialog id="discard-package-draft" class="f5-dialog" aria-labelledby="discard-package-draft-title"><div class="f5-dialog-head"><h2 id="discard-package-draft-title">Batalkan draft</h2><x-sg.button variant="secondary" :compact="true" type="button" data-f5-dialog-close>Tutup</x-sg.button></div><p>Paket: <strong>{{ $plan->name }}</strong></p><form method="POST" action="{{ route('admin.packages.discard', $plan) }}" class="pkg-detail-decision">
           @csrf<p><strong>Batalkan draft</strong></p><p class="pkg-hint">Tidak mengubah versi yang sedang terbit.</p>
           <label class="pkg-check"><input type="checkbox" name="confirmed" value="1" required> Saya mengonfirmasi pembatalan draft ini.</label>
-          <button class="button button-outline" type="submit">Batalkan draft</button>
-        </form>
+          <x-sg.button variant="destructive" type="submit">Batalkan draft</x-sg.button>
+        <x-sg.button variant="secondary" type="button" data-f5-dialog-close>Batal</x-sg.button></form></dialog>
       </div>
     @elseif ($published)
       <p>Belum ada draft revisi. Informasi pada versi terbit tetap aktif.</p>
       <form method="POST" action="{{ route('admin.packages.revision', $plan) }}" class="pkg-detail-form">
         @csrf<label class="pkg-check"><input type="checkbox" name="confirmed" value="1" required> Salin versi terbit saat ini untuk membuat draft revisi.</label>
-        <button class="button button-primary" type="submit">Buat draft revisi</button>
+        <x-sg.button variant="primary" type="submit">Buat draft revisi</x-sg.button>
       </form>
     @else
       <p class="pkg-hint">Belum ada draft yang dapat diedit. Periksa data paket sebelum melanjutkan.</p>
@@ -101,7 +101,7 @@
         @endforeach
       </select></label>
       <label class="pkg-check"><input type="checkbox" name="confirmed" value="1" required> Saya mengonfirmasi perubahan ketersediaan paket.</label>
-      <button class="button button-outline" type="submit">Simpan ketersediaan</button>
+      <x-sg.button variant="secondary" type="submit">Simpan ketersediaan</x-sg.button>
     </form>
   </section>
   <section class="admin-v1-panel pkg-detail-panel" aria-labelledby="pkg-history-heading">

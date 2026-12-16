@@ -158,4 +158,22 @@ class SiapegawaiClassLearningProgressTest extends TestCase
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertSee('Tandai materi selesai');
     }
+
+    public function test_admin_class_context_tabs_editor_scope_and_roster_preserve_roles(): void
+    {
+        $admin=$this->actor('superadmin');$operator=$this->actor('operational_admin');$member=$this->actor();
+        $class=$this->makeClass($admin);$draft=$this->makeMaterial($class,'draft','Draft pilihan');$foreign=$this->makeMaterial($this->makeClass($admin),'draft','Materi kelas lain');
+        $this->enroll($class,$member,$admin);
+        $this->actingAs($admin)->get(route('admin.classes.edit',$class))->assertOk()->assertSee('Materi &amp; Bab',false)->assertSee('Draft pilihan')->assertDontSee('name="content" rows="8"',false)
+            ->assertSee('href="'.e(route('admin.classes.edit',[$class,'tab'=>'materials','material'=>$draft->id])).'"',false)
+            ->assertDontSee('&amp;amp;material=',false);
+        $this->get(route('admin.classes.edit',[$class,'material'=>$draft->id]))->assertOk()->assertSee('Pilih file')->assertSee('name="pdf"',false)
+            ->assertSee('Konten materi')->assertSee('Status & publikasi')->assertSee('id="publish-material"',false)
+            ->assertSee('f5-material-grid')->assertSee('admin-container--standard');
+        $this->get(route('admin.classes.edit',[$class,'material'=>$foreign->id]))->assertNotFound();
+        $this->get(route('admin.classes.edit',[$class,'tab'=>'settings']))->assertOk()->assertSee('Pengaturan kelas')->assertSee('Ringkasan status')->assertSee('f5-settings-fields')->assertDontSee('Draft pilihan');
+        $this->get(route('admin.classes.edit',[$class,'tab'=>'access','q'=>$member->email]))->assertOk()->assertSee($member->email)->assertSee('grant-class')->assertSee('revoke-');
+        $this->actingAs($operator)->get(route('admin.classes.edit',[$class,'tab'=>'access']))->assertOk()->assertSee($member->email)->assertDontSee('data-f5-dialog-open="grant-class"',false)->assertDontSee('data-f5-dialog-open="revoke-',false);
+        $this->actingAs($member)->get(route('admin.classes.edit',$class))->assertForbidden();
+    }
 }

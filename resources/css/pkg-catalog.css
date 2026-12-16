@@ -195,3 +195,20 @@ html:has(.pkg-editorial){scroll-padding-top:94px}
 .pkg-editorial :is(a,button,input):focus-visible{outline:2px solid var(--navy-soft);outline-offset:3px}
 @media(max-width:830px){html:has(.pkg-editorial){scroll-padding-top:85px}.pkg-editorial .pkg-offer{grid-template-columns:minmax(0,1fr);gap:18px}.pkg-editorial .pkg-offer-action{border-left:0;border-top:1px solid var(--line);padding:18px 0 0}.pkg-pending{grid-template-columns:minmax(0,1fr);padding:18px}.pkg-pending .button{justify-self:start}.pkg-editorial-body{padding-top:24px}.pkg-entitlement-list ul{gap:8px 16px}}
 @media(max-width:480px){.shell-public:has(.pkg-editorial) .header-inner{gap:8px}.shell-public:has(.pkg-editorial) .brand img{width:clamp(104px,31vw,148px)}.shell-public:has(.pkg-editorial) .header-right{gap:6px}.shell-public:has(.pkg-editorial) .progress-link{font-size:11px;padding:8px;white-space:normal;line-height:1.3}.pkg-editorial .pkg-pending .button{width:100%}.pkg-account-strip{align-items:start;flex-direction:column}}
+
+/* F5 semantic tuning uses canonical token aliases imported by app.css. */
+.pkg-public .pkg-offer,.pkg-admin-request,.pkg-request-line{border-color:var(--sg-semantic-color-border-decorative)}
+.pkg-notice,.pkg-detail-note{background:var(--sg-semantic-color-status-warning-surface);border-left-color:var(--sg-semantic-color-status-warning-text)}
+.pkg-detail-meta>div{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0;background:transparent}
+.pkg-detail-form :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),textarea,select){border-color:var(--sg-component-field-border)}
+@media(max-width:760px){.pkg-public .pkg-offer{gap:14px;padding:18px 0}.pkg-detail-meta{gap:8px}.pkg-detail-meta>div{padding:8px 0}.pkg-admin-toolbar,.pkg-admin-filters{gap:8px}.pkg-admin-filters label{width:100%}.pkg-detail-nav{gap:6px}}
+
+/* Admin-only decision-detail composition. Participant history remains unchanged. */
+.f5-package-request .pkg-detail-stack{width:100%;max-width:none;align-items:start}
+.f5-package-request .pkg-detail-panel{min-width:0;max-width:none}
+.f5-package-request .pkg-access-period[data-pkg-access-period=completed]{background:none;border:0;padding:0;margin-top:16px}
+.f5-package-request .pkg-access-period[data-pkg-access-period=completed] .pkg-request-facts>div{border-top:1px solid var(--line);padding-top:12px}
+.f5-package-request .pkg-decision :is(input:not([type=checkbox]),select,textarea){min-width:0;max-width:100%;width:100%}
+.f5-package-request .pkg-receipt-action .button{white-space:normal;text-align:center;max-width:100%}
+.f5-package-request .pkg-request-summary{flex-wrap:wrap;min-width:0}
+@media(min-width:1024px) and (max-width:1199px){.f5-package-request .pkg-request-facts{grid-template-columns:minmax(0,1fr)}}

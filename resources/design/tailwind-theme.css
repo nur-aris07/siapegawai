@@ -1,0 +1,14 @@
+/* GENERATED; integration requires cascade review. */
+@theme inline {
+  --color-sg-accent: var(--sg-semantic-color-text-accent);
+  --color-sg-admin: var(--sg-semantic-color-surface-admin);
+  --color-sg-canvas: var(--sg-semantic-color-surface-canvas);
+  --color-sg-control: var(--sg-semantic-color-border-control);
+  --color-sg-divider: var(--sg-semantic-color-border-decorative);
+  --color-sg-ink: var(--sg-semantic-color-text-primary);
+  --color-sg-muted: var(--sg-semantic-color-text-secondary);
+  --color-sg-paper: var(--sg-semantic-color-surface-paper);
+  --color-sg-primary: var(--sg-semantic-color-action-primary);
+  --font-sg: var(--sg-semantic-type-family);
+  --radius-sg: var(--sg-semantic-radius-control);
+}

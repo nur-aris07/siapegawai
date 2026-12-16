@@ -17,9 +17,15 @@ final class QuestionQcService
 
     public function snapshot(QuestionVersion $version): array
     {
-        $hash=$this->canonical->hashWithMedia($version);
         $event=AuditLog::query()->where('subject_type',QuestionVersion::class)->where('subject_id',$version->id)
             ->where('action',self::ACTION)->orderByDesc('id')->first();
+        return $this->snapshotFromEvent($version,$event);
+    }
+
+    /** Same digest semantics; caller may supply the latest audit event in a batch. */
+    public function snapshotFromEvent(QuestionVersion $version, ?AuditLog $event): array
+    {
+        $hash=$this->canonical->hashWithMedia($version);
         $details=$event?->after_summary ?? [];
         $status='UNREVIEWED';
         if($event){

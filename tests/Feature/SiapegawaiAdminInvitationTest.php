@@ -46,6 +46,10 @@ class SiapegawaiAdminInvitationTest extends TestCase
         $root = $this->account();
         Notification::fake();
         $this->actingAs($root)->get(route('admin.participants.create'))->assertOk()->assertSee('Tambah peserta');
+        $this->get(route('admin.participants.index'))->assertOk()
+            ->assertSee('data-f5-dialog-open="invite-participant"',false)
+            ->assertSee('id="invite-participant"',false)
+            ->assertSee(route('admin.participants.store'));
         $this->post(route('admin.participants.store'), [
             'name' => 'Peserta Baru', 'email' => ' PESERTA@EXAMPLE.COM ',
             'role' => 'superadmin', 'status' => 'active', 'member_plan_id' => 123,

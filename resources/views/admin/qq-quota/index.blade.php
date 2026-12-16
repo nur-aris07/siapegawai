@@ -52,7 +52,7 @@
                                 <input type="datetime-local" name="ends_at" value="{{ $policy?->ends_at?->timezone('Asia/Jakarta')->format('Y-m-d\TH:i') }}">
                             </label>
                             <label class="qq-quota-check qq-plan-confirm"><input type="checkbox" name="confirmed" value="1" required>Saya menyetujui angka/manfaat paket ini.</label>
-                            <button class="button button-primary" type="submit">Simpan kuota {{ $plan->name }}</button>
+                            <x-sg.button variant="primary" type="submit">Simpan kuota {{ $plan->name }}</x-sg.button>
                         </form>
                     </details>
                 </article>

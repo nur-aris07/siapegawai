@@ -177,7 +177,7 @@ class SiapegawaiContentStudioTest extends TestCase
         $this->post(route('questions.qc.mark',$q),['hash'=>$old,'decision'=>'REVIEWED_INTERNAL','notes'=>'Verified locally'])->assertRedirect();
         $this->assertSame('REVIEWED_INTERNAL',$qc->snapshot($q->latestVersion)['status']);
         $this->get(route('questions.qc.index',['qc_status'=>'REVIEWED_INTERNAL']))
-            ->assertOk()->assertSee($q->code)->assertSee('Terapkan filter');
+            ->assertOk()->assertSee($q->code)->assertSee('Terapkan')->assertSee('data-qc-reset',false);
         $this->get(route('questions.qc.index',['code'=>'STUDIO-001','topic_id'=>$q->topic_id]))
             ->assertOk()->assertSee($q->code);
         $q->latestVersion->update(['explanation'=>'Modified explanation makes the original QC stale.']);
@@ -240,4 +240,28 @@ class SiapegawaiContentStudioTest extends TestCase
         $this->assertDatabaseCount('questions',0);
     }
 
+
+    public function test_qc_ajax_counts_paging_sorting_and_digest_state_are_server_authorized(): void
+    {
+        $actor=$this->user();$topic=Topic::query()->firstOrFail();
+        for($i=1;$i<=16;$i++) {
+            $question=Question::query()->create(['topic_id'=>$topic->id,'code'=>sprintf('QC-AJAX-%02d',$i),'status'=>'draft']);
+            $version=$question->versions()->create(['version_number'=>1,'body'=>'Soal sintetis QC '.$i,'explanation'=>'Catatan awal','review_status'=>'draft']);
+            foreach(['A','B','C','D'] as $j=>$label)$version->options()->create(['label'=>$label,'body'=>'Opsi '.$label,'sort_order'=>$j+1,'is_correct'=>$label==='A']);
+        }
+        $this->actingAs($actor);
+        $qc=app(QuestionQcService::class);
+        $q=Question::query()->where('code','QC-AJAX-01')->firstOrFail();
+        $digest=$qc->snapshot($q->latestVersion)['hash'];
+        $qc->mark($q,$actor,$digest,'REVIEWED_INTERNAL','Review internal sintetis');
+        $headers=['X-Requested-With'=>'XMLHttpRequest','Accept'=>'application/json'];
+        $params=['code'=>'QC-AJAX','draw'=>1,'start'=>0,'length'=>15,'sort'=>'code','direction'=>'desc'];
+        $this->getJson(route('questions.qc.index',$params),$headers)->assertOk()->assertJsonPath('draw',1)->assertJsonPath('recordsFiltered',16)->assertJsonPath('statusCounts.REVIEWED_INTERNAL',1)->assertJsonCount(15,'data')->assertJsonPath('data.0.code','QC-AJAX-16');
+        $this->getJson(route('questions.qc.index',array_replace($params,['start'=>15,'draw'=>2])),$headers)->assertOk()->assertJsonCount(1,'data')->assertJsonPath('data.0.code','QC-AJAX-01');
+        $q->latestVersion->update(['explanation'=>'Konten diubah setelah review']);
+        $this->getJson(route('questions.qc.index',array_replace($params,['qc_status'=>'STALE','draw'=>3,'length'=>30])),$headers)->assertOk()->assertJsonPath('statusCounts.STALE',1)->assertJsonPath('recordsFiltered',1)->assertJsonPath('data.0.qc','STALE');
+        $this->getJson(route('questions.qc.index',array_replace($params,['qc_status'=>'REVIEWED_INTERNAL','draw'=>4,'length'=>50])),$headers)->assertOk()->assertJsonPath('recordsFiltered',0)->assertJsonCount(0,'data');
+        $this->getJson(route('questions.qc.index',array_replace($params,['length'=>5000])),$headers)->assertUnprocessable();
+        $this->actingAs($this->user('participant'))->getJson(route('questions.qc.index',$params),$headers)->assertForbidden();
+    }
 }

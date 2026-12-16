@@ -1,0 +1,99 @@
+/* F5 mobile task composition: assessment pages only. No changes to engine states.
+   Desktop disclosure is expanded initially; mobile JS moves the existing navigator/status nodes.
+   Without JS, the original flow and open navigator remain usable. */
+.f5-public-disclaimer,.f5-flag-mobile { display:none; }
+.f5-task-navigator details { min-width:0; }
+.f5-task-navigator summary { cursor:pointer; overflow-wrap:anywhere; color:#0b1b40; font-size:16px; font-weight:700; }
+.f5-task-navigator summary:focus-visible { outline:2px solid #0b1b40; outline-offset:3px; }
+.f5-task-navigator .f5-nav-label { display:inline; }
+.f5-task-navigator .f5-nav-count { display:block; font-size:12px; font-weight:500; color:#596575; margin-top:5px; }
+.f5-task-navigator .member-number-grid,.f5-task-navigator .number-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,44px),1fr)); gap:6px; }
+.f5-task-navigator .member-number-grid button,.f5-task-navigator .number-grid button { min-height:44px; min-width:0; font-size:13px; }
+.f5-task-navigator .number-grid,.f5-task-navigator .member-number-grid { max-height: min(45vh, 360px); overflow:auto; padding:4px; }
+.f5-task-navigator .sidebar-submit { margin-top:12px!important; }
+@media(max-width:880px) {
+  body:has(#demo-exam) .exam-shell { grid-template-columns:minmax(0,1fr); }
+  body:has(#demo-exam) .exam-sidebar.f5-task-navigator { display:block; order:0; }
+  body:has(#demo-exam) .exam-sidebar.f5-task-navigator .number-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,44px),1fr)); }
+  body:has(#member-exam) .member-exam,body:has(#demo-exam) .exam-shell { gap:10px; }
+}
+@media(max-width:760px) {
+  body:has(#member-exam) .workspace-main, body:has(#qq-exam) .workspace-main { padding:10px 0 28px; }
+  body:has(#member-exam) .workspace-main>.container,body:has(#qq-exam) .workspace-main>.container,body:has(#demo-exam) .task-body>.container,body:has(#demo-exam) .exam-heading-inner { width:calc(100% - 24px); }
+  body:has(#demo-exam) .utility { display:none; } /* public disclaimer remains explicitly visible below the exercise */
+  body:has(#demo-exam) .site-header { position:relative; top:auto; }
+  html:has(#demo-exam) { scroll-padding-top:0; }
+  body:has(#demo-exam) .task-body { padding:10px 0 28px; }
+  body:has(#member-exam) .workspace-header-inner,body:has(#qq-exam) .workspace-header-inner { min-height:54px; padding-block:6px; }
+  body:has(#demo-exam) .header-inner { min-height:54px; padding-block:6px; }
+  body:has(#demo-exam) .f5-public-disclaimer { display:inline; }
+  body:has(#demo-exam) .site-footer .footer-main { padding-block:22px; }
+  body .f5-task-heading { margin:0 0 10px; padding:8px 0; border-bottom:1px solid #e2e4e7; background:#fff; align-items:start; }
+  body .f5-task-heading.member-exam-heading,body .f5-task-heading .exam-heading-inner { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:start; }
+  body .f5-task-heading h1 { font-size:18px; line-height:1.25; letter-spacing:-.02em; margin:4px 0; overflow-wrap:anywhere; }
+  body .f5-task-heading p { font-size:12px; line-height:1.4; margin:2px 0; }
+  body:has(#member-exam) .f5-task-heading>div:first-child>p,body:has(#demo-exam) .f5-task-heading .exam-heading-inner>div:first-child>p { display:none; } /* answered count remains in navigator summary; current index remains in toolbar */
+  body .f5-task-heading .timer { font-size:17px!important; font-variant-numeric:tabular-nums; padding:8px; min-width:0; white-space:nowrap; }
+  body .f5-task-heading .timer .icon,body .f5-task-heading .timer>span[aria-hidden=true] { display:none; }
+  body .f5-task-heading .task-back { min-height:32px; font-size:12px; }
+  body .f5-task-heading .workspace-label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  body .f5-task-heading .f5-task-status { grid-column:1/-1; padding:6px 0 0; border:0; }
+  body:has(#member-exam) .member-exam-toolbar,body:has(#demo-exam) .exam-toolbar { padding:8px 12px; gap:6px; flex-wrap:wrap; align-items:center; font-size:12px; }
+  body:has(#member-exam) .f5-task-status #member-topic { font-weight:700; }
+  body:has(#member-exam) #member-save-status { color:#42516a; overflow-wrap:anywhere; }
+  body:has(#member-exam) #member-retry-save:not([hidden]) { min-height:44px; }
+  body:has(#member-exam) .member-question,body:has(#demo-exam) .exam-question-area { padding:12px; }
+  body:has(#member-exam) .member-question-meta { margin:0 0 6px; font-size:12px; letter-spacing:0; color:#596575; }
+  body:has(#member-exam) .f5-task-status .f5-duplicate-progress,body:has(#member-exam) .member-question .f5-duplicate-progress { display:none; }
+  body:has(#member-exam) .member-question h2,body:has(#demo-exam) .exam-question-area h2,body.shell-participant:has(#qq-exam) .qq-exam h2 { font-size:clamp(16px,4.4vw,19px); line-height:1.48; margin:0 0 12px; letter-spacing:0; overflow-wrap:anywhere; white-space:pre-wrap; }
+  body:has(#member-exam) .member-options,body:has(#demo-exam) .options,body.shell-participant:has(#qq-exam) .qq-answers { gap:6px; }
+  body:has(#member-exam) .member-option,body:has(#demo-exam) .option,body.shell-participant:has(#qq-exam) .qq-answer-choice { padding:8px 10px; min-height:44px; font-size:14px; gap:8px; align-items:center; overflow-wrap:anywhere; }
+  body:has(#member-exam) .member-option-letter,body:has(#demo-exam) .option-letter { width:26px; height:26px; flex:none; }
+  body:has(#member-exam) .member-exam-actions,body:has(#demo-exam) .exam-actions { padding:8px 10px; gap:6px; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); align-items:center; background:#fff; }
+  body:has(#member-exam) .member-action-group,body:has(#demo-exam) .action-group { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  body:has(#member-exam) .member-action-group .button,body:has(#demo-exam) .action-group .button { min-width:0; width:100%; min-height:44px; font-size:12px; padding:6px 4px; gap:4px; white-space:normal; }
+  body:has(#member-exam) .member-flag,body:has(#demo-exam) .mark-button { min-height:44px; font-size:12px; width:auto; justify-content:center; padding:4px; margin:0; gap:5px; }
+  body:has(#demo-exam) .mark-button .icon,body .f5-flag-desktop { display:none; }
+  body .f5-flag-mobile { display:inline; }
+  body .f5-task-navigator { padding:8px 12px; min-width:0; }
+  body .f5-task-navigator summary { min-height:44px; align-content:center; font-size:14px; }
+  body .f5-task-navigator .f5-nav-count { display:inline; margin-inline-start:6px; }
+  body .f5-task-navigator .number-grid,body .f5-task-navigator .member-number-grid { margin:8px 0; }
+  body .f5-task-navigator .member-submit,body .f5-task-navigator .sidebar-submit { width:100%; min-height:44px; }
+  body .f5-task-navigator .nav-tip,body .f5-task-navigator .member-aside-tip { margin:6px 0!important; font-size:12px!important; }
+  body.shell-participant:has(#qq-exam) .qq-exam { padding:12px; gap:8px; margin-bottom:12px; }
+  body.shell-participant:has(#qq-exam) .qq-exam-progress { padding:0 0 6px; flex-direction:row; gap:6px; font-size:12px; }
+  body.shell-participant:has(#qq-exam) .qq-exam-progress>span:first-child { display:none; } /* count already in heading */
+  body.shell-participant:has(#qq-exam) .qq-question-label { font-size:12px; letter-spacing:0; }
+  body.shell-participant:has(#qq-exam) .qq-answers { margin:0 0 8px; }
+  body.shell-participant:has(#qq-exam) .qq-answers legend { margin-bottom:6px; font-size:12px; }
+  body.shell-participant:has(#qq-exam) .qq-help { font-size:12px; line-height:1.4; margin:6px 0 0; }
+  body.shell-participant:has(#qq-exam) .qq-feedback { padding-top:4px; gap:8px; }
+  body.shell-participant:has(#qq-exam) .qq-feedback-heading { font-size:17px; }
+  body.shell-participant:has(#qq-exam) .qq-choice-tag { padding-left:0; flex-basis:100%; }
+  body.shell-participant:has(#qq-exam) .qq-explanation { padding:10px; }
+  body.shell-participant:has(#qq-exam) .qq-exam .button:not([hidden]) { width:100%; min-height:44px; }
+  body:has(#member-exam) .member-disclaimer,body:has(#qq-exam) .member-disclaimer,body:has(#demo-exam) .exam-disclaimer { margin-top:10px; font-size:12px; }
+}
+/* Sticky utility only if actual content fits. Keep a single compact navigation row.
+   The action bar stays in flow on short/zoomed screens or when a question control has keyboard focus. */
+@media(max-width:760px) and (min-height:660px) {
+  body .f5-task-heading.f5-compact-sticky { position:sticky; top:0; z-index:12; }
+  body:has(.f5-compact-sticky) .member-exam-actions,body:has(.f5-compact-sticky) .exam-actions { position:sticky; bottom:0; z-index:10; padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+  body:has(.member-question :focus-visible) .member-exam-actions,body:has(.exam-question-area :focus-visible) .exam-actions { position:static; }
+  body:has(.f5-compact-sticky) .member-option,body:has(.f5-compact-sticky) .option { scroll-margin-block:10rem 5rem; }
+  body:has(.f5-compact-sticky) .member-question h2,body:has(.f5-compact-sticky) .exam-question-area h2,body:has(.f5-compact-sticky) #qq-question-title,body:has(.f5-compact-sticky) #qq-feedback-heading { scroll-margin-top:10rem; }
+}
+
+/* F5 focused take mode (desktop and mobile); only explicit take views opt in. */
+html:has(body.f5-assessment-focus) { scroll-padding-top:0; }
+body.f5-assessment-focus .f5-public-disclaimer { display:inline; }
+body.f5-assessment-focus .workspace-main { padding-top:24px; }
+body.shell-public .site-nav .f5-mobile-account { display:none; }
+@media (max-width:830px) {
+  body.shell-public .header-right .progress-link { display:none; }
+  body.shell-public .site-nav.is-open .f5-mobile-account { display:flex; font-weight:700; color:var(--navy); min-height:44px; white-space:normal; }
+}
+@media (max-width:760px) {
+  body.f5-assessment-focus .workspace-main { padding-top:10px; }
+}

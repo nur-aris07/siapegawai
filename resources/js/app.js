@@ -1,36 +1,15 @@
+import { adminActionLink } from './ui/admin-actions.js';
+import './f5-assessment-mobile.js';
 /* Siapegawai frontend interactions. No inline handlers, styles or unsafe HTML. */
-const toastHost = document.getElementById('notification-region');
-const recentNotifications = new Map();
-const notificationLabels = { success: 'Berhasil', info: 'Informasi', warning: 'Perhatian', error: 'Kesalahan' };
+import { notify as toast } from './ui/notify.js';
+toast.init(document.getElementById('notification-region'));
 function notify(type, message) {
-    if (!toastHost || !notificationLabels[type] || typeof message !== 'string') return;
-    const content = message.trim().slice(0, 300);
-    if (!content) return;
-    const fingerprint = `${type}:${content}`;
-    const lastAt = recentNotifications.get(fingerprint) || 0;
-    if (Date.now() - lastAt < 3000) return;
-    recentNotifications.set(fingerprint, Date.now());
-    if (toastHost.children.length >= 3) toastHost.firstElementChild?.remove();
-    const box = document.createElement('div');
-    box.className = `ui-toast ui-toast-${type}`;
-    box.setAttribute('role', type === 'error' ? 'alert' : 'status');
-    const label = document.createElement('strong');
-    label.textContent = notificationLabels[type];
-    const text = document.createElement('p');
-    text.textContent = content;
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'ui-toast-close';
-    close.setAttribute('aria-label', 'Tutup notifikasi');
-    close.textContent = '×';
-    close.addEventListener('click', () => box.remove());
-    box.append(label, text, close);
-    toastHost.append(box);
-    if (type !== 'error') window.setTimeout(() => box.remove(), 5200);
+    try { return toast.show({type,message}); } catch (_) { return Object.freeze({id:null,status:'unavailable'}); }
 }
-window.Siapegawai = Object.freeze({ notify });
+window.Siapegawai = Object.freeze({...window.Siapegawai, notify});
 document.querySelectorAll('[data-toast-message]').forEach(el => {
-    notify(['success', 'info', 'warning', 'error'].includes(el.dataset.toastType) ? el.dataset.toastType : 'info', el.textContent || '');
+    notify(['success','info','warning','error'].includes(el.dataset.toastType) ? el.dataset.toastType : 'info', el.textContent || '');
+    el.remove();
 });
 
 // Public navigation; button controls only the public navigation menu.
@@ -204,7 +183,7 @@ if (regTable) {
                 // Reject absolute cross-origin destinations from unexpected JSON.
                 try { const url = new URL(record.detail_url, window.location.origin); if (url.origin === window.location.origin && /^https?:$/.test(url.protocol)) { link.href = url.href; } }
                 catch (_) { /* No link will be set. */ }
-                link.textContent = 'Detail'; action.append(link); row.append(action); body.append(row);
+                adminActionLink(link); link.textContent = record.status === 'pending' ? 'Tinjau' : 'Rincian'; action.append(link); row.append(action); body.append(row);
             }
             if (!shown) cell(body.insertRow(), 'Belum ada data yang cocok').colSpan = 6;
             info.textContent = `${total ? start + 1 : 0}–${start + shown} dari ${total} registrasi`;

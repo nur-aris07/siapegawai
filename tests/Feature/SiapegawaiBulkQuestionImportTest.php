@@ -267,7 +267,9 @@ class SiapegawaiBulkQuestionImportTest extends TestCase
             ->assertDontSee('Berkas yang akan diperiksa')
             ->assertSee('data-qi-choose-text',false)
             ->assertSee('Unduh template CSV')
-            ->assertSee('Panduan langkah demi langkah');
+            ->assertSee('Panduan langkah demi langkah')
+            ->assertSee('5 MiB')->assertSee('25 MiB')->assertSee('admin-container--standard')
+            ->assertDontSee('PHP/web server')->assertDontSee('ID database')->assertDontSee('di-commit');
         // Reject the retired attribute, not the F1 format-aware label hook.
         $this->assertDoesNotMatchRegularExpression('/\sdata-qi-choose(?=[\s=>\/])/i', $response->getContent());
         $invalid=$this->reference($this->csv(1,function($row){$row[10]='E';return $row;}));

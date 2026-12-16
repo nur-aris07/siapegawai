@@ -3,4 +3,7 @@
 @if(session('status'))<p hidden data-toast-message data-toast-type="info">{{ session('status') }}</p>@endif
 @if(session('warning'))<p hidden data-toast-message data-toast-type="warning">{{ session('warning') }}</p>@endif
 @if(session('error'))<p hidden data-toast-message data-toast-type="error">{{ session('error') }}</p>@endif
-<div id="notification-region" class="notification-region" role="region" aria-label="Notifikasi" aria-live="polite" aria-relevant="additions"></div>
+<div id="notification-region" class="notification-region" role="region" aria-label="Notifikasi"></div>
+
+<div id="notification-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="notification-urgent" class="sr-only" role="alert" aria-atomic="true"></div>

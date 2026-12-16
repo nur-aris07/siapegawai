@@ -27,7 +27,7 @@
 .account-heading p { font-size: 14px; color: var(--muted); }
 .shell-account .form-stack, .shell-admin .form-stack { display: grid; gap: 18px; }
 .shell-account .form-stack label, .shell-admin .form-stack label { display: grid; gap: 7px; font-size: 13px; font-weight: 700; }
-.shell-account input:not([type="checkbox"]), .shell-admin input:not([type="checkbox"]), .shell-admin select, .shell-admin textarea {
+.shell-account input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), .shell-admin input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), .shell-admin select, .shell-admin textarea {
   border: 1px solid #c6cbd1; border-radius: 5px; padding: 10px 12px; background: #fff; width: 100%; min-height: 46px; font-size: 14px; color: var(--ink); }
 .shell-admin textarea { min-height: 110px; }
 .shell-account .check-line, .shell-admin .check-line { display: flex !important; flex-direction: row; align-items: flex-start; gap: 12px; font-weight: 500 !important; }

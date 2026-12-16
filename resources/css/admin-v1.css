@@ -44,7 +44,7 @@
 .admin-v1-field { display: grid; gap: 7px; min-width: 0; font-size: 12px; font-weight: 700; color: #263447; }
 .admin-v1-filters .admin-v1-field:first-child { flex: 1 1 230px; max-width: 390px; }
 .admin-v1-filters .admin-v1-field:not(:first-child) { flex: 0 1 176px; }
-.admin-v1 .admin-v1-field input, .admin-v1 .admin-v1-field select, .admin-v1 .admin-v1-field textarea { background: #fff; border: 1px solid #ced6dd; min-height: 42px; border-radius: 5px; padding: 9px 11px; font-size: 13px; width: 100%; font-weight: 500; line-height: 1.45; }
+.admin-v1 .admin-v1-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), .admin-v1 .admin-v1-field select, .admin-v1 .admin-v1-field textarea { background: #fff; border: 1px solid #ced6dd; min-height: 42px; border-radius: 5px; padding: 9px 11px; font-size: 13px; width: 100%; font-weight: 500; line-height: 1.45; }
 .admin-v1 .admin-v1-field textarea { min-height: 95px; resize: vertical; }
 .admin-v1 .admin-v1-filters .button { min-height: 42px; }
 .admin-v1 .admin-v1-table th { background: #f7f8fa; color: #667587; font-size: 11px; }
@@ -487,3 +487,188 @@
 
 /* Match existing dashboard panel spacing for the package-request shortcut. */
 .admin-v1-dashboard-panels + .admin-v1-dashboard-requests{margin-top:16px}
+
+/* F5 semantic tuning uses canonical token aliases imported by app.css. */
+/* F5 admin work surface: rule-led task lists, coherent form controls, full-row current navigation. */
+.shell-admin.admin-v1,.admin-v1 .admin-v1-main{background:var(--sg-semantic-color-surface-admin)}
+.admin-v1 .admin-v1-sidebar nav a.current{background:var(--sg-semantic-color-surface-selected);border-left-color:var(--sg-semantic-color-brand-accent);color:var(--sg-semantic-color-action-primary);font-weight:750}
+.admin-v1 .admin-v1-heading{border-bottom:1px solid var(--sg-semantic-color-border-decorative);padding-bottom:16px;margin-bottom:20px}
+.admin-v1 .admin-v1-panel{border-color:var(--sg-semantic-color-border-decorative);border-radius:var(--sg-semantic-radius-panel);padding:clamp(14px,2vw,24px)}
+.admin-v1 .admin-v1-panel h2{font-size:18px}
+.admin-v1 .admin-v1-panel > p,.admin-v1 .admin-v1-panel-top p{color:var(--sg-semantic-color-text-secondary);font-size:13px}
+.admin-v1 .admin-v1-field :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),select,textarea){border-color:var(--sg-component-field-border);min-height:var(--sg-component-field-height);font-size:14px}
+.admin-v1 .admin-v1-field textarea{min-height:95px}
+.admin-v1 .admin-v1-status.published{background:var(--sg-semantic-color-status-success-surface);color:var(--sg-semantic-color-status-success-text)}
+.admin-v1 .admin-v1-status.draft{background:var(--sg-semantic-color-status-warning-surface);color:var(--sg-semantic-color-status-warning-text)}
+.admin-v1 .admin-v1-table th{color:var(--sg-semantic-color-text-secondary);font-size:12px}
+.admin-v1 .admin-v1-table td{font-size:13px;overflow-wrap:anywhere}
+.admin-v1 :is(.table-scroll,.table-responsive){max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain}
+.admin-v1 .admin-v1-dashboard-metrics{gap:0;background:var(--paper);border-block:1px solid var(--line)}
+.admin-v1 .admin-v1-dashboard-metrics>div{border:0;border-radius:0;border-inline-start:1px solid var(--line);padding:16px}
+.admin-v1 .admin-v1-dashboard-metrics>div:first-child{border-inline-start:0}
+.admin-v1 .f5-admin-task-list{gap:0;background:var(--paper);border-bottom:1px solid var(--line)}
+.admin-v1 .f5-admin-task-list .admin-v1-panel{border:0;border-top:1px solid var(--line);border-radius:0}
+.admin-v1 .f5-admin-task-list .admin-v1-panel-top{margin-bottom:8px}
+.admin-v1 .f5-admin-task-list .admin-v1-inline-link{margin-top:12px}
+.f5-admin-editorial-links{margin-top:20px;background:var(--paper);border-top:2px solid var(--navy);padding:16px;display:grid;gap:12px}
+.f5-admin-editorial-links h2{font-size:17px}.f5-admin-editorial-links .admin-v1-inline-link{margin:0;min-height:36px;border-bottom:1px solid var(--line)}
+@media(min-width:761px){.admin-v1 :is(.admin-v1-editor-actions,.admin-v1-action-form,.admin-v1-filters,.admin-v1-panel-top) .button{width:auto;max-width:100%;justify-self:start}}
+@media(max-width:760px){.admin-v1 .admin-v1-main{padding:18px 14px 40px}.admin-v1 .admin-v1-heading{gap:12px;margin-bottom:14px;padding-bottom:12px}.admin-v1 .admin-v1-heading h1{font-size:24px}.admin-v1 .admin-v1-crumb{margin-bottom:4px}.admin-v1 .admin-v1-filters{gap:9px;padding-block:10px}.admin-v1 .admin-v1-filters .admin-v1-field{flex:1 1 100%;max-width:100%}.admin-v1 .admin-v1-dashboard-metrics{grid-template-columns:1fr}.admin-v1 .admin-v1-dashboard-metrics>div{display:flex;align-items:baseline;gap:12px;border-inline-start:0;border-bottom:1px solid var(--line);padding:10px}.admin-v1 .admin-v1-dashboard-metrics span{margin:0}.admin-v1 .admin-v1-table-foot{gap:8px}.admin-v1 .admin-v1-editor-actions .button{min-height:44px;white-space:normal}.admin-v1 .admin-v1-mobile-menu{width:44px;height:44px}.admin-v1 .admin-v1-panel-top{gap:10px;flex-wrap:wrap}}
+
+/* Email operations: external CSS for the admin CSP; email body templates are separate. */
+.f5-email-section{padding:24px;margin-bottom:18px;min-width:0}
+.f5-email-section-last{margin-bottom:0}
+.f5-email-preview-actions{display:flex;flex-wrap:wrap;gap:10px}
+.f5-email-check{display:block;font-size:12px;margin:0 0 8px}
+@media(max-width:760px){.f5-email-section{padding:16px}.f5-email-preview-actions .button{white-space:normal}}
+
+/* Long identifiers must wrap in the page; data tables keep their own scroll region. */
+.admin-v1-main :is(p,dd,li) > code{overflow-wrap:anywhere;white-space:normal}
+.admin-v1 .f5-email-section{overflow-wrap:anywhere}
+.admin-v1 .site-settings-filters label{min-width:0;max-width:100%}
+.admin-v1 .site-settings-filters .site-settings-search-label{min-width:min(200px,100%)}
+.admin-v1 .site-settings-filters :is(input,select){max-width:100%;min-width:0}
+
+/* F5 Owner acceptance refinement — task-oriented admin composition. */
+.f5-admin-dashboard,.f5-admin-detail{width:100%;max-width:100%;margin-inline:0;min-width:0}
+.f5-admin-dashboard .admin-v1-panel{border-radius:var(--sg-semantic-radius-panel)}
+.f5-admin-dashboard .f5-four-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.f5-admin-dashboard .f5-admin-bottom{margin-top:16px;align-items:stretch}
+.f5-admin-dashboard .f5-admin-bottom>.admin-v1-panel{margin:0;min-width:0}
+.f5-admin-dashboard .f5-admin-editorial-links{border-top:1px solid var(--line);padding:24px;align-content:start;gap:10px}
+.f5-admin-dashboard .f5-active-queue{border-top:2px solid var(--navy)}
+.f5-admin-dashboard .admin-v1-inline-link{margin-top:12px;min-height:36px}
+.f5-detail-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;min-width:0}
+.f5-detail-grid>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.f5-detail-grid>.admin-v1-panel,.f5-detail-side>.admin-v1-panel{margin:0;max-width:none}
+.f5-detail-side{display:grid;gap:16px;align-content:start;min-width:0}
+.f5-admin-detail .admin-v1-heading{max-width:none}
+.f5-admin-detail .admin-v1-heading>div{min-width:0;overflow-wrap:anywhere}
+.f5-admin-detail .admin-v1-heading>.button{flex-shrink:0;max-width:100%}
+.f5-admin-detail :is(input,select,textarea,button){max-width:100%;min-width:0}
+.f5-admin-detail .table-scroll{min-width:0;max-width:100%;overflow-x:auto}
+.f5-admin-detail .admin-v1-panel h2{margin-bottom:10px}
+.f5-pinned-table{margin-top:16px}
+.f5-pinned-table table{min-width:340px;table-layout:fixed;width:100%}
+.f5-pinned-table th:first-child{width:46px}.f5-pinned-table th:nth-child(2){width:35%}
+.f5-pinned-table td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+.f5-pinned-table td small{display:block;color:var(--sg-semantic-color-text-secondary);margin-top:4px}
+.f5-metadata{margin:0;display:grid;gap:0}
+.f5-metadata>div{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.f5-metadata>div:last-child{border:0}
+.f5-metadata dt{color:var(--sg-semantic-color-text-secondary);font-size:13px}.f5-metadata dd{margin:0;font-size:13px;font-weight:600;text-align:right}
+.f5-status{display:inline-block;font-size:12px;line-height:1.45;font-weight:600;border-radius:4px;padding:4px 8px;max-width:100%;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;color:var(--sg-semantic-color-text-secondary);background:#eef1f4}
+.f5-status--success{color:var(--sg-semantic-color-status-success-text);background:var(--sg-semantic-color-status-success-surface)}
+.f5-status--warning{color:var(--sg-semantic-color-status-warning-text);background:var(--sg-semantic-color-status-warning-surface)}
+.f5-danger-action.button{color:var(--sg-semantic-color-status-danger-text);border-color:var(--sg-semantic-color-status-danger-text);background:var(--sg-semantic-color-status-danger-surface)}
+.f5-danger-action.button:hover{background:#f5dfdf}
+.f5-dialog{position:fixed;inset:0;margin:auto;padding:24px;width:min(520px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--line);border-radius:var(--sg-semantic-radius-panel);background:var(--paper);color:var(--ink);box-shadow:0 16px 48px rgb(11 27 64 / .18)}
+.f5-dialog:not([open]){display:none}.f5-dialog::backdrop{background:rgb(11 27 64 / .5)}
+.f5-dialog-head,.f5-dialog-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.f5-dialog-head{padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px}.f5-dialog-head h2{font-size:18px;margin:0!important}
+.f5-dialog>p{font-size:13px;line-height:1.6;color:var(--muted)}.f5-dialog-actions{justify-content:flex-end}
+.f5-dialog textarea{width:100%;min-width:0;resize:vertical}.f5-dialog .button{min-height:44px;width:auto;white-space:normal}
+body:has(.f5-dialog:modal){overflow:hidden}
+.f5-context-tabs{display:flex;flex-wrap:wrap;gap:0 22px;border-bottom:1px solid var(--line);margin:0 0 20px;padding:0;min-width:0}
+.f5-context-tabs a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 2px;border-bottom:2px solid transparent;color:var(--muted);font-size:13px;font-weight:600;text-decoration:none}
+.f5-context-tabs a[aria-current=page]{border-bottom-color:var(--navy);color:var(--navy)}
+.f5-context-tabs a:hover{color:var(--navy)}
+.f5-list-heading,.f5-material-row,.f5-chapter-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;min-width:0}
+.f5-list-heading{margin:0 0 16px}.f5-list-heading h2{font-size:19px;margin:0}
+.f5-chapter-heading{border-bottom:1px solid var(--line);padding:14px 0 10px;margin-top:10px;color:var(--navy)}.f5-chapter-heading small{color:var(--muted);font-weight:400}
+.f5-material-row{padding:14px 0;border-bottom:1px solid var(--line);align-items:flex-start}.f5-material-row:last-child{border:0}
+.f5-material-row>div{flex:1;min-width:0;overflow-wrap:anywhere}.f5-material-row p{font-size:13px;color:var(--muted);margin:6px 0}.f5-material-row .admin-v1-inline-link{margin:0;min-height:44px}
+.f5-material-row details{font-size:12px;margin-top:8px}.f5-material-row details p{white-space:pre-wrap}
+.f5-class-settings,.f5-material-editor{max-width:100%;width:100%;min-width:0}.f5-material-editor>.admin-v1-inline-link{margin:0 0 16px}.f5-material-editor .admin-v1-topic-row{border:0;padding:0}
+.f5-detail-side details>summary,.f5-material-editor details>summary{font-weight:600;cursor:pointer;min-height:44px;padding-block:10px;color:var(--navy)}
+.f5-roster-search{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-block:12px 20px}.f5-roster-search .admin-v1-field{flex:1 1 220px;max-width:400px;margin:0}
+.f5-file-input{position:relative;display:block;min-width:0}.f5-file-presentation{display:none}.f5-file-input.f5-enhanced input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.f5-file-input.f5-enhanced .f5-file-presentation{display:flex;align-items:center;flex-wrap:wrap;gap:10px;min-height:44px;border:1px solid var(--line);border-radius:var(--sg-semantic-radius-control);padding:6px 10px}.f5-file-presentation>span:first-child{background:#eef1f4;padding:6px 10px;border-radius:4px}.f5-file-presentation>span:last-child{min-width:0;overflow-wrap:anywhere;font-weight:400}.f5-file-input:focus-within{outline:2px solid var(--sg-semantic-color-focus-light);outline-offset:3px}
+.f5-page-links{margin-top:16px}
+@media(min-width:1024px){.f5-detail-grid.f5-detail-60{grid-template-columns:minmax(0,1.45fr) minmax(340px,1fr)}.f5-detail-grid.f5-detail-62{grid-template-columns:minmax(0,1.63fr) minmax(280px,1fr)}.f5-detail-grid.f5-detail-65{grid-template-columns:minmax(0,1.85fr) minmax(250px,1fr)}}
+@media(min-width:1280px) and (min-height:850px){.f5-qc-detail .f5-detail-side,.f5-package-request .f5-detail-grid>section:nth-child(2){position:sticky;top:92px}}
+@media(max-width:1023px){.f5-admin-dashboard .f5-four-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.f5-admin-dashboard .f5-four-metrics{grid-template-columns:minmax(0,1fr)}.f5-detail-grid{gap:14px}.f5-context-tabs{gap:0 15px;margin-bottom:14px}.f5-context-tabs a{font-size:12px}.f5-dialog{padding:16px}.f5-admin-dashboard .f5-admin-editorial-links{padding:16px}.f5-roster-search .admin-v1-field{max-width:none}.f5-material-row .admin-v1-inline-link{min-height:44px}.f5-admin-detail .admin-v1-heading>.button{width:auto}}
+
+.f5-admin-detail .f5-qc-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--muted)}
+.f5-admin-detail .f5-qc-pagination[hidden]{display:none}.f5-admin-detail .f5-qc-pagination>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.f5-admin-detail .f5-qc-pagination .button{min-height:44px;width:auto;color:var(--navy);background:var(--paper)}
+
+.admin-v1 .f5-admin-dashboard .f5-admin-task-list .admin-v1-panel{border-radius:var(--sg-semantic-radius-panel)}
+.admin-v1 .f5-admin-dashboard .f5-admin-bottom{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1023px){.admin-v1 .f5-admin-dashboard .f5-admin-bottom{grid-template-columns:minmax(0,1fr)}}
+
+/* F5 R9 — C01/C02 canonical command roles and placement. */
+.shell-admin .sg-button.button{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:auto;max-width:100%;min-height:40px;padding:9px 14px;border:1px solid var(--sg-semantic-color-border-decorative,#d1d6dc);border-radius:6px;font-size:13px;font-weight:700;line-height:1.35;text-decoration:none;white-space:normal;justify-self:start;align-self:start;box-shadow:none}
+.shell-admin .sg-button.sg-button--primary{background:var(--navy,#0B1B40);color:#fff;border-color:var(--navy,#0B1B40)}
+.shell-admin .sg-button.sg-button--primary:hover:not(:disabled){background:#172e57;color:#fff}
+.shell-admin .sg-button.sg-button--secondary{background:#fff;color:var(--navy,#0B1B40);border-color:#c7cdd5}
+.shell-admin .sg-button.sg-button--secondary:hover:not(:disabled){background:#f3f5f7}
+.shell-admin .sg-button.sg-button--destructive{background:#fff;color:#B44B42;border-color:#B44B42}
+.shell-admin .sg-button.sg-button--destructive:hover:not(:disabled){background:#f9ecea}
+.shell-admin .sg-button.button-compact{padding:7px 11px;min-height:36px}
+.shell-admin .sg-button:disabled,.shell-admin .sg-action-link:disabled{opacity:.48;cursor:not-allowed}
+.shell-admin .sg-action-link,.shell-admin :is(.admin-v1-table,.pkg-admin-table) td .sg-action-link{display:inline-flex;align-items:center;gap:5px;padding:4px 0;border:0;border-radius:0;background:transparent;color:var(--navy,#0B1B40);font:inherit;font-size:13px;font-weight:700;text-decoration:none;white-space:normal;max-width:100%;width:auto;min-height:28px;box-shadow:none;cursor:pointer}
+.shell-admin .sg-action-link:not(:disabled):hover{text-decoration:underline;text-underline-offset:3px}
+.shell-admin .sg-action-link.sg-action-link--danger,.shell-admin .admin-v1-table td .sg-action-link--danger{color:#B44B42}
+.shell-admin .sg-action-link:focus-visible,.shell-admin .sg-button:focus-visible{outline:2px solid #345E91;outline-offset:3px}
+.shell-admin .sg-action-link:disabled{cursor:not-allowed}
+.shell-admin :is(.admin-v1-heading,.admin-v1-panel-top) .sg-button{flex-shrink:0;align-self:center}
+.shell-admin :is(.admin-v1-editor-actions,.admin-qq-actions,.pkg-modal-buttons,.site-settings-editor-actions,.f5-dialog-actions,.qi-dialog-actions,.account-actions){justify-content:flex-start;align-items:center;gap:10px;flex-wrap:wrap}
+.shell-admin :is(.admin-v1-editor-actions,.admin-qq-actions,.pkg-modal-buttons,.site-settings-editor-actions,.f5-dialog-actions,.qi-dialog-actions,.account-actions) .sg-button{flex:0 1 auto;width:auto}
+.shell-admin :is(.admin-v1-filters,.pkg-admin-filters,.f5-qc-toolbar,.f5-roster-search) .sg-action-link{align-self:end;min-height:40px;padding:9px 4px}
+.shell-admin :is(.admin-v1-filters,.pkg-admin-filters,.f5-qc-toolbar,.f5-roster-search) .sg-button{align-self:end}
+.shell-admin .sg-classification-editor{width:100%;max-width:720px;min-width:0}
+.shell-admin .sg-classification-editor .admin-v1-heading{width:100%;max-width:720px}
+.shell-admin .sg-classification-editor .pkg-detail-narrow{max-width:720px}
+.shell-admin .sg-impact-icon{width:16px;height:16px;vertical-align:-3px;color:#8D641B;margin-inline-end:4px}
+.shell-admin .sg-classification-transition{margin:0;padding:10px 0;border-block-start:1px solid var(--line,#dce1e7);font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.shell-admin .sg-context-tab{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;color:var(--navy,#0B1B40);border-bottom:2px solid transparent;text-decoration:none;font-weight:600}
+.shell-admin .sg-context-tab[aria-current=page]{border-bottom-color:var(--navy,#0B1B40);font-weight:800}
+.shell-admin #sg-command-confirm .f5-dialog-actions{justify-content:flex-start}
+@media(max-width:760px){.shell-admin .sg-button.button,.shell-admin .sg-button.button-compact,.shell-admin .sg-action-link{min-height:44px}.shell-admin .sg-classification-editor{max-width:100%}.shell-admin .sg-action-link{overflow-wrap:anywhere}}
+
+/* F5: one left axis, three explicit page containers. Dialog positioning is independent. */
+.admin-v1 .admin-v1-main{width:100%;max-width:none;min-width:0;margin-inline:0}
+@media(min-width:1001px){.admin-v1 .admin-v1-main{padding-inline:clamp(32px,2.7vw,40px)}}
+.admin-container{box-sizing:border-box;width:100%;min-width:0;margin-inline:0}
+.admin-container--narrow{max-width:720px}
+.admin-container--standard{max-width:100%}
+.admin-container--wide{max-width:100%}
+.admin-container--narrow :is(.admin-v1-heading,.admin-v1-form-panel,.sg-classification-editor,.pkg-detail-narrow){width:100%;max-width:100%;margin-inline:0}
+.admin-container :is(.f5-admin-dashboard,.f5-admin-detail,.admin-v1-class-editor,.admin-quick-quizzes,.qi-page){max-width:100%;margin-inline:0;min-width:0}
+.f5-compact-fields,.f5-settings-fields{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:12px;align-items:start}
+.f5-settings-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.f5-compact-fields>*,.f5-settings-fields>*{min-width:0}
+.f5-separated-form{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.f5-material-grid .admin-v1-panel,.f5-qq-management .admin-v1-panel{min-width:0;margin:0}
+.f5-metadata-list{margin:0 0 16px;display:grid;gap:0}
+.f5-metadata-list>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;border-bottom:1px solid var(--line);padding:10px 0;align-items:start}
+.f5-metadata-list dt{color:var(--muted);font-size:13px}.f5-metadata-list dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.admin-v1 .f5-subject-detail .admin-v1-field input.f5-short-code{max-width:120px;background:#f0f2f5;color:var(--muted)}
+.admin-v1 .f5-subject-detail .f5-short-number input{max-width:120px}
+.f5-subject-detail .admin-v1-topic-form{grid-template-columns:minmax(105px,1fr) minmax(0,2fr) minmax(90px,.8fr) minmax(64px,90px) auto;align-items:end}
+.f5-subject-detail .admin-v1-topic-form>.sg-button{align-self:end;justify-self:end}
+.f5-subject-detail .admin-v1-topic-heading{overflow-wrap:anywhere;align-self:center}
+@media(min-width:1280px) and (min-height:850px){.f5-material-status{position:sticky;top:92px}}
+@media(max-width:1100px){.f5-subject-detail .admin-v1-topic-form{grid-template-columns:repeat(2,minmax(0,1fr))}.f5-subject-detail .admin-v1-topic-heading{grid-column:1/-1}.f5-subject-detail .admin-v1-topic-form>.sg-button{justify-self:start}}
+@media(max-width:480px){.f5-compact-fields,.f5-settings-fields,.f5-subject-detail .admin-v1-topic-form{grid-template-columns:minmax(0,1fr)}.f5-subject-detail .admin-v1-topic-heading{grid-column:auto}}
+
+@media(min-width:1024px){.f5-class-settings.f5-detail-65{grid-template-columns:minmax(0,min(720px,62%)) minmax(0,1fr)}}
+.admin-container--standard .admin-v1-tryout-editor{max-width:100%}
+
+/* F5 R13: fluid work canvas, contextual local field measure. */
+.admin-container--standard,.admin-container--wide{max-width:100%;width:100%;min-width:0;margin-inline:0}
+.admin-container--standard :is(.admin-v1-decision-grid,.admin-v1-tryout-editor){max-width:none;min-width:0}
+.f5-participant-detail>.f5-detail-side,.f5-security-workbench>.f5-detail-side{min-width:0}
+.f5-security-workbench .admin-v1-action-form,.f5-subject-detail .admin-v1-catalog-grid .admin-v1-action-form,.f5-class-settings .admin-v1-action-form{max-width:720px}
+.f5-security-workbench .admin-v1-form-panel{width:100%;max-width:none}
+.f5-dialog .admin-v1-action-form,.f5-dialog .pkg-detail-form{max-width:100%;min-width:0}
+.f5-dialog .pkg-request-summary{margin-bottom:12px}
+.f5-dialog .pkg-detail-narrow{border:0;padding:0;box-shadow:none;max-width:none;width:100%;min-width:0}
+.f5-dialog .pkg-modal-buttons{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-start}
+.f5-classification-dialog [data-sg-classification-body]{min-width:0;overflow-wrap:anywhere}
+@media(min-width:1024px){.f5-class-settings.f5-detail-65,.f5-security-workbench.f5-detail-65{grid-template-columns:minmax(0,1.85fr) minmax(250px,1fr)}}
+
+.shell-admin .f5-dialog .f5-short-code,.shell-admin .f5-dialog .f5-short-number input{max-width:140px}
+.shell-admin .f5-dialog .form-error-summary{margin:12px 0}
+.shell-admin .f5-dialog .f5-dialog-actions{margin-top:8px}
+@media(min-width:1024px){.f5-participant-detail .status-details{grid-template-columns:minmax(110px,180px) minmax(0,1fr)}}

@@ -31,7 +31,7 @@
       <p>Sebelum menambah atau mengganti gambar, buat draft revisi. Salinan media mendapat object key privat baru; versi aktif tidak diubah.</p>
       <form method="POST" action="{{ route('questions.admin.start-revision',$question) }}">@csrf
         <input type="hidden" name="edit_token" value="{{ $editToken }}">
-        <button class="button button-outline" type="submit">Mulai draft revisi</button>
+        <x-sg.button variant="secondary" type="submit">Mulai draft revisi</x-sg.button>
       </form>
     </section>
   @endif
@@ -49,11 +49,10 @@
         <form method="POST" action="{{ route('questions.admin.publish',$question) }}" class="admin-v1-action-form">@csrf
           <input type="hidden" name="edit_token" value="{{ $editToken }}">
           <label class="check-line"><input type="checkbox" name="confirmed_review" value="1" required><span>Saya sudah memeriksa kunci dan pembahasan soal ini.</span></label>
-          <button type="submit" class="button button-primary button-compact">{{ $activeVersion ? 'Terbitkan revisi v'.$pendingDraft->version_number : 'Terbitkan versi '.$pendingDraft->version_number }}</button>
+          <x-sg.button variant="primary" :compact="true" type="submit">{{ $activeVersion ? 'Terbitkan revisi v'.$pendingDraft->version_number : 'Terbitkan versi '.$pendingDraft->version_number }}</x-sg.button>
         </form>
         @if($activeVersion)
-          <details class="admin-v1-note">
-            <summary>Batalkan draft revisi v{{ $pendingDraft->version_number }}</summary>
+          <x-sg.button variant="destructive" :compact="true" type="button" data-f5-dialog-open="discard-question-draft">Batalkan draft revisi v{{ $pendingDraft->version_number }}</x-sg.button><dialog id="discard-question-draft" class="f5-dialog" aria-labelledby="discard-question-draft-title"><div class="f5-dialog-head"><h2 id="discard-question-draft-title">Batalkan draft revisi v{{ $pendingDraft->version_number }}</h2><x-sg.button variant="secondary" :compact="true" type="button" data-f5-dialog-close>Tutup</x-sg.button></div>
             <p>Buang draft revisi ini dan kembali menggunakan versi terbit v{{ $activeVersion->version_number }}. Tindakan ini tidak dapat diurungkan; keputusan tetap dicatat pada audit.</p>
             <form method="POST" action="{{ route('questions.admin.discard-draft', $question) }}" class="admin-v1-action-form">
               @csrf
@@ -62,19 +61,16 @@
                 <textarea name="discard_reason" minlength="10" maxlength="500" rows="2" required placeholder="Contoh: Revisi tidak diperlukan karena kunci versi aktif sudah benar">{{ old('discard_reason') }}</textarea>
               </label>
               <label class="check-line"><input type="checkbox" name="confirmed_discard" value="1" required><span>Saya memahami draft v{{ $pendingDraft->version_number }} akan dibuang tanpa mengubah versi terbit.</span></label>
-              <button type="submit" class="button button-outline button-compact">Batalkan draft revisi v{{ $pendingDraft->version_number }}</button>
-            </form>
-          </details>
+              <x-sg.button variant="destructive" :compact="true" type="submit">Batalkan draft revisi v{{ $pendingDraft->version_number }}</x-sg.button>
+            <x-sg.button variant="secondary" type="button" data-f5-dialog-close>Batal</x-sg.button></form>
+          </dialog>
         @endif
       @else
         <p class="admin-v1-muted">Tidak ada perubahan draft yang belum diterbitkan.</p>
       @endif
     </section>
     <section class="admin-v1-panel"><h2>Arsipkan soal</h2><p>Arsip menghapus soal dari katalog produksi aktif, tetapi tidak menghapus versi atau audit.</p>
-      <form method="POST" action="{{ route('questions.admin.archive',$question) }}" class="admin-v1-action-form">@csrf
-        <label class="admin-v1-field">Alasan arsip (wajib)<textarea name="archive_reason" required minlength="10" maxlength="500" rows="2" placeholder="Jelaskan alasan pengarsipan"></textarea></label>
-        <button type="submit" class="button button-outline button-compact">Arsipkan soal</button>
-      </form>
+      @include('admin.partials.f5-reason-dialog',['dialogId'=>'archive-question','actionLabel'=>'Arsipkan soal','actionUrl'=>route('questions.admin.archive',$question),'consequence'=>'Arsip menghapus soal dari katalog produksi aktif, tetapi tidak menghapus versi atau audit.','reasonName'=>'archive_reason','minReason'=>10])
     </section>
   </div>
 @endif
