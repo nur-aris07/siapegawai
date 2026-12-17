@@ -91,7 +91,7 @@ if (root) {
                 const sendingRevision = state.revision;
                 const q = questions[i];
                 const body = {
-                    item_id: Number(q.dataset.itemId),
+                    item_id: q.dataset.itemId,
                     answer: q.querySelector('input[type="radio"]:checked')?.value || null,
                     flagged: nav[i].dataset.flagged === '1',
                 };

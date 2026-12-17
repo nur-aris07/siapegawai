@@ -10,8 +10,8 @@
     <input type="hidden" name="fingerprint" value="{{ $fingerprint }}">
     <ol id="pkg-sort-list" class="pkg-sort-list" aria-label="Urutan seluruh paket">
       @foreach($plans as $plan)
-      <li data-pkg-sort-item data-id="{{ $plan->id }}" draggable="true">
-        <input type="hidden" name="order[]" value="{{ $plan->id }}">
+      <li data-pkg-sort-item data-id="{{ \App\Support\PublicReference::value($plan) }}" draggable="true">
+        <input type="hidden" name="order[]" value="{{ \App\Support\PublicReference::value($plan) }}">
         <span class="pkg-sort-grip" draggable="false" aria-hidden="true">⠿</span>
         <span class="pkg-sort-rank" aria-hidden="true">{{ $loop->iteration }}</span>
         <span class="pkg-sort-label"><strong>{{ $plan->publishedVersion?->title ?? $plan->name }}</strong><small>{{ $plan->code }}{{ $plan->is_archived ? ' · Diarsipkan' : '' }}</small></span>

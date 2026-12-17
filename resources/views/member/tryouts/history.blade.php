@@ -24,7 +24,7 @@
 @if($active->total()>0)
 <x-member.active-session-band heading-id="member-active-title">
     @foreach($active as $attempt)
-        <x-member.active-session-row :title="$attempt->package?->name ?? 'Tryout'" :meta="'Percobaan '.$attempt->attempt_number.' · Batas waktu '.$attempt->expires_at?->timezone('Asia/Jakarta')->format('d M Y H:i').' WIB · '.$attempt->total_questions.' soal'" :href="route('member.tryouts.take',$attempt)" />
+        <x-member.active-session-row :title="$attempt->package?->name ?? 'Tryout'" :meta="'Percobaan '.$attempt->attempt_number.' · Batas waktu '.$attempt->expires_at?->timezone('Asia/Jakarta')->format('d M Y H:i').' WIB · '.$attempt->total_questions.' soal'" :href="\App\Support\PublicReference::url('member.tryouts.take',$attempt)" />
     @endforeach
     @include('member.partials.pagination',['paginator'=>$active,'paginationLabel'=>'Halaman sesi aktif'])
 </x-member.active-session-band>
@@ -51,7 +51,7 @@
             :meta="($attempt->package?->code ?? 'TRYOUT').' · Percobaan '.$attempt->attempt_number.' · '.$attempt->finished_at?->timezone('Asia/Jakarta')->format('d M Y H:i').' WIB'.($attempt->package?->status === 'archived' ? ' · Template diarsipkan' : '')"
             :status="$attempt->status" :score="number_format((float) $attempt->score_percent, 1, ',', '.').'%'"
             :score-detail="$attempt->correct_count.' benar · '.$attempt->answered_count.'/'.$attempt->total_questions.' dijawab'"
-            :href="route('member.tryouts.result',$attempt)" />
+            :href="\App\Support\PublicReference::url('member.tryouts.result',$attempt)" />
         @endforeach
     </div>
     @endif

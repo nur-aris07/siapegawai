@@ -11,9 +11,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class QuestionVersionMedia extends Model
 {
+    use \App\Models\Concerns\HasPublicId;
+
     protected $table = 'question_version_media';
 
-    protected $guarded = ['id', 'question_version_id', 'object_key', 'sha256'];
+    protected $guarded = ['public_id', 'id', 'question_version_id', 'object_key', 'sha256'];
 
     protected $hidden = ['object_key', 'sha256'];
 

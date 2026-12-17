@@ -2,7 +2,7 @@
 @section('title','Detail Peserta')
 @section('content')
 @if(config('pilot.mode') && auth()->user()->role==='superadmin' && app(\App\Services\PilotAccessService::class)->grant($participant)?->status==='active')
-<section class="admin-v1-panel"><h2>Akses cohort pilot</h2><x-sg.button variant="destructive" :compact="true" type="button" data-f5-dialog-open="revoke-pilot">Cabut akses memulai baru</x-sg.button><dialog id="revoke-pilot" class="f5-dialog" aria-labelledby="revoke-pilot-title"><div class="f5-dialog-head"><h2 id="revoke-pilot-title">Cabut akses memulai baru</h2><x-sg.button variant="secondary" :compact="true" type="button" data-f5-dialog-close>Tutup</x-sg.button></div><form method="POST" action="{{ route('pilot.revoke',$participant) }}">@csrf
+<section class="admin-v1-panel"><h2>Akses cohort pilot</h2><x-sg.button variant="destructive" :compact="true" type="button" data-f5-dialog-open="revoke-pilot">Cabut akses memulai baru</x-sg.button><dialog id="revoke-pilot" class="f5-dialog" aria-labelledby="revoke-pilot-title"><div class="f5-dialog-head"><h2 id="revoke-pilot-title">Cabut akses memulai baru</h2><x-sg.button variant="secondary" :compact="true" type="button" data-f5-dialog-close>Tutup</x-sg.button></div><form method="POST" action="{{ \App\Support\PublicReference::url('pilot.revoke',$participant) }}">@csrf
 <label>Alasan pencabutan<input name="reason" required maxlength="500"></label><x-sg.button variant="destructive" type="submit">Cabut akses memulai baru</x-sg.button><x-sg.button variant="secondary" type="button" data-f5-dialog-close>Batal</x-sg.button></form></dialog></section>
 @endif
 <div class="admin-v1-heading"><div><p class="admin-v1-crumb"><a href="{{ route('admin.participants.index') }}">Direktori peserta</a> / Detail akun</p><h1>Detail peserta</h1><p>Informasi akun dan pengamanan akses tanpa mengubah hasil tryout.</p></div></div>
@@ -26,7 +26,7 @@
       <h3 id="admin-invite-status-title">Onboarding undangan</h3>
       <p>{{ $invitationPasswordSet ? 'Password telah diatur peserta. Menunggu persetujuan kebijakan oleh pemilik akun.' : 'Menunggu peserta membuka tautan undangan dan mengatur password.' }}</p>
       @if(! $invitationPasswordSet && auth()->user()->role === 'superadmin')
-      <form method="POST" action="{{ route('admin.participants.invitation.resend', $participant) }}">
+      <form method="POST" action="{{ \App\Support\PublicReference::url('admin.participants.invitation.resend', $participant) }}">
        @csrf
        <x-sg.button variant="secondary" :compact="true" type="submit">Kirim ulang tautan pengaturan password</x-sg.button>
       </form>
@@ -36,7 +36,7 @@
    @endif
    @if($registration?->status === 'pending')
    <p class="admin-v1-muted">Aktivasi akun pending hanya melalui proses verifikasi pendaftaran.</p>
-   <x-sg.action-link :arrow="true" :href="route('registration.show', $participant)" class="admin-v1-inline-link">Tinjau registrasi</x-sg.action-link>
+   <x-sg.action-link :arrow="true" :href="\App\Support\PublicReference::url('registration.show', $participant)" class="admin-v1-inline-link">Tinjau registrasi</x-sg.action-link>
   @endif
  </section>
 
@@ -58,12 +58,12 @@
 <dialog class="f5-dialog" id="participant-plan" aria-labelledby="participant-plan-title" @if($errors->any() && old('_f5_dialog') === 'participant-plan') data-f5-reopen @endif >
 <div class="f5-dialog-head"><h2 id="participant-plan-title">Perbarui paket peserta</h2><x-sg.button variant="secondary" :compact="true" type="button" data-f5-dialog-close>Tutup</x-sg.button></div>
  @if($errors->any()) @include('components.form-errors') @endif
- <form method="POST" action="{{ route('admin.participants.plan',$participant) }}" class="admin-v1-action-form">
+ <form method="POST" action="{{ \App\Support\PublicReference::url('admin.participants.plan',$participant) }}" class="admin-v1-action-form">
   @csrf <input type="hidden" name="_f5_dialog" value="participant-plan">
   <label class="admin-v1-field" for="member-plan-select">Paket peserta
    <select id="member-plan-select" name="member_plan_id" required>
     @foreach($memberPlans as $plan)
-     <option value="{{ $plan->id }}" @selected($plan->id === $currentMemberPlan['plan']->id)>{{ $plan->name }}{{ $plan->is_paid ? ' — berbayar' : ' — gratis' }}</option>
+     <option value="{{ \App\Support\PublicReference::value($plan) }}" @selected($plan->id === $currentMemberPlan['plan']->id)>{{ $plan->name }}{{ $plan->is_paid ? ' — berbayar' : ' — gratis' }}</option>
     @endforeach
    </select>
   </label>
@@ -91,7 +91,7 @@
 <div class="f5-dialog-head"><h2 id="participant-status-title">{{ $participant->status === 'active' ? 'Tangguhkan peserta' : 'Aktifkan kembali' }}</h2><x-sg.button variant="secondary" :compact="true" type="button" data-f5-dialog-close>Tutup</x-sg.button></div>
  @if($errors->any()) @include('components.form-errors') @endif
 <p>{{ $participant->status === 'active' ? 'Akses CAT dan dashboard privat akan ditangguhkan. Riwayat tetap tersimpan.' : 'Akses sebelumnya dipulihkan tanpa membuat grant baru atau mengubah keputusan registrasi.' }}</p>
-   <form method="POST" class="admin-v1-action-form" action="{{ route('admin.participants.status', $participant) }}">
+   <form method="POST" class="admin-v1-action-form" action="{{ \App\Support\PublicReference::url('admin.participants.status', $participant) }}">
     @csrf <input type="hidden" name="_f5_dialog" value="participant-status">
     <input type="hidden" name="action" value="{{ $participant->status === 'active' ? 'suspend' : 'restore' }}">
     <label class="admin-v1-field" for="participant-reason">Alasan tindakan (wajib, minimal 12 karakter)<textarea id="participant-reason" name="reason" required minlength="12" maxlength="500" rows="4">{{ old('reason') }}</textarea></label>

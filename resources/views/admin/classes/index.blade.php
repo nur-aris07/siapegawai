@@ -5,7 +5,7 @@
 <div class="admin-v1-catalog-grid">
 <section class="admin-v1-panel"><h2>Daftar kelas</h2><div class="table-scroll"><table class="data-table admin-v1-table"><thead><tr><th>Judul</th><th>Status</th><th>Materi</th><th>Peserta aktif</th><th>Aksi</th></tr></thead><tbody>
 @forelse($classes as $class)
-<tr><td>{{ $class->title }}</td><td>{{ ['draft'=>'Draft','open'=>'Dibuka','closed'=>'Ditutup'][$class->status] ?? $class->status }}</td><td>{{ $class->materials_count }}</td><td>{{ $class->enrollments_count }}</td><td><x-sg.action-link :href="route('admin.classes.edit',$class)">Kelola</x-sg.action-link></td></tr>
+<tr><td>{{ $class->title }}</td><td>{{ ['draft'=>'Draft','open'=>'Dibuka','closed'=>'Ditutup'][$class->status] ?? $class->status }}</td><td>{{ $class->materials_count }}</td><td>{{ $class->enrollments_count }}</td><td><x-sg.action-link :href="\App\Support\PublicReference::url('admin.classes.edit',$class)">Kelola</x-sg.action-link></td></tr>
 @empty<tr><td colspan="5">Belum ada kelas. Tambahkan kelas pertama melalui formulir.</td></tr>@endforelse
 </tbody></table></div>{{ $classes->links() }}</section>
 <section class="admin-v1-panel"><h2>Buat kelas draft</h2><p>Kelas baru tidak langsung terlihat peserta.</p>

@@ -51,11 +51,12 @@ for (const host of document.querySelectorAll('[data-bulk-assignment]')) {
   const review=$('[data-bulk-review]'), summary=$('[data-bulk-summary]'), errors=$('[data-bulk-errors]');
   const previewBtn=$('[data-bulk-preview]'), confirmBtn=$('[data-bulk-confirm]');
   const create=host.dataset.mode==='create', max=Number(host.dataset.max)||100;
+  const validRef = value => /^(?:[1-9][0-9]*|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/.test(value);
   const choices=new Map(); let page=1, more=false, totalPages=1, totalResults=0, candidateScope=false, visible=[], token=null, busy=false, seq=0;
   const csrf=document.querySelector('input[name="_token"]')?.value??'';
   function announce(message,isError=false){status.textContent=message;status.classList.toggle('sg-bulk-assign__status--error',isError);}
   function invalidate(){token=null;if(confirmBtn)confirmBtn.disabled=true;review.hidden=true;}
-  function listItems(){return Array.from(selected.children).map(li=>choices.get(Number(li.dataset.versionId))).filter(Boolean);}
+  function listItems(){return Array.from(selected.children).map(li=>choices.get(String(li.dataset.versionId))).filter(Boolean);}
   function syncOrder() {
     const ordered=listItems();choices.clear();ordered.forEach(item=>choices.set(item.id,item));
     selected.querySelectorAll('li').forEach((li,i)=>{
@@ -124,7 +125,7 @@ for (const host of document.querySelectorAll('[data-bulk-assignment]')) {
     url.searchParams.set('q',$('[data-bulk-search]').value.trim());url.searchParams.set('subject',$('[data-bulk-subject]').value.trim());url.searchParams.set('page',String(page));
     results.replaceChildren();announce('Mencari soal terbit…');
     try{const data=await fetchData(url);if(my!==seq)return;
-      visible=(data.data||[]).map(x=>({...x,id:Number(x.id??x.version_id)})).filter(x=>Number.isInteger(x.id)&&x.id>0);
+      visible=(data.data||[]).map(x=>({...x,id:String(x.id??x.version_id)})).filter(x=>validRef(x.id));
       totalPages=Math.max(1,Number(data.last_page)||1);
       totalResults=Math.max(0,Number(data.total_results)||0);candidateScope=data.eligibility_scope==='CANDIDATES_METADATA_ONLY';
       more=!!data.has_more;renderResults();announce(`${visible.length} ${candidateScope?'kandidat (metadata; integritas file diperiksa saat simpan)':'hasil'} pada halaman ${page} dari ${totalPages}; ${choices.size} soal dipilih dari semua halaman.`);
@@ -136,7 +137,7 @@ for (const host of document.querySelectorAll('[data-bulk-assignment]')) {
     busy=true;previewBtn.disabled=true;invalidate();announce('Memeriksa seluruh pilihan…');
     try{const data=await fetchData(host.dataset.previewUrl,{method:'POST',body:JSON.stringify({version_ids:ids()})});
       review.hidden=false;summary.textContent=`Existing ${data.existing_count} · valid ${data.valid_count} · invalid ${data.invalid_count} · total ${data.total_after}/${data.max}.`;
-      errors.replaceChildren();(data.errors||[]).forEach(x=>{const li=document.createElement('li');li.textContent=`Pilihan ${x.index} (versi ${x.id}): ${x.message}`;errors.append(li);});
+      errors.replaceChildren();(data.errors||[]).forEach(x=>{const li=document.createElement('li');li.textContent=`Pilihan ${x.index}${x.id ? ` (versi ${x.id})` : ""}: ${x.message}`;errors.append(li);});
       token=data.can_confirm?data.token:null;confirmBtn.disabled=!token;
       announce(token?'Semua pilihan valid. Periksa urutan sebelum konfirmasi.':'Pilihan belum valid; perbaiki dan periksa ulang.',!token);
     }catch(e){announce(`Pratinjau gagal: ${e.message}`,true);}finally{busy=false;previewBtn.disabled=false;}
@@ -164,7 +165,7 @@ for (const host of document.querySelectorAll('[data-bulk-assignment]')) {
   if(confirmBtn)confirmBtn.addEventListener('click',confirm);
   if(create){
     for(const node of host.parentElement.querySelectorAll('[data-sg-restore-id]')) {
-      const id=Number(node.dataset.sgRestoreId);if(Number.isInteger(id)&&id>0&&!choices.has(id)&&choices.size<max)
+      const id=String(node.dataset.sgRestoreId);if(validRef(id)&&!choices.has(id)&&choices.size<max)
         choices.set(id,{id,code:`Versi #${id}`,subject:'Perlu diperiksa',version:'?',summary:'Pilihan sebelumnya setelah validasi gagal; pastikan versi masih layak.'});
     }
     const form=host.closest('form');

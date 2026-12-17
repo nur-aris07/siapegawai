@@ -2,7 +2,7 @@
 <nav class="admin-nav" aria-label="Menu utama administrasi" data-admin-nav>
   @foreach($adminNavItems as $entry)
     @if($entry['type'] === 'link')
-      <a class="admin-nav-link {{ $entry['active'] ? 'current' : '' }}" href="{{ route($entry['route']) }}" aria-label="{{ $entry['label'] }}" @if($entry['exact']) aria-current="page" @elseif($entry['active']) data-current-section @endif>
+      <a class="admin-nav-link {{ $entry['active'] ? 'current' : '' }}" href="{{ \App\Support\PublicReference::url($entry['route']) }}" aria-label="{{ $entry['label'] }}" @if($entry['exact']) aria-current="page" @elseif($entry['active']) data-current-section @endif>
         <svg class="icon" aria-hidden="true"><use href="#ic-{{ $entry['icon'] }}"></use></svg><span class="admin-nav-label">{{ $entry['label'] }}</span>
       </a>
     @else
@@ -14,7 +14,7 @@
         </summary>
         <div class="admin-nav-submenu">
           @foreach($entry['items'] as $item)
-            <a class="admin-nav-link admin-nav-child {{ $item['active'] ? 'current' : '' }}" href="{{ route($item['route']) }}" @if($item['exact']) aria-current="page" @elseif($item['active']) data-current-section @endif>
+            <a class="admin-nav-link admin-nav-child {{ $item['active'] ? 'current' : '' }}" href="{{ \App\Support\PublicReference::url($item['route']) }}" @if($item['exact']) aria-current="page" @elseif($item['active']) data-current-section @endif>
               <span>{{ $item['label'] }}</span>
             </a>
           @endforeach

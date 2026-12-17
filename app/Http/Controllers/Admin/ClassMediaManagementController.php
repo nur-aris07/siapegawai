@@ -59,7 +59,7 @@ class ClassMediaManagementController extends Controller
         abort_unless((int) $material->class_id === (int) $class->id && (int) $media->material_id === (int) $material->id, 404);
         abort_unless($media->kind === 'pdf' && $media->private_path, 404);
         abort_unless(Storage::disk('class_media_private')->exists($media->private_path), 404);
-        return Storage::disk('class_media_private')->download($media->private_path, 'materi-'.$material->id.'-'.$media->id.'.pdf', [
+        return Storage::disk('class_media_private')->download($media->private_path, 'materi-'.\App\Support\PublicReference::value($material).'-'.\App\Support\PublicReference::value($media).'.pdf', [
             'Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store, max-age=0',
             'Pragma' => 'no-cache', 'X-Content-Type-Options' => 'nosniff',
         ]);

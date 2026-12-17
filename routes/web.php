@@ -48,7 +48,7 @@ use App\Http\Middleware\EnsureAdminSessionVersion;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware([AddSecurityHeaders::class, \App\Http\Middleware\EnsurePilotParticipantScope::class])->group(function () {
+Route::middleware([AddSecurityHeaders::class, \App\Http\Middleware\EnsurePilotParticipantScope::class, \App\Http\Middleware\CanonicalPublicReference::class])->group(function () {
 Route::get('/sitemap.xml', PublicSeoSitemapController::class)->name('seo.sitemap');
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/bank-soal', [QuestionController::class, 'index'])->name('questions.index');
@@ -87,7 +87,7 @@ Route::middleware('auth')->group(function () {
     // ADM-USERS-01: owner-only consent after invitation password reset. Never a public registration shortcut.
     Route::post('/aktivasi/undangan', [ParticipantInvitationController::class, 'accept'])
         ->middleware('throttle:pilot-legal-consent')->name('participant.invitation.accept');
-    Route::middleware([EnsureActiveAccount::class, EnsureRole::class.':participant'])->group(function () {
+    Route::middleware([EnsureActiveAccount::class, EnsureRole::class.':participant', \App\Http\Middleware\ResolvePublicReferenceInput::class])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'participant'])->name('dashboard');
         Route::post('/paket/{plan}/ajukan', [PackageUpgradeController::class, 'store'])->middleware('throttle:5,1')->name('member.packages.request.store');
         Route::get('/paket/pengajuan', [PackageUpgradeController::class, 'index'])->name('member.packages.requests.index');
@@ -116,7 +116,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/sesi/{attempt}/kumpulkan', [MemberClassPracticeController::class,'submit'])->middleware('throttle:15,1')->name('member.class-practices.submit');
             Route::get('/sesi/{attempt}/hasil', [MemberClassPracticeController::class,'result'])->name('member.class-practices.result');
             Route::get('/sesi/{attempt}/ulasan', [\App\Http\Controllers\Member\AssessmentReviewController::class,'practice'])->name('member.class-practices.review');
-            Route::post('/sesi/{attempt}/ulasan/{item}', [\App\Http\Controllers\Member\AssessmentReviewController::class,'practiceState'])->whereNumber('item')->middleware('throttle:30,1')->name('member.class-practices.review.state');
+            Route::post('/sesi/{attempt}/ulasan/{item}', [\App\Http\Controllers\Member\AssessmentReviewController::class,'practiceState'])->where('item','[0-9]+|[0-9a-f-]{36}')->middleware('throttle:30,1')->name('member.class-practices.review.state');
             Route::get('/{practice}', [MemberClassPracticeController::class,'show'])->name('member.class-practices.show');
             Route::post('/{practice}/mulai', [MemberClassPracticeController::class,'start'])->middleware('throttle:10,1')->name('member.class-practices.start');
         });
@@ -148,11 +148,11 @@ Route::middleware('auth')->group(function () {
             Route::post('/sesi/{attempt}/kumpulkan', [MemberTryoutController::class, 'submit'])->middleware('throttle:15,1')->name('member.tryouts.submit');
             Route::get('/sesi/{attempt}/hasil', [MemberTryoutController::class, 'result'])->name('member.tryouts.result');
             Route::get('/sesi/{attempt}/ulasan', [\App\Http\Controllers\Member\AssessmentReviewController::class,'cat'])->name('member.tryouts.review');
-            Route::post('/sesi/{attempt}/ulasan/{item}', [\App\Http\Controllers\Member\AssessmentReviewController::class,'catState'])->whereNumber('item')->middleware('throttle:30,1')->name('member.tryouts.review.state');
+            Route::post('/sesi/{attempt}/ulasan/{item}', [\App\Http\Controllers\Member\AssessmentReviewController::class,'catState'])->where('item','[0-9]+|[0-9a-f-]{36}')->middleware('throttle:30,1')->name('member.tryouts.review.state');
         });
     });
 });
-Route::prefix('admin')->middleware(['auth', EnsureActiveAccount::class, EnsureRole::class.':operational_admin,superadmin', EnsureAdminSessionVersion::class])->group(function () {
+Route::prefix('admin')->middleware(['auth', EnsureActiveAccount::class, EnsureRole::class.':operational_admin,superadmin', EnsureAdminSessionVersion::class, \App\Http\Middleware\ResolvePublicReferenceInput::class, \App\Http\Middleware\ProjectPublicReferenceRows::class])->group(function () {
     Route::get('/', [DashboardController::class, 'admin'])->name('admin.dashboard');
     // S7: class content is manageable by admins; enrollment grant/revoke is Superadmin only.
     Route::get('/kelas', [ClassManagementController::class,'index'])->name('admin.classes.index');

@@ -39,7 +39,7 @@ class SubjectCatalogController extends Controller
             'sort_order'=>['nullable','integer','between:0,9999'],
         ]);
         $subject=$service->createSubject($input,$request->user());
-        return redirect()->route('subjects.admin.show',$subject)->with('success','Kategori baru ditambahkan.');
+        return \App\Support\PublicReference::redirect('subjects.admin.show',$subject)->with('success','Kategori baru ditambahkan.');
     }
 
     public function update(Request $request, Subject $subject, SubjectCatalogService $service): RedirectResponse
@@ -79,7 +79,7 @@ class SubjectCatalogController extends Controller
             'sort_order'=>['required','integer','between:0,9999'],
         ]);
         $service->updateTopic($topic,$input,$request->user());
-        return redirect()->route('subjects.admin.show',$topic->subject_id)->with('success','Topik diperbarui.');
+        return \App\Support\PublicReference::redirect('subjects.admin.show',$topic->subject_id)->with('success','Topik diperbarui.');
     }
 
     public function destroyTopic(Request $request, Topic $topic, SubjectCatalogService $service): RedirectResponse
@@ -87,6 +87,6 @@ class SubjectCatalogController extends Controller
         Gate::authorize('delete',$topic->subject);
         $request->validate(['confirmed_delete'=>['required','accepted']]);
         $service->deleteTopic($topic,$request->user());
-        return redirect()->route('subjects.admin.show',$topic->subject_id)->with('success','Topik tanpa soal dihapus.');
+        return \App\Support\PublicReference::redirect('subjects.admin.show',$topic->subject_id)->with('success','Topik tanpa soal dihapus.');
     }
 }

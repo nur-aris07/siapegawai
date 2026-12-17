@@ -40,7 +40,7 @@ class ClassPracticeManagementController extends Controller
     {
         $selected=$practice ? $practice->items()->with('version.question.topic.subject')->get()->map(function($item) {
             $v=$item->version;
-            return ['version_id'=>$item->question_version_id, 'code'=>$v?->question?->code??'—',
+            return ['version_id'=>\App\Support\PublicReference::value('QuestionVersion',$item->question_version_id), 'code'=>$v?->question?->code??'—',
                 'subject'=>$v?->question?->topic?->subject?->code??'—', 'version'=>$v?->version_number,
                 'summary'=>Str::limit($v?->body??'',110)];
         }) : collect();
@@ -68,7 +68,7 @@ class ClassPracticeManagementController extends Controller
         }
         $page=$query->orderBy('code')->paginate(25,['*'],'page',$data['page']??1);
         return response()->json(['data'=>$page->getCollection()->map(fn(Question $q)=>[
-            'version_id'=>$q->current_version_id,'code'=>$q->code,'subject'=>$q->topic?->subject?->code,
+            'version_id'=>\App\Support\PublicReference::value('QuestionVersion',$q->current_version_id),'code'=>$q->code,'subject'=>$q->topic?->subject?->code,
             'version'=>$q->currentVersion?->version_number,'summary'=>Str::limit($q->currentVersion?->body??'',100),
         ])->values(),'has_more'=>$page->hasMorePages(), 'current_page'=>$page->currentPage(), 'last_page'=>$page->lastPage(), 'total_results'=>$page->total()]);
     }
@@ -91,7 +91,7 @@ class ClassPracticeManagementController extends Controller
         Gate::authorize('create',ClassPractice::class);
         $data=$request->validate($this->rules());
         $practice=$service->create($class,$data,$request->user());
-        return redirect()->route('admin.class-practices.edit',[$class,$practice])->with('success','Draft Latihan Kelas dibuat.');
+        return \App\Support\PublicReference::redirect('admin.class-practices.edit',[$class,$practice])->with('success','Draft Latihan Kelas dibuat.');
     }
 
     public function edit(LearningClass $class, ClassPractice $practice): View
@@ -107,7 +107,7 @@ class ClassPracticeManagementController extends Controller
         $this->belongs($class,$practice);
         Gate::authorize('update',$practice);
         $service->update($practice,$request->validate($this->rules()),$request->user());
-        return redirect()->route('admin.class-practices.edit',[$class,$practice])->with('success','Draft Latihan Kelas tersimpan.');
+        return \App\Support\PublicReference::redirect('admin.class-practices.edit',[$class,$practice])->with('success','Draft Latihan Kelas tersimpan.');
     }
 
     public function publish(Request $request, LearningClass $class, ClassPractice $practice, ClassPracticeEditorialService $service): RedirectResponse
@@ -116,7 +116,7 @@ class ClassPracticeManagementController extends Controller
         Gate::authorize('publish',$practice);
         $request->validate(['confirmed_review'=>['required','accepted']]);
         $service->publish($practice,$request->user());
-        return redirect()->route('admin.class-practices.edit',[$class,$practice])->with('success','Latihan Kelas diterbitkan.');
+        return \App\Support\PublicReference::redirect('admin.class-practices.edit',[$class,$practice])->with('success','Latihan Kelas diterbitkan.');
     }
 
     public function archive(Request $request, LearningClass $class, ClassPractice $practice, ClassPracticeEditorialService $service): RedirectResponse
@@ -125,6 +125,6 @@ class ClassPracticeManagementController extends Controller
         Gate::authorize('archive',$practice);
         $data=$request->validate(['reason'=>['required','string','min:10','max:500']]);
         $service->archive($practice,$request->user(),$data['reason']);
-        return redirect()->route('admin.class-practices.index',$class)->with('success','Latihan diarsipkan. Hasil peserta tidak dihapus.');
+        return \App\Support\PublicReference::redirect('admin.class-practices.index',$class)->with('success','Latihan diarsipkan. Hasil peserta tidak dihapus.');
     }
 }

@@ -9,7 +9,7 @@
 @endphp
 <fieldset class="pkg-detail-copy pkg-entitlement-fields">
   <legend>Hak akses paket (QA terisolasi)</legend>
-  <p class="pkg-detail-note">Penjualan OFF. Simpan draft dan periksa versi tersimpan sebelum menerbitkan. Konten umum otomatis tersedia bagi peserta aktif sesuai kuota/batas percobaan. Pilih konten khusus yang termasuk paket ini. <x-sg.action-link :arrow="true" :href="route('admin.learning.content-access')" class="text-link">Atur klasifikasi konten</x-sg.action-link></p>
+  <p class="pkg-detail-note">Penjualan OFF. Simpan draft dan periksa versi tersimpan sebelum menerbitkan. Konten umum otomatis tersedia bagi peserta aktif sesuai kuota/batas percobaan. Pilih konten khusus yang termasuk paket ini. <x-sg.action-link :arrow="true" :href="\App\Support\PublicReference::url('admin.learning.content-access')" class="text-link">Atur klasifikasi konten</x-sg.action-link></p>
   <input type="hidden" name="entitlement_picker_present" value="1">
   <div class="pkg-term-grid">
   <label for="pkg-price">Harga (Rp)<input id="pkg-price" name="price_idr" type="number" min="0" max="100000000" required value="{{ old('price_idr',$terms['price_idr']) }}"></label>

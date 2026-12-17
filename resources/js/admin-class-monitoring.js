@@ -39,7 +39,7 @@ if (form) {
         try {
             const href = new URL(raw, base.origin);
             if (href.origin !== base.origin || href.search || href.hash) return null;
-            if (!new RegExp(`^${base.pathname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/peserta/\\d+$`).test(href.pathname)) return null;
+            if (!new RegExp(`^${base.pathname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/peserta/(?:[1-9][0-9]*|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$`).test(href.pathname)) return null;
             return href.href;
         } catch (_) { return null; }
     };

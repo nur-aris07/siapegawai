@@ -99,7 +99,7 @@ if (editor && document.getElementById('tryout-question-search')) {
     const refresh=()=>{count.textContent=String(list.children.length);};
     function add(row) {
         const id=String(row.version_id);
-        if (!/^\d+$/.test(id)) return;
+        if (!/^(?:[1-9]\d*|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/.test(id)) return;
         if (list.querySelector(`li[data-version-id="${id}"]`)) { message.textContent='Versi tersebut sudah dipilih.'; return; }
         const code=String(row.code);
         if (Array.from(list.children).some(li=>li.dataset.code===code)) { message.textContent='Soal tersebut sudah ada dalam daftar versi pilihan.'; return; }

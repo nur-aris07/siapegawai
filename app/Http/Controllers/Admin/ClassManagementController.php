@@ -49,12 +49,12 @@ class ClassManagementController extends Controller
             $this->audit($request,'class.created','class',$class->id,null,['status'=>'draft']+($access!==null?['access'=>$access]:[]));
             return $class;
         },3);
-        return redirect()->route('admin.classes.edit',$class)->with('success','Kelas draft dibuat. Tambahkan materi sebelum membukanya.');
+        return \App\Support\PublicReference::redirect('admin.classes.edit',$class)->with('success','Kelas draft dibuat. Tambahkan materi sebelum membukanya.');
     }
 
     public function edit(Request $request, LearningClass $class): View
     {
-        $input=$request->validate(['tab'=>['nullable',Rule::in(['materials','access','settings'])],'material'=>['nullable','integer','min:1'],'q'=>['nullable','string','max:100']]);
+        $input=\Illuminate\Support\Facades\Validator::make(array_replace($request->all(),['material'=>\App\Support\PublicReference::input('LearningMaterial',$request->query('material'))]),['tab'=>['nullable',Rule::in(['materials','access','settings'])],'material'=>['nullable','integer','min:1'],'q'=>['nullable','string','max:100']])->validate();
         $classTab=$input['tab']??'materials';
         $rosterSearch=trim((string)($input['q']??''));
         $materials=$classTab==='materials'?$class->materials()->with(['chapter','mediaAssets','versions'=>fn($query)=>$query->orderByDesc('version_number')])->orderBy('sort_order')->orderBy('id')->get():collect();
@@ -63,10 +63,14 @@ class ClassManagementController extends Controller
             $selectedMaterial=$materials->firstWhere('id',(int)$input['material']);
             abort_unless($selectedMaterial,404);
         }
+        $participantChoices=collect();
+        if ($classTab==='access' && $request->user()->role==='superadmin' && \App\Support\PublicReference::enabled() && $rosterSearch!=='') {
+            $participantChoices=User::query()->where('role','participant')->where('status','active')->where(fn($q)=>$q->where('name','like','%'.$rosterSearch.'%')->orWhere('email','like','%'.$rosterSearch.'%'))->orderBy('name')->limit(30)->get();
+        }
         $enrollments=$classTab==='access'?$class->enrollments()->with('user:id,name,email,status')->where('status','active')
             ->when($rosterSearch!=='',fn($q)=>$q->whereHas('user',fn($u)=>$u->where(fn($inner)=>$inner->where('name','like','%'.$rosterSearch.'%')->orWhere('email','like','%'.$rosterSearch.'%'))))
             ->orderByDesc('id')->paginate(15)->withQueryString():null;
-        return view('admin.classes.edit', ['learningClass'=>$class,'materials'=>$materials,'selectedMaterial'=>$selectedMaterial,'classTab'=>$classTab,'rosterSearch'=>$rosterSearch,'enrollments'=>$enrollments,
+        return view('admin.classes.edit', ['learningClass'=>$class,'materials'=>$materials,'selectedMaterial'=>$selectedMaterial,'classTab'=>$classTab,'rosterSearch'=>$rosterSearch,'enrollments'=>$enrollments,'participantChoices'=>$participantChoices,
             'chapters'=>$classTab==='materials'?$class->chapters()->orderBy('sort_order')->orderBy('id')->get():collect()]);
     }
 

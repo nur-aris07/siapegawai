@@ -21,6 +21,6 @@
     @if($lockedItem)
         <div><span class="state-tag">Akses terkunci</span><p><x-sg.action-link class="text-link" :href="route('page.paket')">Lihat paket →</x-sg.action-link></p></div>
     @else
-        <x-sg.action-link class="text-link" :href="route('member.classes.show',$item)">Buka materi →</x-sg.action-link>
+        <x-sg.action-link class="text-link" :href="\App\Support\PublicReference::url('member.classes.show',$item)">Buka materi →</x-sg.action-link>
     @endif
 </article>

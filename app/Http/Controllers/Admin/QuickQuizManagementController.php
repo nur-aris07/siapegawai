@@ -53,7 +53,7 @@ class QuickQuizManagementController extends Controller
                 })
                 ->addColumn('title', fn(QuickQuiz $quiz) => $quiz->currentVersion?->title ?? $quiz->versions->first()?->title ?? '—')
                 ->addColumn('edition',fn(QuickQuiz $quiz)=>$quiz->currentVersion?->version_number)
-                ->addColumn('detail_url',fn(QuickQuiz $quiz)=>route('admin.quick-quizzes.edit',$quiz))
+                ->addColumn('detail_url',fn(QuickQuiz $quiz)=>\App\Support\PublicReference::url('admin.quick-quizzes.edit',$quiz))
                 ->escapeColumns(['*'])->toJson();
         }
         return view('admin.quick-quizzes.index',[
@@ -89,7 +89,7 @@ class QuickQuizManagementController extends Controller
         $draft=$quiz?->draftVersion();
         $selected=$draft ? $draft->items()->with('version.question.topic.subject')->get()->map(function ($item) {
             $v=$item->version;
-            return ['version_id'=>$v->id,'code'=>$v->question?->code??'',
+            return ['version_id'=>\App\Support\PublicReference::value('QuestionVersion',$v->id),'code'=>$v->question?->code??'',
                 'subject'=>$v->question?->topic?->subject?->code??'',
                 'version'=>$v->version_number,'summary'=>QuickQuizPinEligibility::summary($v)];
         }) : collect();
@@ -114,7 +114,7 @@ class QuickQuizManagementController extends Controller
             $data['entitlement_access']=$request->validate(['entitlement_access'=>['nullable',Rule::in(['general','package'])]])['entitlement_access'] ?? 'general';
         }
         $quiz=$editor->create($data,$request->user());
-        return redirect()->route('admin.quick-quizzes.edit',$quiz)->with('success','Draft Quiz Kilat dibuat; belum dapat dikerjakan peserta.');
+        return \App\Support\PublicReference::redirect('admin.quick-quizzes.edit',$quiz)->with('success','Draft Quiz Kilat dibuat; belum dapat dikerjakan peserta.');
     }
 
     public function edit(QuickQuiz $quiz): View
@@ -128,14 +128,14 @@ class QuickQuizManagementController extends Controller
     {
         Gate::authorize('update',$quiz);
         $editor->update($quiz,$request->validate($this->rules()),$request->user());
-        return redirect()->route('admin.quick-quizzes.edit',$quiz)->with('success','Draft Quiz Kilat tersimpan.');
+        return \App\Support\PublicReference::redirect('admin.quick-quizzes.edit',$quiz)->with('success','Draft Quiz Kilat tersimpan.');
     }
 
     public function startRevision(Request $request,QuickQuiz $quiz,QuickQuizEditorialService $editor): RedirectResponse
     {
         Gate::authorize('update',$quiz);
         $editor->startRevision($quiz,$request->user());
-        return redirect()->route('admin.quick-quizzes.edit',$quiz)->with('success','Draft revisi dibuat tanpa mengubah versi terbit.');
+        return \App\Support\PublicReference::redirect('admin.quick-quizzes.edit',$quiz)->with('success','Draft revisi dibuat tanpa mengubah versi terbit.');
     }
 
     public function publish(Request $request,QuickQuiz $quiz,QuickQuizEditorialService $editor): RedirectResponse
@@ -143,7 +143,7 @@ class QuickQuizManagementController extends Controller
         Gate::authorize('publish',$quiz);
         $request->validate(['confirmed_review'=>['required','accepted']]);
         $editor->publish($quiz,$request->user());
-        return redirect()->route('admin.quick-quizzes.edit',$quiz)->with('success','Versi Quiz Kilat diterbitkan; pengerjaan peserta menunggu kuota terverifikasi.');
+        return \App\Support\PublicReference::redirect('admin.quick-quizzes.edit',$quiz)->with('success','Versi Quiz Kilat diterbitkan; pengerjaan peserta menunggu kuota terverifikasi.');
     }
 
     public function archive(Request $request,QuickQuiz $quiz,QuickQuizEditorialService $editor): RedirectResponse

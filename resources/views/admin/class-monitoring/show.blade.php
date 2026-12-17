@@ -3,7 +3,7 @@
 @section('content')
 <div class="admin-monitoring">
 <div class="admin-v1-heading"><div>
-    <p class="admin-v1-crumb"><a href="{{ route('admin.classes.index') }}">Kelas</a> / <a href="{{ route('admin.classes.monitoring.index',$class) }}">Monitoring</a> / Peserta</p>
+    <p class="admin-v1-crumb"><a href="{{ route('admin.classes.index') }}">Kelas</a> / <a href="{{ \App\Support\PublicReference::url('admin.classes.monitoring.index',$class) }}">Monitoring</a> / Peserta</p>
     <h1>{{ $participant->name }}</h1>
     <p>Monitoring peserta di kelas {{ $class->title }}. Riwayat dipertahankan walaupun akses kelas dicabut.</p>
 </div></div>

@@ -73,7 +73,7 @@ class SiapegawaiPilotAccessTest extends TestCase
         $hex=bin2hex(random_bytes(24)); $key='questions/'.substr($hex,0,2).'/'.$hex.'.png';
         \Illuminate\Support\Facades\Storage::disk('question_media_private')->put($key,$bytes);
         $size=getimagesizefromstring($bytes);
-        $id=DB::table('question_version_media')->insertGetId(['question_version_id'=>$versionId,'slot'=>$slot,'position'=>1,
+        $id=DB::table('question_version_media')->insertGetId(['public_id'=>\App\Support\PublicReference::uuid(),'question_version_id'=>$versionId,'slot'=>$slot,'position'=>1,
             'object_key'=>$key,'sha256'=>hash('sha256',$bytes),'mime_type'=>'image/png','byte_size'=>strlen($bytes),
             'width_px'=>$size[0],'height_px'=>$size[1],'alt_text'=>'Gambar QA sintetis','created_at'=>now(),'updated_at'=>now()]);
         return \App\Models\QuestionVersionMedia::query()->findOrFail($id);

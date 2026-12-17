@@ -29,7 +29,7 @@
         @if($quiz->currentVersion)<div><dt>Versi terbit</dt><dd>v{{ $quiz->currentVersion->version_number }}</dd></div><div><dt>Jumlah soal</dt><dd>{{ $quiz->currentVersion->items()->count() }}</dd></div><div><dt>Waktu tiap soal</dt><dd>{{ $quiz->currentVersion->seconds_per_question }} detik</dd></div>@endif
         </dl>
         @if($quiz->status==='published' && !$draft && $quiz->currentVersion)
-          <form class="admin-qq-action" method="POST" action="{{ route('admin.quick-quizzes.revision.start',$quiz) }}">@csrf<x-sg.button variant="primary" type="submit">Buat revisi v{{ $quiz->currentVersion->version_number+1 }}</x-sg.button></form>
+          <form class="admin-qq-action" method="POST" action="{{ \App\Support\PublicReference::url('admin.quick-quizzes.revision.start',$quiz) }}">@csrf<x-sg.button variant="primary" type="submit">Buat revisi v{{ $quiz->currentVersion->version_number+1 }}</x-sg.button></form>
           <p class="admin-v1-muted">Tidak ada draft aktif.</p>
         @elseif($quiz->status==='archived')
           <p>Quiz diarsipkan. Riwayat versi disimpan. Pengeditan dan penerbitan baru tidak tersedia.</p>
@@ -37,7 +37,7 @@
       </section>
       @if($quiz->status==='published' && !$draft)
       <section class="admin-v1-panel"><h2>Pengelolaan status</h2><p>Pengarsipan menghentikan akses baru, tanpa menghapus riwayat versi.</p>
-      @include('admin.partials.f5-reason-dialog',['dialogId'=>'archive-qq','actionLabel'=>'Arsipkan quiz','actionUrl'=>route('admin.quick-quizzes.archive',$quiz),'consequence'=>'Quiz terbit tidak dihapus. Akses baru dihentikan; riwayat versi tetap tersimpan.','minReason'=>10])
+      @include('admin.partials.f5-reason-dialog',['dialogId'=>'archive-qq','actionLabel'=>'Arsipkan quiz','actionUrl'=>\App\Support\PublicReference::url('admin.quick-quizzes.archive',$quiz),'consequence'=>'Quiz terbit tidak dihapus. Akses baru dihentikan; riwayat versi tetap tersimpan.','minReason'=>10])
       </section>
       @endif
     </aside>
@@ -48,7 +48,7 @@
     <p class="admin-v1-muted">Versi v{{ $quiz->currentVersion->version_number }}: {{ $quiz->currentVersion->title }} · {{ $quiz->currentVersion->seconds_per_question }} detik/soal.</p>
     <p>Revisi disiapkan dalam draft baru, tanpa menimpa versi yang sudah terbit.</p></section>
   @endif
-  <form method="POST" class="admin-qq-editor sg-editor-layout" action="{{ $quiz ? route('admin.quick-quizzes.update',$quiz) : route('admin.quick-quizzes.store') }}" data-qq-editor data-search-url="{{ route('admin.quick-quizzes.search') }}">
+  <form method="POST" class="admin-qq-editor sg-editor-layout" action="{{ $quiz ? \App\Support\PublicReference::url('admin.quick-quizzes.update',$quiz) : route('admin.quick-quizzes.store') }}" data-qq-editor data-search-url="{{ route('admin.quick-quizzes.search') }}">
     @csrf @if($quiz) @method('PUT') @endif
     <section class="admin-v1-panel admin-v1-form-panel">
       <h2>Identitas dan aturan pengerjaan</h2>
@@ -70,7 +70,7 @@
     @include('admin.bulk-assignment.picker',['bulkDomain'=>'qq','bulkTarget'=>$quiz->id])
     <section class="admin-v1-panel"><h2>Terbitkan versi v{{ $draft->version_number }}</h2>
       <p>Pastikan susunan sudah disimpan dan ditinjau. Publikasi mengunci versi ini; pengerjaan peserta tetap ditutup sampai kuota diimplementasikan.</p>
-      <form method="POST" action="{{ route('admin.quick-quizzes.publish',$quiz) }}">@csrf
+      <form method="POST" action="{{ \App\Support\PublicReference::url('admin.quick-quizzes.publish',$quiz) }}">@csrf
         <label class="admin-qq-checkbox"><input type="checkbox" name="confirmed_review" value="1" required> Saya telah meninjau jumlah, urutan, timer, dan kelayakan soal.</label>
         <x-sg.button variant="primary" :compact="true" type="submit">Terbitkan versi v{{ $draft->version_number }}</x-sg.button>
       </form>

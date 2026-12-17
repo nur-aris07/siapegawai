@@ -21,7 +21,7 @@
         <h2 id="monitor-members-title">Peserta terdaftar di kelas</h2>
         <p>Filter dan pencarian diproses oleh server tanpa memuat ulang halaman jika JavaScript tersedia.</p>
     </div></div>
-    <form method="GET" action="{{ route('admin.classes.monitoring.index',$class) }}" class="admin-v1-filters admin-monitoring-filters" data-monitoring-table data-url="{{ route('admin.classes.monitoring.index',$class) }}">
+    <form method="GET" action="{{ \App\Support\PublicReference::url('admin.classes.monitoring.index',$class) }}" class="admin-v1-filters admin-monitoring-filters" data-monitoring-table data-url="{{ \App\Support\PublicReference::url('admin.classes.monitoring.index',$class) }}">
         <label class="admin-v1-field" for="monitoring-search">Nama atau email peserta
             <input id="monitoring-search" type="search" name="q" maxlength="100" autocomplete="off" value="{{ $filters['q'] ?? '' }}" placeholder="Cari peserta">
         </label>
@@ -33,7 +33,7 @@
             </select>
         </label>
         <x-sg.button variant="secondary" :compact="true" type="submit">Terapkan</x-sg.button>
-        <x-sg.action-link id="monitoring-reset" :href="route('admin.classes.monitoring.index',$class)">Reset</x-sg.action-link>
+        <x-sg.action-link id="monitoring-reset" :href="\App\Support\PublicReference::url('admin.classes.monitoring.index',$class)">Reset</x-sg.action-link>
     </form>
     <p class="admin-monitoring-scroll-hint">Tabel dapat digeser ke samping untuk melihat semua kolom.</p>
     <div class="table-scroll admin-monitoring-table-wrap" role="region" tabindex="0" aria-label="Tabel monitoring peserta, dapat digeser secara horizontal">
@@ -50,7 +50,7 @@
                     <td>{{ $participant->finished_attempts }}</td>
                     <td>{{ $participant->latest_score === null ? '—' : number_format((float)$participant->latest_score,2,',','.') . '%' }}</td>
                     <td>{{ $participant->best_score === null ? '—' : number_format((float)$participant->best_score,2,',','.') . '%' }}</td>
-                    <td><x-sg.action-link :href="route('admin.classes.monitoring.show',[$class,$participant->user_id])">Rincian</x-sg.action-link></td>
+                    <td><x-sg.action-link :href="\App\Support\PublicReference::url('admin.classes.monitoring.show',[$class,$participant->user_id])">Rincian</x-sg.action-link></td>
                 </tr>
             @empty
                 <tr><td colspan="8">Tidak ada peserta yang sesuai filter.</td></tr>

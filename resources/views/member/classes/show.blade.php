@@ -43,8 +43,8 @@
             @else
                 <div class="class-course-lesson-list">
                 @foreach($materials as $material)
-                    <details class="class-course-lesson" name="class-course-lessons" id="materi-{{ $material->id }}">
-                        <summary class="class-course-lesson-summary" aria-controls="materi-{{ $material->id }}-konten">
+                    <details class="class-course-lesson" name="class-course-lessons" id="materi-{{ \App\Support\PublicReference::value($material) }}">
+                        <summary class="class-course-lesson-summary" aria-controls="materi-{{ \App\Support\PublicReference::value($material) }}-konten">
                             <span class="class-course-lesson-index" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }}</span>
                             <span class="class-course-lesson-label">
                                 <span class="class-course-lesson-title">{{ $material->title }}</span>
@@ -60,7 +60,7 @@
                             @endif
                             <svg class="class-course-icon class-course-chevron" aria-hidden="true"><use href="#ic-chevron-down"/></svg>
                         </summary>
-                        <div class="class-course-lesson-body" id="materi-{{ $material->id }}-konten">
+                        <div class="class-course-lesson-body" id="materi-{{ \App\Support\PublicReference::value($material) }}-konten">
                             <x-learning-markdown :content="$material->content" />
 
                             @if($material->mediaAssets->isNotEmpty())
@@ -70,7 +70,7 @@
                                     @foreach($material->mediaAssets as $media)
                                         <li>
                                             @if($media->kind === 'pdf')
-                                                <a href="{{ route('member.classes.material.media.pdf', [$learningClass, $material, $media]) }}">Unduh PDF privat — {{ $media->title }}</a>
+                                                <a href="{{ \App\Support\PublicReference::url('member.classes.material.media.pdf', [$learningClass, $material, $media]) }}">Unduh PDF privat — {{ $media->title }}</a>
                                             @elseif($media->kind === 'video_link')
                                                 <a href="{{ $media->external_url }}" target="_blank" rel="noopener noreferrer nofollow">Buka video eksternal — {{ $media->title }}</a>
                                             @endif
@@ -89,7 +89,7 @@
                                         <p class="member-version-notice">Materi diperbarui sejak Anda menyelesaikan edisi v{{ $completedVersion }}. Progres selesai Anda tetap tersimpan.</p>
                                     @endif
                                 @else
-                                    <form method="POST" action="{{ route('member.classes.material.complete', [$learningClass, $material]) }}">
+                                    <form method="POST" action="{{ \App\Support\PublicReference::url('member.classes.material.complete', [$learningClass, $material]) }}">
                                         @csrf
                                         <button class="button button-primary" type="submit">Tandai materi selesai</button>
                                     </form>
@@ -109,7 +109,7 @@
                     <h2 id="class-practice-title">Latihan Kelas</h2>
                 </div>
                 <p>Uji pemahaman melalui soal kelas. Hasilnya terpisah dari progres materi dan Tryout CAT.</p>
-                <a class="class-course-practice-link" href="{{ route('member.class-practices.index', $learningClass) }}">
+                <a class="class-course-practice-link" href="{{ \App\Support\PublicReference::url('member.class-practices.index', $learningClass) }}">
                     Lihat latihan dan hasil
                     <svg class="class-course-icon" aria-hidden="true"><use href="#ic-arrow-right"/></svg>
                 </a>

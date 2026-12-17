@@ -32,7 +32,7 @@
                     </p>
                     <details class="qq-quota-details">
                         <summary>{{ $policy ? 'Ubah kuota paket' : 'Atur kuota paket' }}</summary>
-                        <form method="POST" action="{{ route('admin.qq-quota.update', $plan) }}" class="qq-quota-form qq-plan-form">
+                        <form method="POST" action="{{ \App\Support\PublicReference::url('admin.qq-quota.update', $plan) }}" class="qq-quota-form qq-plan-form">
                             @csrf @method('PUT')
                             <label>Kuota harian (kosongkan jika unlimited)
                                 <input name="daily_limit" type="number" min="0" max="1000000" value="{{ $policy?->daily_limit }}">

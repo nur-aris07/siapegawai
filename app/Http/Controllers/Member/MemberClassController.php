@@ -74,7 +74,7 @@ class MemberClassController extends Controller
             ]);
         }, 3);
 
-        return redirect()->route('member.classes.show', $class)->with('success', 'Materi ditandai selesai. Progres belajar tersimpan.');
+        return \App\Support\PublicReference::redirect('member.classes.show', $class)->with('success', 'Materi ditandai selesai. Progres belajar tersimpan.');
     }
 
     private function assertEnrolled(LearningClass $class, int $userId): void

@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Product packages, distinct from CAT tryout_packages. Prices/limits are NOT defined here. */
 class MemberPlan extends Model
 {
+    use \App\Models\Concerns\HasPublicId;
+
     protected $fillable = ['code', 'name', 'is_paid', 'tier', 'availability', 'is_archived', 'published_version_id'];
 
     protected function casts(): array

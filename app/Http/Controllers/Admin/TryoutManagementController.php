@@ -45,7 +45,7 @@ class TryoutManagementController extends Controller
                     $s='%'.mb_substr(trim($s),0,90).'%';
                     $q->where(fn($sub)=>$sub->where('code','like',$s)->orWhere('name','like',$s));
                 })
-                ->addColumn('detail_url',fn(TryoutPackage $package)=>route('tryouts.admin.edit',$package))
+                ->addColumn('detail_url',fn(TryoutPackage $package)=>\App\Support\PublicReference::url('tryouts.admin.edit',$package))
                 ->escapeColumns(['*'])->toJson();
         }
         return view('admin.tryouts.index',[
@@ -72,7 +72,7 @@ class TryoutManagementController extends Controller
         }
         $page=$query->orderBy('code')->paginate(25,['*'],'page',$data['page']??1);
         return response()->json(['data'=>$page->getCollection()->map(fn(Question $q)=>[
-            'version_id'=>$q->current_version_id,'code'=>$q->code,
+            'version_id'=>\App\Support\PublicReference::value('QuestionVersion',$q->current_version_id),'code'=>$q->code,
             'subject'=>$q->topic?->subject?->code, 'version'=>$q->currentVersion?->version_number,
             'summary'=>Str::limit($q->currentVersion?->body??'',100),
         ])->values(),'has_more'=>$page->hasMorePages(), 'current_page'=>$page->currentPage(), 'last_page'=>$page->lastPage(), 'total_results'=>$page->total()]);
@@ -96,7 +96,7 @@ class TryoutManagementController extends Controller
             $data['entitlement_access']=$request->validate(['entitlement_access'=>['nullable',Rule::in(['general','package'])]])['entitlement_access'] ?? 'general';
         }
         $package=$service->create($data,$request->user());
-        return redirect()->route('tryouts.admin.edit',$package)->with('success','Draft tryout dibuat. Pilihan soal belum bisa dikerjakan peserta.');
+        return \App\Support\PublicReference::redirect('tryouts.admin.edit',$package)->with('success','Draft tryout dibuat. Pilihan soal belum bisa dikerjakan peserta.');
     }
 
     public function edit(TryoutPackage $package): View
@@ -107,7 +107,7 @@ class TryoutManagementController extends Controller
             'package'=>$package,
             'selected'=>$package->items->map(function($item) {
                 $v=$item->version;
-                return ['version_id'=>$item->question_version_id,'code'=>$v?->question?->code??'—',
+                return ['version_id'=>\App\Support\PublicReference::value('QuestionVersion',$item->question_version_id),'code'=>$v?->question?->code??'—',
                     'subject'=>$v?->question?->topic?->subject?->code??'—', 'version'=>$v?->version_number,
                     'summary'=>Str::limit($v?->body??'',110)];
             }),
@@ -120,7 +120,7 @@ class TryoutManagementController extends Controller
         Gate::authorize('update',$package);
         $request->merge(['code'=>strtoupper(trim((string)$request->input('code')))]);
         $service->update($package,$request->validate($this->payloadRules($package)),$request->user());
-        return redirect()->route('tryouts.admin.edit',$package)->with('success','Draft tryout tersimpan; versi soal pilihan tetap terkunci.');
+        return \App\Support\PublicReference::redirect('tryouts.admin.edit',$package)->with('success','Draft tryout tersimpan; versi soal pilihan tetap terkunci.');
     }
 
     public function publish(Request $request, TryoutPackage $package, TryoutEditorialService $service): RedirectResponse
@@ -128,7 +128,7 @@ class TryoutManagementController extends Controller
         Gate::authorize('publish',$package);
         $request->validate(['confirmed_review'=>['required','accepted']]);
         $service->publish($package,$request->user());
-        return redirect()->route('tryouts.admin.edit',$package)->with('success','Template tryout diterbitkan. Engine peserta belum diaktifkan.');
+        return \App\Support\PublicReference::redirect('tryouts.admin.edit',$package)->with('success','Template tryout diterbitkan. Engine peserta belum diaktifkan.');
     }
 
     public function archive(Request $request, TryoutPackage $package, TryoutEditorialService $service): RedirectResponse
@@ -136,6 +136,6 @@ class TryoutManagementController extends Controller
         Gate::authorize('archive',$package);
         $data=$request->validate(['reason'=>['required','string','min:10','max:500']]);
         $service->archive($package,$request->user(),$data['reason']);
-        return redirect()->route('tryouts.admin.edit',$package)->with('success','Tryout diarsipkan; relasi ke versi soal tetap tersimpan.');
+        return \App\Support\PublicReference::redirect('tryouts.admin.edit',$package)->with('success','Tryout diarsipkan; relasi ke versi soal tetap tersimpan.');
     }
 }

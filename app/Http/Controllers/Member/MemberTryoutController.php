@@ -40,14 +40,14 @@ class MemberTryoutController extends Controller
     public function start(Request $request, TryoutPackage $package, MemberTryoutService $service): RedirectResponse
     {
         $attempt=$service->start($request->user(),$package);
-        return redirect()->route('member.tryouts.take',$attempt);
+        return \App\Support\PublicReference::redirect('member.tryouts.take',$attempt);
     }
 
     public function take(Request $request, TryoutAttempt $attempt, MemberTryoutService $service): View|RedirectResponse
     {
         $this->owned($request,$attempt);
         $attempt=$service->expire($attempt);
-        if ($attempt->status !== 'in_progress') return redirect()->route('member.tryouts.result',$attempt);
+        if ($attempt->status !== 'in_progress') return \App\Support\PublicReference::redirect('member.tryouts.result',$attempt);
         $attempt->load('package');
         $items=$attempt->package->items()->with(['version.options','version.media','version.question.topic.subject'])->get();
         $answers=$attempt->answers()->get()->keyBy('tryout_package_item_id');
@@ -63,7 +63,7 @@ class MemberTryoutController extends Controller
             'flagged'=>['required','boolean'],
         ]);
         $result=$service->save($attempt,(int)$data['item_id'],$data['answer']??null,(bool)$data['flagged']);
-        if ($result['closed']) return response()->json(['message'=>'Waktu telah habis atau sesi sudah selesai.','result_url'=>route('member.tryouts.result',$attempt)],409);
+        if ($result['closed']) return response()->json(['message'=>'Waktu telah habis atau sesi sudah selesai.','result_url'=>\App\Support\PublicReference::url('member.tryouts.result',$attempt)],409);
         return response()->json(['saved'=>true,'answered'=>$result['answered']]);
     }
 
@@ -71,14 +71,14 @@ class MemberTryoutController extends Controller
     {
         $this->owned($request,$attempt);
         $service->submit($attempt);
-        return redirect()->route('member.tryouts.result',$attempt)->with('success','Jawaban tryout telah dikumpulkan.');
+        return \App\Support\PublicReference::redirect('member.tryouts.result',$attempt)->with('success','Jawaban tryout telah dikumpulkan.');
     }
 
     public function result(Request $request, TryoutAttempt $attempt, MemberTryoutService $service, MemberSubjectAnalysisService $analysis, AssessmentReviewService $review): Response|RedirectResponse
     {
         $this->owned($request,$attempt);
         $attempt=$service->expire($attempt);
-        if ($attempt->status === 'in_progress') return redirect()->route('member.tryouts.take',$attempt);
+        if ($attempt->status === 'in_progress') return \App\Support\PublicReference::redirect('member.tryouts.take',$attempt);
         $filter = $request->query('filter'); $topic = $request->query('topic');
         $data = $review->overview($attempt,(int)$request->user()->id,null,is_string($filter) ? $filter : 'semua',is_string($topic) ? $topic : null);
         $data['subjectAnalysis'] = $analysis->forAttempt($attempt);

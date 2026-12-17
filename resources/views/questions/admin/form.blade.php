@@ -29,7 +29,7 @@
       <label class="admin-v1-field">Kategori / topik
         <select name="topic_id" required><option value="">Pilih kategori dan topik</option>
           @foreach($subjects as $subject)<optgroup label="{{ $subject->code }} — {{ $subject->name }}">@foreach($subject->topics as $topic)
-            <option value="{{ $topic->id }}" @selected((string)old('topic_id',$question?->topic_id)===(string)$topic->id)>{{ $topic->name }}</option>
+            <option value="{{ \App\Support\PublicReference::value($topic) }}" @selected((string)old('topic_id',$question?->topic_id)===(string)$topic->id)>{{ $topic->name }}</option>
           @endforeach</optgroup>@endforeach
         </select>
       </label>

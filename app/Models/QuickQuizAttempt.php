@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class QuickQuizAttempt extends Model
 {
+    use \App\Models\Concerns\HasPublicId;
+
     protected $fillable = ['user_id','quick_quiz_version_id','qq_quota_usage_id','start_key','status','phase','current_index','total_questions','question_started_at','question_expires_at','feedback_until','last_seen_at','started_at','finished_at','correct_count','score_percent'];
     protected function casts(): array
     {

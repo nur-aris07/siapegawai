@@ -32,7 +32,7 @@ class MemberClassMediaController extends Controller
             && is_string($media->sha256) && preg_match('/^[a-f0-9]{64}$/D', $media->sha256)
             && hash_equals($media->sha256, (string) hash_file('sha256', $real))
             && file_get_contents($real, false, null, 0, 5) === '%PDF-', 404);
-        return $disk->download($media->private_path, 'materi-'.$material->id.'-'.$media->id.'.pdf', [
+        return $disk->download($media->private_path, 'materi-'.\App\Support\PublicReference::value($material).'-'.\App\Support\PublicReference::value($media).'.pdf', [
             'Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store, max-age=0',
             'Pragma' => 'no-cache', 'X-Content-Type-Options' => 'nosniff',
         ]);

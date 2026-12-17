@@ -26,11 +26,11 @@
         <div class="fig-composer-group-head"><strong>{{ $label }}</strong><span class="fig-composer-group-count" data-fig-group-count>{{ ($mediaGroups->get($slot) ?? collect())->count() }} gambar</span></div>
         <ol class="fig-composer-group-list" data-fig-group-list aria-label="Susunan gambar {{ $label }}">
           @foreach($mediaGroups->get($slot) ?? collect() as $media)
-          <li class="fig-composer-card" data-fig-persisted data-fig-media-id="{{ $media->id }}">
-            <div class="fig-composer-thumb"><img src="{{ route('questions.admin.media.preview',[$question,$media]) }}" alt="{{ $media->alt_text ?: 'Gambar soal terlampir' }}" loading="lazy"></div>
+          <li class="fig-composer-card" data-fig-persisted data-fig-media-id="{{ \App\Support\PublicReference::value($media) }}">
+            <div class="fig-composer-thumb"><img src="{{ \App\Support\PublicReference::url('questions.admin.media.preview',[$question,$media]) }}" alt="{{ $media->alt_text ?: 'Gambar soal terlampir' }}" loading="lazy"></div>
             <div class="fig-composer-card-detail">
               <div class="fig-composer-card-top"><span class="fig-composer-grip" aria-hidden="true" title="Geser gambar ke bagian atau urutan lain">⠿</span><strong>Gambar tersimpan #{{ $loop->iteration }}</strong><span class="fig-composer-position" data-fig-rank></span></div>
-              <input type="hidden" name="media_existing_ids[]" value="{{ $media->id }}">
+              <input type="hidden" name="media_existing_ids[]" value="{{ \App\Support\PublicReference::value($media) }}">
               <input type="hidden" name="media_existing_slots[]" data-fig-slot value="{{ $media->slot }}">
               <input type="hidden" name="media_existing_positions[]" value="{{ $media->position }}" data-fig-position>
               <div class="fig-composer-fields">

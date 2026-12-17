@@ -20,7 +20,7 @@ final class QuestionQcController extends Controller
     {
         Gate::authorize('viewAny',Question::class);
         $statuses=['UNREVIEWED','NEEDS_REVISION','REVIEWED_INTERNAL','STALE'];
-        $filters=$request->validate([
+        $filters=\Illuminate\Support\Facades\Validator::make(array_replace($request->all(),['topic_id'=>\App\Support\PublicReference::input('Topic',$request->query('topic_id'))]),[
             'code'=>['nullable','string','max:48','regex:/^[A-Za-z0-9-]*$/D'],
             'topic_id'=>['nullable','integer','min:1'],
             'qc_status'=>['nullable',Rule::in($statuses)],
@@ -30,7 +30,7 @@ final class QuestionQcController extends Controller
             'sort'=>['nullable',Rule::in(['code','version','qc','editorial'])],
             'direction'=>['nullable',Rule::in(['asc','desc'])],
             'page'=>['nullable','integer','min:1','max:1000000'],
-        ]);
+        ])->validate();
         $code=strtoupper(trim((string)($filters['code']??'')));
         $topicId=isset($filters['topic_id'])?(int)$filters['topic_id']:null;
         $status=$filters['qc_status']??'';
@@ -51,7 +51,7 @@ final class QuestionQcController extends Controller
                     $state=$version?$qc->snapshotFromEvent($version,$events->get($version->id))['status']:'UNREVIEWED';
                     if(!isset($counts[$state]))$state='UNREVIEWED';
                     $counts[$state]++;
-                    $rows->push(['id'=>$question->id,'code'=>$question->code,'version'=>$version?->version_number,'qc'=>$state,'editorial'=>$version?->review_status??'','detail_url'=>route('questions.qc.show',$question,false)]);
+                    $rows->push(['id'=>$question->id,'code'=>$question->code,'version'=>$version?->version_number,'qc'=>$state,'editorial'=>$version?->review_status??'','detail_url'=>\App\Support\PublicReference::url('questions.qc.show',$question,false)]);
                 }
             });
         $total=$rows->count();
@@ -87,6 +87,6 @@ final class QuestionQcController extends Controller
         $input=$request->validate(['hash'=>['required','regex:/^[a-f0-9]{64}$/D'],
             'decision'=>['required','in:REVIEWED_INTERNAL,NEEDS_REVISION'], 'notes'=>['nullable','string','max:500']]);
         $qc->mark($question,$request->user(),$input['hash'],$input['decision'],$input['notes']??null);
-        return redirect()->route('questions.qc.show',$question)->with('success','Catatan QC internal telah tersimpan untuk hash versi ini. Bukan approval akademik atau hak media.');
+        return \App\Support\PublicReference::redirect('questions.qc.show',$question)->with('success','Catatan QC internal telah tersimpan untuk hash versi ini. Bukan approval akademik atau hak media.');
     }
 }

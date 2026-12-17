@@ -54,7 +54,7 @@ class MemberQuickQuizController extends Controller
         $pilot=app(\App\Services\PilotAccessService::class);
         $version=$pilot->enabled()?(int)$request->validate(['expected_version'=>'required|integer'])['expected_version']:null;
         $attempt=$service->start($request->user(),$quiz,$validated['start_key'],$version);
-        return redirect()->route($attempt->status==='active'?'member.quick-quizzes.take':'member.quick-quizzes.result',$attempt);
+        return \App\Support\PublicReference::redirect($attempt->status==='active'?'member.quick-quizzes.take':'member.quick-quizzes.result',$attempt);
     }
 
     private function owned(Request $request, QuickQuizAttempt $attempt): void
@@ -77,7 +77,7 @@ class MemberQuickQuizController extends Controller
     private function stateJson(QuickQuizAttempt $attempt, QuickQuizAttemptService $service): JsonResponse
     {
         if ($attempt->status !== 'active') {
-            return response()->json(['phase'=>'finished', 'redirect'=>route('member.quick-quizzes.result', $attempt)])
+            return response()->json(['phase'=>'finished', 'redirect'=>\App\Support\PublicReference::url('member.quick-quizzes.result', $attempt)])
                 ->header('Cache-Control', 'no-store');
         }
         return response()->json([
@@ -94,7 +94,7 @@ class MemberQuickQuizController extends Controller
         $this->owned($request, $attempt);
         $attempt=$service->read($attempt);
         if ($request->expectsJson()) return $this->stateJson($attempt, $service);
-        if ($attempt->status !== 'active') return redirect()->route('member.quick-quizzes.result', $attempt);
+        if ($attempt->status !== 'active') return \App\Support\PublicReference::redirect('member.quick-quizzes.result', $attempt);
         return view('member.quick-quizzes.take', $this->stateData($attempt, $service));
     }
 
@@ -104,7 +104,7 @@ class MemberQuickQuizController extends Controller
         $data=$request->validate(['item_id'=>['required','integer'],'answer'=>['present','nullable','string','in:A,B,C,D,E']]);
         $attempt=$service->answer($attempt, (int)$data['item_id'], $data['answer'] ?? null);
         if ($request->expectsJson()) return $this->stateJson($attempt, $service);
-        return redirect()->route('member.quick-quizzes.take', $attempt);
+        return \App\Support\PublicReference::redirect('member.quick-quizzes.take', $attempt);
     }
 
     public function next(Request $request, QuickQuizAttempt $attempt, QuickQuizAttemptService $service): RedirectResponse|JsonResponse
@@ -112,14 +112,14 @@ class MemberQuickQuizController extends Controller
         $this->owned($request, $attempt);
         $attempt=$service->next($attempt);
         if ($request->expectsJson()) return $this->stateJson($attempt, $service);
-        return redirect()->route($attempt->status === 'active' ? 'member.quick-quizzes.take' : 'member.quick-quizzes.result', $attempt);
+        return \App\Support\PublicReference::redirect($attempt->status === 'active' ? 'member.quick-quizzes.take' : 'member.quick-quizzes.result', $attempt);
     }
 
     public function result(Request $request, QuickQuizAttempt $attempt, QuickQuizAttemptService $service, QuickQuizReviewService $review): Response|RedirectResponse
     {
         $this->owned($request,$attempt);
         $attempt=$service->read($attempt);
-        if ($attempt->status==='active') return redirect()->route('member.quick-quizzes.take',$attempt);
+        if ($attempt->status==='active') return \App\Support\PublicReference::redirect('member.quick-quizzes.take',$attempt);
         // Legacy result URL still defaults to every locked answer. Both URLs share one view.
         $filter = $request->query('filter', 'semua');
         $data = $review->overview($attempt, (int) $request->user()->id, is_string($filter) ? $filter : 'semua');

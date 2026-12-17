@@ -26,7 +26,7 @@ class PackageCatalogController extends Controller
             return DataTables::eloquent(MemberPlan::query()->with(['publishedVersion', 'quizQuotaPolicy'])->select('member_plans.*'))
                 ->addColumn('title', fn (MemberPlan $plan) => $plan->publishedVersion?->title ?? $plan->name)
                 ->addColumn('draft', fn (MemberPlan $plan) => $plan->versions()->where('status','draft')->exists())
-                ->addColumn('url', fn (MemberPlan $plan) => route('admin.packages.show', $plan))
+                ->addColumn('url', fn (MemberPlan $plan) => \App\Support\PublicReference::url('admin.packages.show', $plan))
                 ->filterColumn('code', fn ($q, $term) => $q->where('member_plans.code','like','%'.$term.'%'))
                 ->filterColumn('name', fn ($q, $term) => $q->where('member_plans.name','like','%'.$term.'%'))
                 ->orderColumn('name','member_plans.name $1')->orderColumn('code','member_plans.code $1')
@@ -70,7 +70,7 @@ class PackageCatalogController extends Controller
         // Preserve the existing JSON contract for explicit API consumers.
         // Normal navigation goes to a full-page, server-rendered editor.
         if ($request->wantsJson()) {
-            return response()->json(['id' => $plan->id, 'code' => $plan->code, 'name' => $plan->name,
+            return response()->json(['id' => \App\Support\PublicReference::value($plan), 'code' => $plan->code, 'name' => $plan->name,
                 'availability' => $plan->availability, 'is_archived' => $plan->is_archived,
                 'published' => $plan->publishedVersion ? ['title' => $plan->publishedVersion->title,
                     'summary' => $plan->publishedVersion->summary, 'version' => $plan->publishedVersion->version_no] : null,
@@ -78,12 +78,12 @@ class PackageCatalogController extends Controller
                     'benefits' => implode("\n", $draft->benefits ?? []), 'version' => $draft->version_no,
                     'fingerprint' => $catalog->fingerprint($draft)] : null,
                 'urls' => [
-                    'update' => route('admin.packages.draft.update', $plan),
-                    'revision' => route('admin.packages.revision', $plan),
-                    'publish' => route('admin.packages.publish', $plan),
-                    'discard' => route('admin.packages.discard', $plan),
-                    'availability' => route('admin.packages.availability', $plan),
-                    'preview' => route('admin.packages.preview', $plan),
+                    'update' => \App\Support\PublicReference::url('admin.packages.draft.update', $plan),
+                    'revision' => \App\Support\PublicReference::url('admin.packages.revision', $plan),
+                    'publish' => \App\Support\PublicReference::url('admin.packages.publish', $plan),
+                    'discard' => \App\Support\PublicReference::url('admin.packages.discard', $plan),
+                    'availability' => \App\Support\PublicReference::url('admin.packages.availability', $plan),
+                    'preview' => \App\Support\PublicReference::url('admin.packages.preview', $plan),
                 ]]);
         }
 
@@ -185,11 +185,13 @@ class PackageCatalogController extends Controller
     {
         $this->guard($request);
         abort_unless(app(\App\Services\MemberEntitlementService::class)->enabled(),403);
-        $data=$request->validate(['kind'=>['nullable',Rule::in(['qq','cat','class'])],
+        $kindInput=$request->query('kind','qq');
+        $type=\App\Support\PublicReference::kind($kindInput);
+        $data=\Illuminate\Support\Facades\Validator::make(array_replace($request->all(),['edit'=>$type?\App\Support\PublicReference::input($type,$request->query('edit')):$request->query('edit')]),['kind'=>['nullable',Rule::in(['qq','cat','class'])],
             'q'=>['nullable','string','max:100'], 'access'=>['nullable',Rule::in(['general','package','enrollment'])],
-            'status'=>['nullable','string','max:30'], 'edit'=>['nullable','integer','min:1']]);
+            'status'=>['nullable','string','max:30'], 'edit'=>['nullable','integer','min:1']])->validate();
         $kind=$data['kind'] ?? 'qq';$model=$this->contentModel($kind);
-        if ($request->routeIs('admin.packages.content-access')) return redirect()->route('admin.learning.content-access',['kind'=>$kind]);
+        if ($request->routeIs('admin.packages.content-access')) return \App\Support\PublicReference::redirect('admin.learning.content-access',['kind'=>$kind]);
         $query=$model::query();
         if ($kind==='qq') $query->with(['currentVersion','versions'=>fn($q)=>$q->where('status','draft')->orderByDesc('version_number')]);
         $title=static fn($item)=>$kind==='qq' ? ($item->currentVersion?->title ?? $item->versions->first()?->title ?? $item->code) : ($kind==='cat' ? $item->name : $item->title);
@@ -210,7 +212,7 @@ class PackageCatalogController extends Controller
         if ($request->ajax()) {
             $request->merge(['columns'=>[['data'=>'id','name'=>'id','searchable'=>'false','orderable'=>'true']], 'order'=>[['column'=>0,'dir'=>'desc']], 'search'=>['value'=>'','regex'=>'false'], 'length'=>min(50,max(10,(int)$request->input('length',15))), 'start'=>max(0,(int)$request->input('start',0))]);
             return DataTables::eloquent($query)->addColumn('title_display',$title)->addColumn('code_display',$code)
-                ->addColumn('url',fn($item)=>route('admin.learning.content-access',['kind'=>$kind,'edit'=>$item->id]))
+                ->addColumn('url',fn($item)=>\App\Support\PublicReference::url('admin.learning.content-access',['kind'=>$kind,'edit'=>$item->id]))
                 ->only(['id','title_display','code_display','status','entitlement_access','url'])->escapeColumns([])->toJson();
         }
         $items=$query->orderByDesc('id')->paginate(15)->withQueryString();
@@ -239,13 +241,13 @@ class PackageCatalogController extends Controller
             \App\Models\AuditLog::query()->create(['actor_id'=>$request->user()->id,'action'=>'package.content_access_changed','subject_type'=>$model,
                 'subject_id'=>$item->id,'before_summary'=>['access'=>$before],'after_summary'=>['access'=>$data['access']],'created_at'=>now()]);
         },3);
-        return redirect()->route('admin.learning.content-access',['kind'=>$data['kind']])->with('success','Klasifikasi akses disimpan.');
+        return \App\Support\PublicReference::redirect('admin.learning.content-access',['kind'=>$data['kind']])->with('success','Klasifikasi akses disimpan.');
     }
 
     public function requests(Request $request): mixed
     {
         $this->guard($request);
-        $data=$request->validate(['status'=>['nullable',Rule::in(['pending','completed','rejected'])], 'q'=>['nullable','string','max:100'], 'request'=>['nullable','integer','min:1']]);
+        $data=\Illuminate\Support\Facades\Validator::make(array_replace($request->all(),['request'=>\App\Support\PublicReference::input('PackageUpgradeRequest',$request->query('request'))]),['status'=>['nullable',Rule::in(['pending','completed','rejected'])], 'q'=>['nullable','string','max:100'], 'request'=>['nullable','integer','min:1']])->validate();
         $status=$data['status'] ?? null; $term=trim($data['q'] ?? '');
         $query=PackageUpgradeRequest::query()->with(['participant','sourcePlan','targetPlan','targetVersion']);
         if ($status) $query->where('status',$status);
@@ -258,7 +260,7 @@ class PackageCatalogController extends Controller
                 ->addColumn('target_title',fn($r)=>$r->targetVersion->title)
                 ->addColumn('quote_display',fn($r)=>$r->quote_terms ? 'Rp'.number_format($r->quote_terms['price_idr'],0,',','.') : 'Manual')
                 ->addColumn('created_display',fn($r)=>$r->created_at->timezone('Asia/Jakarta')->format('d M Y H:i').' WIB')
-                ->addColumn('url',fn($r)=>route('admin.packages.requests',['request'=>$r->id]))
+                ->addColumn('url',fn($r)=>\App\Support\PublicReference::url('admin.packages.requests',['request'=>$r->id]))
                 ->only(['id','reference','participant_name','target_title','quote_display','status','created_display','url'])->escapeColumns(['*'])->toJson();
         }
         $selected=isset($data['request']) ? PackageUpgradeRequest::query()->with(['participant','sourcePlan','targetPlan','targetVersion'])->findOrFail($data['request']) : null;
@@ -275,7 +277,7 @@ class PackageCatalogController extends Controller
             'reason' => ['required','string','min:12','max:500'], 'confirmed' => ['required','accepted'],
             'manual_verified' => ['required_if:decision,completed','accepted'], 'payment_method'=>['nullable','string','max:80']]);
         $service->decide($request->user(), $upgrade, $data['decision'], $data['reason'], !empty($data['manual_verified']), $data['payment_method']??null);
-        return redirect()->route('admin.packages.requests',['request'=>$upgrade->id])->with('success','Pengajuan telah diproses secara manual dan dicatat di audit.');
+        return \App\Support\PublicReference::redirect('admin.packages.requests',['request'=>$upgrade->id])->with('success','Pengajuan telah diproses secara manual dan dicatat di audit.');
     }
     public function receipt(Request $request, PackageUpgradeRequest $upgrade): mixed
     {

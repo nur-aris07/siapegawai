@@ -33,7 +33,7 @@ class ClassMonitoringController extends Controller
                 })
                 ->addColumn('progress_percent', fn ($row) => $totals['publishedMaterials'] === 0
                     ? 0 : (int) round((int) $row->completed_count * 100 / $totals['publishedMaterials']))
-                ->addColumn('detail_url', fn ($row) => route('admin.classes.monitoring.show', [$class, $row->user_id]))
+                ->addColumn('detail_url', fn ($row) => \App\Support\PublicReference::url('admin.classes.monitoring.show', [$class, $row->user_id]))
                 ->orderColumn('name', 'user.name $1')
                 ->orderColumn('enrollment_status', 'enrollment.status $1')
                 ->escapeColumns(['*'])

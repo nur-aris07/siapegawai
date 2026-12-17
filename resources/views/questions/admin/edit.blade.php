@@ -23,13 +23,13 @@
 @if($question->status === 'archived')
   <section class="admin-v1-panel"><h2>Soal diarsipkan</h2><p>Konten tersimpan untuk audit. Soal arsip tidak dapat diedit atau diterbitkan.</p><div class="admin-v1-text-block">{{ $version?->body }}</div></section>
 @else
-  @include('questions.admin.form', ['action'=>route('questions.admin.update',$question), 'method'=>'PUT'])
+  @include('questions.admin.form', ['action'=>\App\Support\PublicReference::url('questions.admin.update',$question), 'method'=>'PUT'])
   @if(!$pendingDraft && $activeVersion)
     {{-- C-03: one editor/composer only; the published snapshot is in the preview tab above. --}}
     <section class="admin-v1-panel fig-editor-start-revision">
       <h2>Mulai revisi dengan gambar</h2>
       <p>Sebelum menambah atau mengganti gambar, buat draft revisi. Salinan media mendapat object key privat baru; versi aktif tidak diubah.</p>
-      <form method="POST" action="{{ route('questions.admin.start-revision',$question) }}">@csrf
+      <form method="POST" action="{{ \App\Support\PublicReference::url('questions.admin.start-revision',$question) }}">@csrf
         <input type="hidden" name="edit_token" value="{{ $editToken }}">
         <x-sg.button variant="secondary" type="submit">Mulai draft revisi</x-sg.button>
       </form>
@@ -46,7 +46,7 @@
         @if($pendingDraft->media->isNotEmpty())
           <p class="fig-editor-lock" role="status">Publikasi soal bergambar masih terkunci di runtime normal sampai FIG-P3/P4. Draft dan preview admin tetap tersedia.</p>
         @endif
-        <form method="POST" action="{{ route('questions.admin.publish',$question) }}" class="admin-v1-action-form">@csrf
+        <form method="POST" action="{{ \App\Support\PublicReference::url('questions.admin.publish',$question) }}" class="admin-v1-action-form">@csrf
           <input type="hidden" name="edit_token" value="{{ $editToken }}">
           <label class="check-line"><input type="checkbox" name="confirmed_review" value="1" required><span>Saya sudah memeriksa kunci dan pembahasan soal ini.</span></label>
           <x-sg.button variant="primary" :compact="true" type="submit">{{ $activeVersion ? 'Terbitkan revisi v'.$pendingDraft->version_number : 'Terbitkan versi '.$pendingDraft->version_number }}</x-sg.button>
@@ -54,7 +54,7 @@
         @if($activeVersion)
           <x-sg.button variant="destructive" :compact="true" type="button" data-f5-dialog-open="discard-question-draft">Batalkan draft revisi v{{ $pendingDraft->version_number }}</x-sg.button><dialog id="discard-question-draft" class="f5-dialog" aria-labelledby="discard-question-draft-title"><div class="f5-dialog-head"><h2 id="discard-question-draft-title">Batalkan draft revisi v{{ $pendingDraft->version_number }}</h2><x-sg.button variant="secondary" :compact="true" type="button" data-f5-dialog-close>Tutup</x-sg.button></div>
             <p>Buang draft revisi ini dan kembali menggunakan versi terbit v{{ $activeVersion->version_number }}. Tindakan ini tidak dapat diurungkan; keputusan tetap dicatat pada audit.</p>
-            <form method="POST" action="{{ route('questions.admin.discard-draft', $question) }}" class="admin-v1-action-form">
+            <form method="POST" action="{{ \App\Support\PublicReference::url('questions.admin.discard-draft', $question) }}" class="admin-v1-action-form">
               @csrf
               <input type="hidden" name="edit_token" value="{{ $editToken }}">
               <label class="admin-v1-field">Alasan pembatalan draft (wajib)
@@ -70,7 +70,7 @@
       @endif
     </section>
     <section class="admin-v1-panel"><h2>Arsipkan soal</h2><p>Arsip menghapus soal dari katalog produksi aktif, tetapi tidak menghapus versi atau audit.</p>
-      @include('admin.partials.f5-reason-dialog',['dialogId'=>'archive-question','actionLabel'=>'Arsipkan soal','actionUrl'=>route('questions.admin.archive',$question),'consequence'=>'Arsip menghapus soal dari katalog produksi aktif, tetapi tidak menghapus versi atau audit.','reasonName'=>'archive_reason','minReason'=>10])
+      @include('admin.partials.f5-reason-dialog',['dialogId'=>'archive-question','actionLabel'=>'Arsipkan soal','actionUrl'=>\App\Support\PublicReference::url('questions.admin.archive',$question),'consequence'=>'Arsip menghapus soal dari katalog produksi aktif, tetapi tidak menghapus versi atau audit.','reasonName'=>'archive_reason','minReason'=>10])
     </section>
   </div>
 @endif

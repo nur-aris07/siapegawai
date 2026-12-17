@@ -24,7 +24,7 @@
         <span data-fig-published-option="{{ $option->label }}">{{ $option->body }}</span>
       @endforeach
       @foreach($question->currentVersion->media as $media)
-        <img data-fig-published-media="{{ $media->slot }}" data-fig-order="{{ $media->position }}" src="{{ route('questions.admin.media.preview',[$question,$media]) }}" alt="{{ $media->alt_text ?: 'Gambar ilustrasi soal' }}">
+        <img data-fig-published-media="{{ $media->slot }}" data-fig-order="{{ $media->position }}" src="{{ \App\Support\PublicReference::url('questions.admin.media.preview',[$question,$media]) }}" alt="{{ $media->alt_text ?: 'Gambar ilustrasi soal' }}">
       @endforeach
     </template>
   @endif

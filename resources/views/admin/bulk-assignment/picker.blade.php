@@ -1,8 +1,8 @@
 <section class="admin-v1-panel sg-bulk-assign" data-bulk-assignment
   data-mode="{{ !empty($bulkCreateSearchUrl) ? 'create' : 'append' }}" data-max="{{ $bulkMax ?? ($bulkDomain==='qq' ? 40 : 100) }}"
-  data-search-url="{{ !empty($bulkCreateSearchUrl) ? $bulkCreateSearchUrl : route('admin.bulk-assignment.search', ['domain'=>$bulkDomain, 'target'=>$bulkTarget]) }}"
-  @if(empty($bulkCreateSearchUrl))data-preview-url="{{ route('admin.bulk-assignment.preview', ['domain'=>$bulkDomain, 'target'=>$bulkTarget]) }}"@endif
-  @if(empty($bulkCreateSearchUrl))data-confirm-url="{{ route('admin.bulk-assignment.confirm', ['domain'=>$bulkDomain, 'target'=>$bulkTarget]) }}"@endif>
+  data-search-url="{{ !empty($bulkCreateSearchUrl) ? $bulkCreateSearchUrl : \App\Support\PublicReference::url('admin.bulk-assignment.search', ['domain'=>$bulkDomain, 'target'=>$bulkTarget]) }}"
+  @if(empty($bulkCreateSearchUrl))data-preview-url="{{ \App\Support\PublicReference::url('admin.bulk-assignment.preview', ['domain'=>$bulkDomain, 'target'=>$bulkTarget]) }}"@endif
+  @if(empty($bulkCreateSearchUrl))data-confirm-url="{{ \App\Support\PublicReference::url('admin.bulk-assignment.confirm', ['domain'=>$bulkDomain, 'target'=>$bulkTarget]) }}"@endif>
   @if(empty($bulkCreateSearchUrl))
     <header class="sg-bulk-assign__head">
       <div><h2>Tambahkan soal ke draft</h2><p class="admin-v1-muted">Cari dan pilih soal terbit untuk ditambahkan setelah pratinjau dan konfirmasi.</p></div>

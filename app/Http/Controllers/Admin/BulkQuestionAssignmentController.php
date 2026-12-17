@@ -19,7 +19,13 @@ class BulkQuestionAssignmentController extends Controller
     {
         $data=$request->validate(['version_ids'=>['required','array','min:1','max:100'],
             'version_ids.*'=>['required','integer','min:1']]);
-        return response()->json($service->preview($domain,$target,$request->user(),$data['version_ids']));
+        $result=$service->preview($domain,$target,$request->user(),$data['version_ids']);
+        if (\App\Support\PublicReference::enabled()) {
+            $result['append_order']=array_map(fn($id)=>\App\Support\PublicReference::value('QuestionVersion',$id),$result['append_order']);
+            foreach ($result['errors'] as &$error) unset($error['id']);
+            unset($error);
+        }
+        return response()->json($result);
     }
 
     public function confirm(Request $request,string $domain,int $target,BulkQuestionAssignmentService $service): JsonResponse

@@ -3,8 +3,8 @@
          data-expires-ms="{{ $attempt->question_expires_at->getTimestampMs() }}"
          data-feedback-until-ms="{{ $attempt->feedback_until?->getTimestampMs() ?? 0 }}"
          data-server-now-ms="{{ now('UTC')->getTimestampMs() }}"
-         data-next-url="{{ route('member.quick-quizzes.next', $attempt) }}"
-         data-answer-url="{{ route('member.quick-quizzes.answer', $attempt) }}">
+         data-next-url="{{ \App\Support\PublicReference::url('member.quick-quizzes.next', $attempt) }}"
+         data-answer-url="{{ \App\Support\PublicReference::url('member.quick-quizzes.answer', $attempt) }}">
     <div class="qq-exam-progress" aria-label="Progres Quiz Kilat">
         <span>Soal {{ $attempt->current_index + 1 }}/{{ $attempt->total_questions }}</span>
         <span>{{ $attempt->phase === 'feedback' ? 'Jawaban terkunci · lihat pembahasan' : 'Pilih satu jawaban' }}</span>
@@ -13,9 +13,9 @@
     <h2 id="qq-question-title" tabindex="-1">{{ $item->version->body }}</h2>
     <x-question-version-media :version="$item->version" media-slot="stem" domain="qq" :attempt="$attempt" :item="$item" />
     @if($attempt->phase === 'question')
-        <form id="qq-answer-form" action="{{ route('member.quick-quizzes.answer', $attempt) }}" method="POST">
+        <form id="qq-answer-form" action="{{ \App\Support\PublicReference::url('member.quick-quizzes.answer', $attempt) }}" method="POST">
             @csrf
-            <input type="hidden" name="item_id" value="{{ $item->id }}">
+            <input type="hidden" name="item_id" value="{{ \App\Support\PublicReference::value($item) }}">
             <fieldset class="qq-answers">
                 <legend>Pilih jawaban untuk mengunci soal</legend>
                 @foreach($item->version->options as $opt)
@@ -60,7 +60,7 @@
                 <x-question-version-media :version="$item->version" media-slot="explanation" domain="qq" :attempt="$attempt" :item="$item" />
             </div>
         </div>
-        <form method="POST" action="{{ route('member.quick-quizzes.next', $attempt) }}" id="qq-next-form">
+        <form method="POST" action="{{ \App\Support\PublicReference::url('member.quick-quizzes.next', $attempt) }}" id="qq-next-form">
             @csrf
             <button type="submit" class="button button-primary" id="qq-next-button">{{ $attempt->current_index + 1 === $attempt->total_questions ? 'Lihat hasil' : 'Soal berikutnya →' }}</button>
             <p class="qq-help" id="qq-feedback-status" role="status" aria-live="polite">Feedback tampil sekurangnya 5 detik sebelum berpindah. Jika koneksi terputus, sesi dapat dipulihkan.</p>

@@ -20,7 +20,7 @@
   <div class="pkg-notice"><strong>Langkah berikutnya: hubungi admin melalui WhatsApp</strong><p>Admin memberikan petunjuk pembayaran dan menerima konfirmasi secara manual di luar SIAPEGAWAI. Setelah verifikasi, status pengajuan akan diperbarui.</p><details><summary>Pratinjau pesan WhatsApp (simulasi QA)</summary><p>{{ $whatsappMessage }}</p></details><p>Mode QA: tombol menuju WhatsApp nyata tidak diaktifkan.</p></div>
   @endif
   @if(app(\App\Services\MemberEntitlementService::class)->enabled() && $upgrade->status==='completed' && $upgrade->payment_confirmation)
-  <div class="pkg-notice"><strong>Konfirmasi pembayaran QA tersedia</strong><p>Metode: {{ $upgrade->payment_confirmation['method'] }}. Dokumen simulasi, bukan bukti transaksi nyata.</p><a class="button button-outline" href="{{ route('member.packages.request.receipt',$upgrade) }}">Unduh konfirmasi pembayaran (PDF)</a></div>
+  <div class="pkg-notice"><strong>Konfirmasi pembayaran QA tersedia</strong><p>Metode: {{ $upgrade->payment_confirmation['method'] }}. Dokumen simulasi, bukan bukti transaksi nyata.</p><a class="button button-outline" href="{{ \App\Support\PublicReference::url('member.packages.request.receipt',$upgrade) }}">Unduh konfirmasi pembayaran (PDF)</a></div>
   @endif
   @if($upgrade->status === 'pending' && $whatsappUrl)
     <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" class="button button-primary">Pembayaran dan konfirmasi via WhatsApp resmi</a>

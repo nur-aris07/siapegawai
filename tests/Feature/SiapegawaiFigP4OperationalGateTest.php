@@ -58,7 +58,7 @@ final class SiapegawaiFigP4OperationalGateTest extends TestCase
         $key = 'questions/bb/'.str_repeat('b',48).'.png';
         Storage::disk('question_media_private')->put($key, $bytes);
         $size = getimagesizefromstring($bytes);
-        DB::table('question_version_media')->insert([
+        DB::table('question_version_media')->insert(['public_id'=>\App\Support\PublicReference::uuid(),
             'question_version_id'=>$v->id, 'slot'=>'stem', 'position'=>1,
             'object_key'=>$key, 'sha256'=>hash('sha256',$bytes),
             'mime_type'=>'image/png', 'byte_size'=>strlen($bytes),

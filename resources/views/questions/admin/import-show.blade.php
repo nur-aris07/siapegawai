@@ -8,7 +8,7 @@
   <div class="qi-section-heading"><div><h2 id="qi-status-title">Status batch: <span class="qi-status qi-status-{{ $batch->status }}">{{ ['ready'=>'Siap dikonfirmasi','invalid'=>'Perlu perbaikan','failed'=>'Gagal diproses','expired'=>'Kedaluwarsa','committed'=>'Tersimpan'][$batch->status] ?? $batch->status }}</span></h2><p>Ukuran: {{ number_format($batch->byte_count,0,',','.') }} byte · Tenggat: {{ $batch->expires_at->format('d M Y H:i') }}</p></div></div>
   @if($batch->status === 'committed')
   @if($isZip)
-  <p><x-sg.button variant="secondary" :href="route('questions.qc.index')">Lanjut ke QC Workspace</x-sg.button></p>
+  <p><x-sg.button variant="secondary" :href="\App\Support\PublicReference::url('questions.qc.index')">Lanjut ke QC Workspace</x-sg.button></p>
   @endif
   <div class="qi-callout qi-callout-success" role="status"><svg class="qi-icon" aria-hidden="true"><use href="#ic-check"></use></svg><span><strong>Berhasil:</strong> {{ $batch->result['count'] ?? 0 }} soal tersimpan sebagai draft. Tidak ada publish atau assignment otomatis.</span></div>
   @elseif($batch->expires_at->isPast())<div class="qi-callout qi-callout-danger" role="alert"><svg class="qi-icon" aria-hidden="true"><use href="#ic-alert-circle"></use></svg><span>Batch telah kedaluwarsa. Unggah kembali CSV yang sudah diperbaiki.</span></div>

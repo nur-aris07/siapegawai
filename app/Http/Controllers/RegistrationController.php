@@ -133,7 +133,7 @@ class RegistrationController extends Controller
             ]);
         if ($request->ajax()) {
             return DataTables::eloquent($query)
-                ->addColumn('detail_url', fn (RegistrationRequest $r) => route('registration.show', $r->user_id))
+                ->addColumn('detail_url', fn (RegistrationRequest $r) => \App\Support\PublicReference::url('registration.show', $r->user_id))
                 ->filterColumn('reference_code', fn ($q, $term) => $q->where('registration_requests.reference_code', 'like', '%'.$term.'%'))
                 ->filterColumn('applicant_name', fn ($q, $term) => $q->where('users.name', 'like', '%'.$term.'%'))
                 ->filterColumn('email', fn ($q, $term) => $q->where('users.email', 'like', '%'.$term.'%'))
@@ -165,6 +165,6 @@ class RegistrationController extends Controller
             'external_reference' => ['nullable', 'string', 'max:120'],
         ]);
         $service->decide($user, $request->user(), $data['decision'], $data['admin_note'], $data['external_reference'] ?? null);
-        return redirect()->route('registration.show', $user)->with('success', 'Keputusan registrasi tersimpan dengan audit.');
+        return \App\Support\PublicReference::redirect('registration.show', $user)->with('success', 'Keputusan registrasi tersimpan dengan audit.');
     }
 }

@@ -45,7 +45,7 @@ final class MemberQuickQuizReviewController extends Controller
         $filter = $request->input('filter', 'perlu');
         $filter = is_string($filter) && in_array($filter, QuickQuizReviewService::FILTERS, true)
             ? $filter : 'perlu';
-        $target = route('member.quick-quizzes.review', ['attempt' => $attempt, 'filter' => $filter]);
+        $target = \App\Support\PublicReference::url('member.quick-quizzes.review', ['attempt' => $attempt, 'filter' => $filter]);
         // Restrict the anchor to a database integer, not an untrusted URL fragment.
         return redirect()->to($target.'#qq-review-answer-'.(int) $answer->id)
             ->with('status', $message)

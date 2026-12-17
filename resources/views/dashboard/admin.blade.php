@@ -19,9 +19,9 @@
 </div>
 <div class="admin-v1-dashboard-panels f5-admin-bottom">
 @if($pendingPackageCount !== null)
-<section class="admin-v1-panel admin-v1-dashboard-requests {{ $pendingPackageCount > 0 ? 'f5-active-queue' : '' }}"><h2>Pengajuan paket</h2><p><strong>{{ $pendingPackageCount }}</strong> menunggu keputusan. Verifikasi pembayaran dilakukan di luar aplikasi.</p><x-sg.action-link :arrow="true" :href="route('admin.packages.requests',['status'=>'pending'])" class="admin-v1-inline-link">Tinjau antrean pengajuan</x-sg.action-link></section>
+<section class="admin-v1-panel admin-v1-dashboard-requests {{ $pendingPackageCount > 0 ? 'f5-active-queue' : '' }}"><h2>Pengajuan paket</h2><p><strong>{{ $pendingPackageCount }}</strong> menunggu keputusan. Verifikasi pembayaran dilakukan di luar aplikasi.</p><x-sg.action-link :arrow="true" :href="\App\Support\PublicReference::url('admin.packages.requests',['status'=>'pending'])" class="admin-v1-inline-link">Tinjau antrean pengajuan</x-sg.action-link></section>
 @endif
-<section class="admin-v1-panel f5-admin-editorial-links" aria-labelledby="f5-editorial-title"><h2 id="f5-editorial-title">Produksi &amp; pemeriksaan konten</h2><x-sg.action-link :arrow="true" :href="route('questions.import.index')" class="admin-v1-inline-link">Impor Soal (CSV / ZIP)</x-sg.action-link><x-sg.action-link :arrow="true" :href="route('questions.qc.index')" class="admin-v1-inline-link">QC Workspace</x-sg.action-link></section>
+<section class="admin-v1-panel f5-admin-editorial-links" aria-labelledby="f5-editorial-title"><h2 id="f5-editorial-title">Produksi &amp; pemeriksaan konten</h2><x-sg.action-link :arrow="true" :href="route('questions.import.index')" class="admin-v1-inline-link">Impor Soal (CSV / ZIP)</x-sg.action-link><x-sg.action-link :arrow="true" :href="\App\Support\PublicReference::url('questions.qc.index')" class="admin-v1-inline-link">QC Workspace</x-sg.action-link></section>
 </div>
 <p class="admin-v1-footnote">Jangan gunakan aplikasi sebagai layanan produksi sebelum kontrol keamanan rilis terpenuhi.</p>
 </div>

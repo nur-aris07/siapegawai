@@ -7,7 +7,7 @@
     <h2>Daftar kategori</h2><p>Pilih kategori untuk mengatur topik dan statusnya.</p>
     <div class="table-scroll"><table class="data-table admin-v1-table"><thead><tr><th>Kode</th><th>Nama</th><th>Topik</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
       @forelse($subjects as $subject)
-        <tr><td><strong>{{ $subject->code }}</strong></td><td>{{ $subject->name }}</td><td>{{ $subject->topics_count }}</td><td><span class="admin-v1-status {{ $subject->status === 'active' ? 'published' : 'archived' }}">{{ $subject->status === 'active' ? 'Aktif' : 'Nonaktif' }}</span></td><td><x-sg.action-link :href="route('subjects.admin.show',$subject)">Kelola</x-sg.action-link></td></tr>
+        <tr><td><strong>{{ $subject->code }}</strong></td><td>{{ $subject->name }}</td><td>{{ $subject->topics_count }}</td><td><span class="admin-v1-status {{ $subject->status === 'active' ? 'published' : 'archived' }}">{{ $subject->status === 'active' ? 'Aktif' : 'Nonaktif' }}</span></td><td><x-sg.action-link :href="\App\Support\PublicReference::url('subjects.admin.show',$subject)">Kelola</x-sg.action-link></td></tr>
       @empty<tr><td colspan="5">Belum ada kategori.</td></tr>@endforelse
     </tbody></table></div>
   </section>

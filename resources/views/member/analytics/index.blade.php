@@ -53,7 +53,7 @@
                 <div class="domain-hub-figure" aria-label="Progres materi kelas aktif">
                     <h3>Progres materi kelas</h3><p class="domain-hub-caption">Materi terbit yang sudah ditandai selesai; maksimal tiga kelas terbaru</p>
                     @foreach($classes['previews'] as $class)
-                        <div class="domain-hub-class-row"><div class="domain-hub-class-meta"><a href="{{ route('member.classes.show', $class['class_id']) }}">{{ $class['title'] }}</a><span>{{ $class['total'] > 0 ? $class['completed'].' / '.$class['total'].' materi' : 'Belum ada materi terbit' }}</span></div>
+                        <div class="domain-hub-class-row"><div class="domain-hub-class-meta"><a href="{{ \App\Support\PublicReference::url('member.classes.show', $class['class_id']) }}">{{ $class['title'] }}</a><span>{{ $class['total'] > 0 ? $class['completed'].' / '.$class['total'].' materi' : 'Belum ada materi terbit' }}</span></div>
                         @if($class['total'] > 0)<progress value="{{ $class['completed'] }}" max="{{ $class['total'] }}">{{ $class['percent'] }}%</progress>@endif</div>
                     @endforeach
                     @if($classes['more'] > 0)<p class="domain-hub-caption">{{ $classes['more'] }} kelas aktif lain dapat dibuka melalui Kelas saya.</p>@endif

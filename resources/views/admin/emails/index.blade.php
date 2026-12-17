@@ -26,10 +26,10 @@
 <p>Pending: {{ $counts['pending'] ?? 0 }} · Processing: {{ $counts['processing'] ?? 0 }} · Diterima SMTP: {{ $counts['sent'] ?? 0 }} · Gagal: {{ $counts['failed'] ?? 0 }}</p>
 <p class="muted">Status <strong>sent</strong> hanya berarti SMTP menerima pengiriman, bukan bukti masuk Inbox. Sebelum meminta kirim ulang, periksa Inbox, Spam, dan Promosi. Kirim ulang hanya oleh superadmin, minimal jeda 30 menit, maksimal dua kali per notifikasi asli.</p>
 <div class="table-responsive"><table><thead><tr><th>ID</th><th>Event</th><th>Status</th><th>Percobaan</th><th>Kategori gagal</th><th>Tindakan</th></tr></thead><tbody>
-@forelse($items as $item)<tr><td>{{ $item->id }}</td><td>{{ $item->event_type }}</td><td>{{ $item->status }}</td><td>{{ $item->attempts }}</td><td>{{ $item->failure_code ?: '—' }}</td><td>@if($item->status==='pending' && $item->attempts===0)
-<form method="POST" action="{{ route('admin.account-emails.retry', $item) }}">@csrf<x-sg.action-link type="submit">Antrekan</x-sg.action-link></form>
+@forelse($items as $item)<tr><td>{{ \App\Support\PublicReference::value($item) }}</td><td>{{ $item->event_type }}</td><td>{{ $item->status }}</td><td>{{ $item->attempts }}</td><td>{{ $item->failure_code ?: '—' }}</td><td>@if($item->status==='pending' && $item->attempts===0)
+<form method="POST" action="{{ \App\Support\PublicReference::url('admin.account-emails.retry', $item) }}">@csrf<x-sg.action-link type="submit">Antrekan</x-sg.action-link></form>
 @elseif($item->status==='sent' && str_starts_with((string) $item->event_key, 'account:'))
-<form method="POST" action="{{ route('admin.account-emails.resend', $item) }}">
+<form method="POST" action="{{ \App\Support\PublicReference::url('admin.account-emails.resend', $item) }}">
 @csrf
 <label class="f5-email-check"><input type="checkbox" name="checked_mailbox" value="1" required> Sudah periksa Inbox, Spam, dan Promosi</label>
 <x-sg.action-link type="submit">Minta kirim ulang</x-sg.action-link>

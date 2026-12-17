@@ -6,7 +6,7 @@
   </div>
   <div class="pkg-picker-list">
   @forelse($options as $edition)
-    <label class="pkg-check pkg-picker-option" data-picker-option><input type="checkbox" name="{{ $name }}[]" value="{{ $edition->id }}" @checked(in_array((int)$edition->id,$selected,true))><span>{{ $kind==='qq' ? $edition->currentVersion->title : ($kind==='cat' ? $edition->name : $edition->title) }} @if($kind!=='class')<small>{{ $edition->code }}</small>@endif</span></label>
+    <label class="pkg-check pkg-picker-option" data-picker-option><input type="checkbox" name="{{ $name }}[]" value="{{ \App\Support\PublicReference::value($edition) }}" @checked(in_array((int)$edition->id,$selected,true))><span>{{ $kind==='qq' ? $edition->currentVersion->title : ($kind==='cat' ? $edition->name : $edition->title) }} @if($kind!=='class')<small>{{ $edition->code }}</small>@endif</span></label>
   @empty<p>Belum ada konten yang dapat dipilih.</p>@endforelse
   </div>
   <p data-picker-empty hidden>Tidak ada hasil yang cocok.</p>

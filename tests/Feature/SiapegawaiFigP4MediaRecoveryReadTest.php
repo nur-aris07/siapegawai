@@ -44,7 +44,7 @@ final class SiapegawaiFigP4MediaRecoveryReadTest extends TestCase
         $this->assertIsArray($size);
         $key = 'questions/aa/'.str_repeat('a',48).'.png';
         Storage::disk('question_media_private')->put($key, $bytes);
-        DB::table('question_version_media')->insert([
+        DB::table('question_version_media')->insert(['public_id'=>\App\Support\PublicReference::uuid(),
             'question_version_id' => $version->id,
             'slot' => 'stem', 'position' => 1,
             'object_key' => $key, 'sha256' => hash('sha256', $bytes),

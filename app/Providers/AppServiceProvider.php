@@ -27,6 +27,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Route names are associative keys; do not unpack them into PHP named arguments.
+        $parameters = [];
+        foreach (\App\Support\PublicReference::ROUTES as $mapping) {
+            foreach (array_keys($mapping) as $parameter) {
+                $parameters[$parameter] = true;
+            }
+        }
+        foreach (array_keys($parameters) as $parameter) {
+            \Illuminate\Support\Facades\Route::bind($parameter, fn($value,$route)=>\App\Support\PublicReference::bind($parameter,$value,$route));
+        }
         Gate::policy(ClassPractice::class, ClassPracticePolicy::class);
         Gate::policy(QuickQuiz::class, QuickQuizPolicy::class);
 

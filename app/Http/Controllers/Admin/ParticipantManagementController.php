@@ -33,7 +33,7 @@ class ParticipantManagementController extends Controller
 
         if ($request->ajax()) {
             return DataTables::eloquent($query)
-                ->addColumn('detail_url', fn (User $user) => route('admin.participants.show', $user))
+                ->addColumn('detail_url', fn (User $user) => \App\Support\PublicReference::url('admin.participants.show', $user))
                 ->filterColumn('name', fn ($q, $term) => $q->where('users.name', 'like', '%'.$term.'%'))
                 ->filterColumn('email', fn ($q, $term) => $q->where('users.email', 'like', '%'.$term.'%'))
                 ->filterColumn('status', fn ($q, $term) => $q->where('users.status', 'like', '%'.$term.'%'))
@@ -87,7 +87,7 @@ class ParticipantManagementController extends Controller
         ]);
 
         $service->changeStatus($user, $request->user(), $data['action'], $data['reason']);
-        return redirect()->route('admin.participants.show', $user)
+        return \App\Support\PublicReference::redirect('admin.participants.show', $user)
             ->with('success', $data['action'] === 'suspend'
                 ? 'Akses peserta ditangguhkan dan tercatat di audit.'
                 : 'Akses peserta diaktifkan kembali dan tercatat di audit.');
@@ -107,7 +107,7 @@ class ParticipantManagementController extends Controller
         $endsAt = !empty($data['ends_at'])
             ? CarbonImmutable::parse($data['ends_at'], 'Asia/Jakarta')->utc()->toDateTimeString() : null;
         $service->setPlan($request->user(), $user, $plan, $data['reason'], $endsAt);
-        return redirect()->route('admin.participants.show', $user)
+        return \App\Support\PublicReference::redirect('admin.participants.show', $user)
             ->with('success', 'Paket peserta diperbarui. Kuota hari ini tidak di-reset.');
     }
 }

@@ -38,6 +38,13 @@ class MemberClassPracticeController extends Controller
         $owned=ClassPracticeAttempt::query()->where('user_id',$request->user()->id)->whereHas('practice',fn($q)=>$q->where('class_id',$class->id));
         $query=clone $owned;
         $practiceFilter=$request->query('practice');
+        if (\App\Support\PublicReference::enabled() && $practiceFilter!==null && $practiceFilter!=='') {
+            $legacyQuery=\App\Support\PublicReference::mode()==='strict' && config('identifiers.legacy_history_reads')===true && is_string($practiceFilter) && ctype_digit($practiceFilter);
+            $practiceFilter=\App\Support\PublicReference::id('ClassPractice',$practiceFilter,$legacyQuery);
+            if($legacyQuery) $request->attributes->set('_sg_legacy_read',true);
+            abort_unless($practiceFilter!==null,404);
+            $practiceFilter=(string)$practiceFilter;
+        }
         $practiceFilter=is_string($practiceFilter)&&ctype_digit($practiceFilter)?(int)$practiceFilter:null;
         if ($practiceFilter!==null) {
             abort_unless($class->practices()->whereKey($practiceFilter)->exists(),404);
@@ -70,7 +77,7 @@ class MemberClassPracticeController extends Controller
     {
         $this->scoped($class,$practice);
         $attempt=$service->start($request->user(),$practice);
-        return redirect()->route('member.class-practices.take',[$class,$attempt]);
+        return \App\Support\PublicReference::redirect('member.class-practices.take',[$class,$attempt]);
     }
 
     public function take(Request $request, LearningClass $class, ClassPracticeAttempt $attempt, ClassPracticeAttemptService $service): View|RedirectResponse
@@ -78,7 +85,7 @@ class MemberClassPracticeController extends Controller
         $this->owned($request,$class,$attempt);
         $this->eligible($request,$class,$service);
         $attempt=$service->expire($attempt);
-        if ($attempt->status!=='in_progress') return redirect()->route('member.class-practices.result',[$class,$attempt]);
+        if ($attempt->status!=='in_progress') return \App\Support\PublicReference::redirect('member.class-practices.result',[$class,$attempt]);
         $attempt->load('practice');
         $items=$attempt->practice->items()->with(['version.options','version.media'])->get();
         $answers=$attempt->answers()->get()->keyBy('class_practice_item_id');
@@ -96,7 +103,7 @@ class MemberClassPracticeController extends Controller
         ]);
         $result=$service->save($attempt,(int)$data['item_id'],$data['answer']??null,(bool)$data['flagged']);
         if ($result['closed']) return response()->json([
-            'message'=>'Sesi latihan sudah selesai.','result_url'=>route('member.class-practices.result',[$class,$attempt]),
+            'message'=>'Sesi latihan sudah selesai.','result_url'=>\App\Support\PublicReference::url('member.class-practices.result',[$class,$attempt]),
         ],409);
         return response()->json(['saved'=>true,'answered'=>$result['answered']]);
     }
@@ -106,7 +113,7 @@ class MemberClassPracticeController extends Controller
         $this->owned($request,$class,$attempt);
         $this->eligible($request,$class,$service);
         $service->submit($attempt);
-        return redirect()->route('member.class-practices.result',[$class,$attempt])->with('success','Jawaban Latihan Kelas dikumpulkan.');
+        return \App\Support\PublicReference::redirect('member.class-practices.result',[$class,$attempt])->with('success','Jawaban Latihan Kelas dikumpulkan.');
     }
 
     public function result(Request $request, LearningClass $class, ClassPracticeAttempt $attempt, ClassPracticeAttemptService $service, AssessmentReviewService $review): Response|RedirectResponse
@@ -114,7 +121,7 @@ class MemberClassPracticeController extends Controller
         $this->owned($request,$class,$attempt);
         $this->eligible($request,$class,$service);
         $attempt=$service->expire($attempt);
-        if ($attempt->status==='in_progress') return redirect()->route('member.class-practices.take',[$class,$attempt]);
+        if ($attempt->status==='in_progress') return \App\Support\PublicReference::redirect('member.class-practices.take',[$class,$attempt]);
         $filter = $request->query('filter'); $topic = $request->query('topic');
         $data = $review->overview($attempt,(int)$request->user()->id,(int)$class->id,is_string($filter) ? $filter : 'semua',is_string($topic) ? $topic : null);
         $data['class'] = $class; $data['routePrefix'] = 'member.class-practices'; $data['routeParams'] = ['class'=>$class,'attempt'=>$attempt];

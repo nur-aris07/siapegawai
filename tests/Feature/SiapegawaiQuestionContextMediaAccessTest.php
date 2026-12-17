@@ -254,4 +254,20 @@ final class SiapegawaiQuestionContextMediaAccessTest extends TestCase
         Storage::disk('question_media_private')->put($this->stem->object_key, 'tampered');
         $this->assertZeroWrites(fn()=> $this->get(route('member.tryouts.media',[$attempt,$item,$this->stem]))->assertNotFound());
     }
+    public function test_strict_uuid_media_preserves_phase_and_cross_owner_guards(): void
+    {
+        config(['identifiers.mode'=>'strict','identifiers.schema_ready'=>true]);
+        [$attempt,$item]=$this->cat();[$qq,$qqItem]=$this->qq();
+        $this->actingAs($this->owner);
+        $url=route('member.tryouts.media',[$attempt,$item,$this->stem]);
+        $this->assertStringContainsString($this->stem->public_id,$url);
+        $this->assertZeroWrites(function() use($attempt,$item,$qqItem,$url) {
+            $response=$this->get($url)->assertOk()->assertHeader('Content-Type','image/png');
+            $this->assertSame(file_get_contents(base_path('database/fixtures/fig-p3/pattern-stem.png')),$response->streamedContent());
+            $this->get(route('member.tryouts.media',[$attempt,$item,$this->explanation]))->assertNotFound();
+            $this->get(route('member.tryouts.media',[$attempt,$qqItem->public_id,$this->stem]))->assertNotFound();
+            $this->get(route('member.tryouts.media',[$attempt->id,$item->id,$this->stem->id]))->assertNotFound();
+        });
+        $this->actingAs(User::factory()->create(['role'=>'participant','status'=>'active']))->get($url)->assertNotFound();
+    }
 }

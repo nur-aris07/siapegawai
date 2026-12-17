@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class User extends Authenticatable
 {
+    use \App\Models\Concerns\HasPublicId;
+
     use HasFactory, Notifiable;
 
     protected $fillable = ['name', 'email', 'whatsapp_number', 'password'];

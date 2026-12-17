@@ -52,7 +52,7 @@ if (qc) {
         const span = document.createElement('span'); span.className = `f5-status f5-status--${tone}`; span.textContent = text; span.title = key; return span;
     }
     function safeLink(raw) {
-        try { const u = new URL(raw, location.origin); return u.origin === location.origin && /^\/admin\/soal\/qc\/\d+$/.test(u.pathname) ? u.href : null; } catch (_) { return null; }
+        try { const u = new URL(raw, location.origin); return u.origin === location.origin && /^\/admin\/soal\/qc\/(?:[1-9]\d*|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/.test(u.pathname) ? u.href : null; } catch (_) { return null; }
     }
     function cell(tr, content) { const td=tr.insertCell(); if (content instanceof Node) td.append(content); else td.textContent = String(content ?? '—'); return td; }
     function placeholder(message) { rows.replaceChildren(); cell(rows.insertRow(),message).colSpan=5; }

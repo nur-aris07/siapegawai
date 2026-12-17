@@ -17,7 +17,7 @@
     :status="$attempt->status" :active="$attempt->status === 'active'"
     :score="$attempt->status === 'active' ? null : number_format((float)$attempt->score_percent,2,',','.').'%'"
     :score-detail="$attempt->correct_count.'/'.$attempt->total_questions.' benar'"
-    :href="$attempt->status === 'active' ? route('member.quick-quizzes.take',$attempt) : route('member.quick-quizzes.result',$attempt)" />
+    :href="$attempt->status === 'active' ? \App\Support\PublicReference::url('member.quick-quizzes.take',$attempt) : \App\Support\PublicReference::url('member.quick-quizzes.result',$attempt)" />
 @endforeach</div>
 @endif
 @include('member.partials.pagination',['paginator'=>$attempts,'paginationLabel'=>'Halaman riwayat Quiz Kilat'])

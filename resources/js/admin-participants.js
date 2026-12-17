@@ -29,7 +29,7 @@ if (panel) {
         if (typeof raw !== 'string') return null;
         try {
             const url = new URL(raw, location.origin);
-            if (url.origin === location.origin && /^\/admin\/peserta\/\d+$/.test(url.pathname)) return url.href;
+            if (url.origin === location.origin && /^\/admin\/peserta\/(?:[1-9]\d*|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/.test(url.pathname)) return url.href;
         } catch (_) { /* malformed URL */ }
         return null;
     };

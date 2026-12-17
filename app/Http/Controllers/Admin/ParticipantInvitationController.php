@@ -67,7 +67,7 @@ class ParticipantInvitationController extends Controller
             return $member;
         }, 3);
         $sent = $this->sendInvitation($member, $actor);
-        return redirect()->route('admin.participants.show', $member)
+        return \App\Support\PublicReference::redirect('admin.participants.show', $member)
             ->with($sent ? 'success' : 'warning', $sent
                 ? 'Akun pending dibuat. Permintaan email pengaturan password diterima mailer; konfirmasi penerimaan di kotak masuk tetap diperlukan.'
                 : 'Akun pending dibuat, tetapi undangan belum terkirim. Konfigurasikan mailer SMTP pengujian (bukan log/array), lalu kirim ulang.');

@@ -180,9 +180,9 @@ class SiapegawaiQuestionVersionMediaFoundationTest extends TestCase
             'mime_type' => 'image/png', 'byte_size' => 72,
             'width_px' => 3, 'height_px' => 3,
         ];
-        \Illuminate\Support\Facades\DB::table('question_version_media')->insert($makeRow('a'));
+        \Illuminate\Support\Facades\DB::table('question_version_media')->insert($makeRow('a')+['public_id'=>\App\Support\PublicReference::uuid()]);
         $this->expectException(\Illuminate\Database\QueryException::class);
-        \Illuminate\Support\Facades\DB::table('question_version_media')->insert($makeRow('b'));
+        \Illuminate\Support\Facades\DB::table('question_version_media')->insert($makeRow('b')+['public_id'=>\App\Support\PublicReference::uuid()]);
     }
 
     public function test_database_constraint_prevents_duplicate_slots_and_unlisted_public_disk(): void

@@ -15,16 +15,16 @@
     @if($pending)
     <aside class="pkg-pending" aria-labelledby="pkg-pending-title">
       <div><span class="pkg-status pkg-status--pending">Menunggu verifikasi</span><h2 id="pkg-pending-title">Pengajuan paket sedang diproses</h2><p>Referensi: <strong>{{ $pending->reference }}</strong>. Paket aktif Anda belum berubah. Pengajuan baru dapat dibuat setelah proses ini selesai.</p></div>
-      <a class="button button-outline" href="{{ route('member.packages.request',$pending) }}">Lihat rincian pengajuan</a>
+      <a class="button button-outline" href="{{ \App\Support\PublicReference::url('member.packages.request',$pending) }}">Lihat rincian pengajuan</a>
     </aside>
     @endif
     <div class="pkg-editorial-list">
     @forelse($catalog as $plan)
       @php($version = $plan->publishedVersion)
       @if($version)
-      <article class="pkg-offer" aria-labelledby="pkg-offer-{{ $plan->id }}">
+      <article class="pkg-offer" aria-labelledby="pkg-offer-{{ \App\Support\PublicReference::value($plan) }}">
         <div class="pkg-offer-main">
-          <h2 id="pkg-offer-{{ $plan->id }}">{{ $version->title }}</h2>
+          <h2 id="pkg-offer-{{ \App\Support\PublicReference::value($plan) }}">{{ $version->title }}</h2>
           <p class="pkg-offer-summary">{{ $version->summary }}</p>
           @if(count($version->benefits ?? []))<ul class="pkg-benefits">@foreach($version->benefits as $benefit)<li>{{ $benefit }}</li>@endforeach</ul>@endif
           @if($f3Mode && $version->entitlement_terms)
@@ -46,7 +46,7 @@
           <span class="pkg-current-label">Paket Anda</span>
         @elseif($plan->code === 'FOKUS')
           @if($f3Mode && $version->entitlement_terms && $current && $current->code === 'PEJUANG' && !$pending && $plan->availability === 'planned')
-            <form method="POST" action="{{ route('member.packages.request.store',$plan) }}">@csrf
+            <form method="POST" action="{{ \App\Support\PublicReference::url('member.packages.request.store',$plan) }}">@csrf
               <label class="pkg-check"><input type="checkbox" name="confirmed" value="1" required> Simulasi QA, tanpa pembayaran.</label>
               <button class="button button-primary" type="submit">Buat quote QA</button>
             </form>
@@ -58,7 +58,7 @@
         @elseif($current && $pending)
           <span class="pkg-muted">Selesaikan pengajuan sebelumnya</span>
         @elseif($current)
-          <form method="POST" action="{{ route('member.packages.request.store', $plan) }}">@csrf
+          <form method="POST" action="{{ \App\Support\PublicReference::url('member.packages.request.store', $plan) }}">@csrf
             <label class="pkg-check"><input type="checkbox" name="confirmed" value="1" required> Saya mengerti pengajuan ini belum mengubah paket atau membuktikan pembayaran.</label>
             <button class="button button-primary" type="submit">Ajukan perubahan paket</button>
           </form>

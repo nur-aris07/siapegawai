@@ -37,7 +37,7 @@ final class QuestionMediaManagementController extends Controller
                 $draft->touch();
             }
         });
-        return redirect()->route('questions.admin.edit', $question)->with('success', 'Gambar privat ditambahkan pada draft.');
+        return \App\Support\PublicReference::redirect('questions.admin.edit', $question)->with('success', 'Gambar privat ditambahkan pada draft.');
     }
 
     public function detach(Request $request, Question $question, QuestionVersionMedia $media, QuestionEditorialMediaCoordinator $coordinator, QuestionVersionMediaService $service): RedirectResponse
@@ -48,7 +48,7 @@ final class QuestionMediaManagementController extends Controller
             $owned = $draft->media()->whereKey($media->id)->firstOrFail();
             $service->detachFromDraft($request->user(), $owned);
         });
-        return redirect()->route('questions.admin.edit', $question)->with('success', 'Referensi media dilepas; bytes immutable disimpan untuk audit/recovery.');
+        return \App\Support\PublicReference::redirect('questions.admin.edit', $question)->with('success', 'Referensi media dilepas; bytes immutable disimpan untuk audit/recovery.');
     }
 
     public function reorder(Request $request, Question $question, QuestionEditorialMediaCoordinator $coordinator): RedirectResponse
@@ -61,7 +61,7 @@ final class QuestionMediaManagementController extends Controller
             'order.*'=>['required','integer','min:1'],
         ]);
         $coordinator->reorder($question, $request->user(), $data['slot'], $data['order'], $data['edit_token']);
-        return redirect()->route('questions.admin.edit', $question)->with('success', 'Urutan gambar draft disimpan.');
+        return \App\Support\PublicReference::redirect('questions.admin.edit', $question)->with('success', 'Urutan gambar draft disimpan.');
     }
 
     public function metadata(Request $request, Question $question, QuestionVersionMedia $media, QuestionEditorialMediaCoordinator $coordinator): RedirectResponse
@@ -74,7 +74,7 @@ final class QuestionMediaManagementController extends Controller
         ]);
         $coordinator->changeMetadata($question, $request->user(), $media->id,
             $data['alt_text'] ?? null, $data['caption'] ?? null, $data['edit_token']);
-        return redirect()->route('questions.admin.edit', $question)->with('success', 'Metadata gambar draft diperbarui.');
+        return \App\Support\PublicReference::redirect('questions.admin.edit', $question)->with('success', 'Metadata gambar draft diperbarui.');
     }
 
     /** Pure GET, no call to attempt/read/settle/expire or draft state mutation. */

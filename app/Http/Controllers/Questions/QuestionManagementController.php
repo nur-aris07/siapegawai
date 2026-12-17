@@ -65,7 +65,7 @@ class QuestionManagementController extends Controller
                 ->addColumn('summary', fn(Question $q)=>Str::limit($q->latestVersion?->body ?? '', 95))
                 ->addColumn('active_version_number', fn(Question $q)=>$q->currentVersion?->version_number)
                 ->addColumn('pending_draft_version_number', fn(Question $q)=>$q->status === 'published' && $q->latestVersion?->review_status === 'draft' ? $q->latestVersion->version_number : null)
-                ->addColumn('detail_url', fn(Question $q)=>route('questions.admin.edit', $q))
+                ->addColumn('detail_url', fn(Question $q)=>\App\Support\PublicReference::url('questions.admin.edit', $q))
                 ->filterColumn('subject_code', fn($q,$value)=>$q->where('subjects.code','like','%'.$value.'%'))
                 ->filterColumn('topic_name', fn($q,$value)=>$q->where('topics.name','like','%'.$value.'%'))
                 ->orderColumn('subject_code', 'subjects.code $1')
@@ -101,7 +101,7 @@ class QuestionManagementController extends Controller
             $batch->cleanupEmptyOptionalE($created);
             return $created;
         }, 3);
-        return redirect()->route('questions.admin.edit', $question)->with('success', 'Draft dan gambar yang dipilih berhasil disimpan. Tinjau versi sebelum publikasi.');
+        return \App\Support\PublicReference::redirect('questions.admin.edit', $question)->with('success', 'Draft dan gambar yang dipilih berhasil disimpan. Tinjau versi sebelum publikasi.');
     }
 
     public function edit(Question $question, QuestionEditorialMediaCoordinator $coordinator): View
@@ -149,7 +149,7 @@ class QuestionManagementController extends Controller
             $batch->cleanupEmptyOptionalE($question);
             return $result;
         }, 3);
-        return redirect()->route('questions.admin.edit', $question)->with(
+        return \App\Support\PublicReference::redirect('questions.admin.edit', $question)->with(
             $result === 'unchanged' && $files === [] ? 'status' : 'success',
             $result === 'unchanged' && $files === []
                 ? 'Tidak ada perubahan konten. Tidak dibuat versi baru.'
@@ -162,7 +162,7 @@ class QuestionManagementController extends Controller
         Gate::authorize('publish', $question);
         $request->validate(['confirmed_review'=>['required','accepted']]);
         $service->publish($question, $request->user(), $request->input('edit_token'));
-        return redirect()->route('questions.admin.edit', $question)->with('success', 'Soal berhasil diterbitkan setelah konfirmasi review.');
+        return \App\Support\PublicReference::redirect('questions.admin.edit', $question)->with('success', 'Soal berhasil diterbitkan setelah konfirmasi review.');
     }
 
     public function discardDraft(Request $request, Question $question, QuestionEditorialService $service): RedirectResponse
@@ -173,7 +173,7 @@ class QuestionManagementController extends Controller
             'discard_reason' => ['required', 'string', 'min:10', 'max:500'],
         ]);
         $service->discardDraft($question, $request->user(), $data['discard_reason'], $request->input('edit_token'));
-        return redirect()->route('questions.admin.edit', $question)
+        return \App\Support\PublicReference::redirect('questions.admin.edit', $question)
             ->with('success', 'Draft revisi dibatalkan. Versi yang telah terbit tetap aktif.');
     }
 
@@ -182,7 +182,7 @@ class QuestionManagementController extends Controller
         Gate::authorize('update', $question);
         $input = $request->validate(['edit_token'=>['required','string','size:64']]);
         $service->startRevision($question, $request->user(), $input['edit_token']);
-        return redirect()->route('questions.admin.edit', $question)
+        return \App\Support\PublicReference::redirect('questions.admin.edit', $question)
             ->with('success', 'Draft revisi disiapkan, dengan salinan media privat dan versi terbit tetap utuh.');
     }
 

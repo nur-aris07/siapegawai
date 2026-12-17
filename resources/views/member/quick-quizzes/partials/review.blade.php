@@ -1,4 +1,4 @@
-<div id="qq-review-content" data-attempt="{{ $attempt->id }}" data-filter="{{ $filter }}" data-result-url="{{ route('member.quick-quizzes.result', $attempt) }}" data-review-url="{{ route('member.quick-quizzes.review', $attempt) }}" data-message="{{ session('status', '') }}">
+<div id="qq-review-content" data-attempt="{{ \App\Support\PublicReference::value($attempt) }}" data-filter="{{ $filter }}" data-result-url="{{ \App\Support\PublicReference::url('member.quick-quizzes.result', $attempt) }}" data-review-url="{{ \App\Support\PublicReference::url('member.quick-quizzes.review', $attempt) }}" data-message="{{ session('status', '') }}">
 <section class="qq-result-summary qq-unified-summary" aria-label="Statistik hasil Quiz Kilat">
     <div><span class="workspace-label">NILAI</span><strong>{{ number_format($attempt->score_percent, 2, ',', '.') }}%</strong></div>
     <div><span class="workspace-label">BENAR</span><strong class="qq-stat-correct">{{ $attempt->correct_count }} / {{ $attempt->total_questions }}</strong></div>
@@ -56,7 +56,7 @@
         'semua' => 'Semua jawaban',
     ] as $key => $name)
         <a data-review-filter="{{ $key }}" class="qq-review-filter {{ $filter === $key ? 'is-active' : '' }}"
-           href="{{ route('member.quick-quizzes.review', ['attempt' => $attempt, 'filter' => $key]) }}"
+           href="{{ \App\Support\PublicReference::url('member.quick-quizzes.review', ['attempt' => $attempt, 'filter' => $key]) }}"
            @if($filter === $key) aria-current="page" @endif>
             {{ $name }} <span class="qq-review-filter-count">{{ $counts[$key] }}</span>
         </a>
@@ -69,7 +69,7 @@
         <div class="workspace-note qq-review-empty" role="status">
             <strong>{{ $counts['perlu'] === 0 ? 'Tidak ada soal yang perlu ditinjau' : 'Tidak ada jawaban dalam filter ini' }}</strong>
             <p>{{ $counts['perlu'] === 0 ? 'Anda dapat melihat seluruh jawaban terkunci dengan filter Semua jawaban.' : 'Pilih filter lain untuk membaca jawaban.' }}</p>
-            <a class="text-link" data-review-filter="semua" href="{{ route('member.quick-quizzes.review', ['attempt' => $attempt, 'filter' => 'semua']) }}">Lihat semua jawaban →</a>
+            <a class="text-link" data-review-filter="semua" href="{{ \App\Support\PublicReference::url('member.quick-quizzes.review', ['attempt' => $attempt, 'filter' => 'semua']) }}">Lihat semua jawaban →</a>
         </div>
     @else
         <div class="qq-review-list">
@@ -79,7 +79,7 @@
                 $item = $card['item'];
                 $key = $item->version?->options?->firstWhere('is_correct', true);
             @endphp
-            <article id="qq-review-answer-{{ $answer->id }}" class="qq-review-item qq-review-card" tabindex="-1">
+            <article id="qq-review-answer-{{ \App\Support\PublicReference::value($answer) }}" class="qq-review-item qq-review-card" tabindex="-1">
                 <div class="qq-review-card-top">
                     <span class="workspace-label">SOAL {{ $item->sort_order }} · {{ $item->subject_code_snapshot }}</span>
                     <span class="qq-review-state qq-review-state--{{ $card['kind'] }}"><span aria-hidden="true">{{ $card['kind'] === 'waktu_habis' ? '◷' : ($card['kind'] === 'salah' ? '×' : '✓') }}</span> {{ $card['kind'] === 'waktu_habis' ? 'Waktu habis / tidak terjawab' : ($card['kind'] === 'salah' ? 'Salah' : 'Benar') }}</span>
@@ -111,7 +111,7 @@
                 @if($card['eligible'])
                     <div class="qq-review-mark">
                         <span class="qq-review-mark-status" role="status">{{ $card['reviewed'] ? 'Sudah Anda baca' : 'Belum ditandai dibaca' }}</span>
-                        <form method="POST" action="{{ route($card['reviewed'] ? 'member.quick-quizzes.review.unmark' : 'member.quick-quizzes.review.mark', ['attempt' => $attempt, 'answer' => $answer]) }}">
+                        <form method="POST" action="{{ \App\Support\PublicReference::url($card['reviewed'] ? 'member.quick-quizzes.review.unmark' : 'member.quick-quizzes.review.mark', ['attempt' => $attempt, 'answer' => $answer]) }}">
                             @csrf
                             <input type="hidden" name="filter" value="{{ $filter }}">
                             <button class="button {{ $card['reviewed'] ? 'button-outline' : 'button-primary' }}" type="submit">{{ $card['reviewed'] ? 'Batalkan tanda' : 'Tandai sudah saya baca' }}</button>

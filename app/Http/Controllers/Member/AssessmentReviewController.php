@@ -45,7 +45,7 @@ final class AssessmentReviewController extends Controller
         $filter = $request->query('filter'); $topic = $request->query('topic');
         $params = $this->params($attempt,$classId) + ['filter'=>is_string($filter) && in_array($filter, AssessmentReviewService::FILTERS, true) ? $filter : 'tersisa'];
         if (is_string($topic) && preg_match('/^[a-f0-9]{64}$/D', $topic)) $params['topic'] = $topic;
-        return redirect()->to(route($this->prefix($classId).'.result',$params).'#pembahasan')->header('Cache-Control','private, no-store')->header('X-Robots-Tag','noindex, nofollow, noarchive');
+        return redirect()->to(\App\Support\PublicReference::url($this->prefix($classId).'.result',$params).'#pembahasan')->header('Cache-Control','private, no-store')->header('X-Robots-Tag','noindex, nofollow, noarchive');
     }
 
     private function change(Request $request, TryoutAttempt|ClassPracticeAttempt $attempt, int $item, ?int $classId, AssessmentReviewService $service): RedirectResponse
@@ -56,7 +56,7 @@ final class AssessmentReviewController extends Controller
         $service->setReviewed($attempt,$item,(int)$request->user()->id,$classId,$mark);
         $params = $this->params($attempt,$classId) + ['filter'=>$data['filter'] ?? 'tersisa'];
         if (!empty($data['topic'])) $params['topic']=$data['topic'];
-        return redirect()->to(route($this->prefix($classId).'.result',$params).'#pembahasan')
+        return redirect()->to(\App\Support\PublicReference::url($this->prefix($classId).'.result',$params).'#pembahasan')
             ->with('status',$mark ? 'Ditandai sudah ditinjau.' : 'Tanda ulasan dibatalkan.')->header('Cache-Control','private, no-store');
     }
 }

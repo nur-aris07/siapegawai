@@ -22,7 +22,7 @@ class PackageUpgradeController extends Controller
     {
         $request->validate(['confirmed' => ['required','accepted']]);
         $upgrade = $service->request($request->user(), $plan);
-        return redirect()->route('member.packages.request', $upgrade)
+        return \App\Support\PublicReference::redirect('member.packages.request', $upgrade)
             ->with('success',$upgrade->quote_terms ? 'Quote QA tercatat. Tidak ada pembayaran; tunggu verifikasi admin QA.' : 'Pengajuan tercatat. Lanjutkan komunikasi dengan admin secara manual.');
     }
 

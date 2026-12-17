@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ClassPractice extends Model
 {
+    use \App\Models\Concerns\HasPublicId;
+
     protected $fillable = ['class_id', 'material_id', 'title', 'description', 'duration_minutes', 'max_attempts', 'sort_order', 'status', 'published_at', 'archived_at', 'created_by'];
     protected function casts(): array
     {

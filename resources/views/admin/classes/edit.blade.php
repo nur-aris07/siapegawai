@@ -5,7 +5,7 @@
 @include('admin.classes.f5-tabs',['activeClassTab'=>$classTab])
 @if($classTab==='settings')
 <div class="f5-class-settings f5-detail-grid f5-detail-65"><section class="admin-v1-panel"><h2>Pengaturan kelas</h2>
-<form action="{{ route('admin.classes.update',$learningClass) }}" method="POST" class="admin-v1-action-form">@csrf @method('PUT')
+<form action="{{ \App\Support\PublicReference::url('admin.classes.update',$learningClass) }}" method="POST" class="admin-v1-action-form">@csrf @method('PUT')
 <label class="admin-v1-field">Nama<input name="title" required minlength="5" maxlength="160" value="{{ old('title',$learningClass->title) }}"></label>
 <label class="admin-v1-field">Deskripsi<textarea name="description" required minlength="15" maxlength="3000" rows="4">{{ old('description',$learningClass->description) }}</textarea></label>
 <label class="admin-v1-field">Silabus<textarea name="syllabus" maxlength="6000" rows="4">{{ old('syllabus',$learningClass->syllabus) }}</textarea></label>
@@ -33,17 +33,17 @@
 <dialog class="f5-dialog" id="create-chapter" aria-labelledby="create-chapter-title" @if($errors->any() && old('_f5_dialog') === 'create-chapter') data-f5-reopen @endif >
 <div class="f5-dialog-head"><h2 id="create-chapter-title">Tambah bab</h2><x-sg.button variant="secondary" :compact="true" type="button" data-f5-dialog-close>Tutup</x-sg.button></div>
  @if($errors->any()) @include('components.form-errors') @endif
-<p>Kelompokkan materi ke bab. Materi terbit lama tetap utuh dan progres tidak dihitung ulang berdasarkan bab.</p><form method="POST" action="{{ route('admin.classes.chapters.store', $learningClass) }}" class="admin-v1-action-form">@csrf <input type="hidden" name="_f5_dialog" value="create-chapter">
+<p>Kelompokkan materi ke bab. Materi terbit lama tetap utuh dan progres tidak dihitung ulang berdasarkan bab.</p><form method="POST" action="{{ \App\Support\PublicReference::url('admin.classes.chapters.store', $learningClass) }}" class="admin-v1-action-form">@csrf <input type="hidden" name="_f5_dialog" value="create-chapter">
     <label class="admin-v1-field">Nama bab<input name="title" minlength="3" maxlength="160" required value="{{ old('title') }}"></label>
     <label class="admin-v1-field">Urutan bab<input type="number" name="sort_order" min="0" max="65535" value="0"></label>
     <div class="f5-dialog-actions"><x-sg.button variant="secondary" type="submit">Tambahkan bab</x-sg.button><x-sg.button variant="secondary" type="button" data-f5-dialog-close>Batal</x-sg.button></div></form>
 </dialog></section>
 <section class="admin-v1-panel"><details @if($errors->any()) open @endif><summary>+ Tambah materi baru</summary><p>Materi baru masuk sebagai draft. HTML yang diketik akan ditampilkan sebagai teks, bukan dieksekusi.</p>
-<form method="POST" action="{{ route('admin.classes.material.store',$learningClass) }}" class="admin-v1-action-form">@csrf
+<form method="POST" action="{{ \App\Support\PublicReference::url('admin.classes.material.store',$learningClass) }}" class="admin-v1-action-form">@csrf
 <label class="admin-v1-field">Judul materi<input name="title" minlength="3" maxlength="160" required value="{{ old('title') }}"></label>
 <label class="admin-v1-field">Isi materi<textarea name="content" rows="9" minlength="20" maxlength="20000" required>{{ old('content') }}</textarea></label>
 <label class="admin-v1-field">Urutan<input type="number" name="sort_order" min="0" max="65535" value="{{ old('sort_order',0) }}"></label>
-<label class="admin-v1-field">Bab (opsional)<select name="chapter_id"><option value="">Tanpa bab</option>@foreach($chapters as $chapter)<option value="{{ $chapter->id }}" @selected((string)old('chapter_id')===(string)$chapter->id)>{{ $chapter->title }}</option>@endforeach</select></label>
+<label class="admin-v1-field">Bab (opsional)<select name="chapter_id"><option value="">Tanpa bab</option>@foreach($chapters as $chapter)<option value="{{ \App\Support\PublicReference::value($chapter) }}" @selected((string)old('chapter_id')===(string)$chapter->id)>{{ $chapter->title }}</option>@endforeach</select></label>
 <x-sg.button variant="primary" type="submit">Simpan materi draft</x-sg.button></form></details></section></aside></div>
 @endif
 </div>

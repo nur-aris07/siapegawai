@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Question extends Model
 {
+    use \App\Models\Concerns\HasPublicId;
+
     protected $fillable = ['topic_id', 'code', 'status', 'current_version_id', 'created_by'];
     public function topic(): BelongsTo { return $this->belongsTo(Topic::class); }
     public function versions(): HasMany { return $this->hasMany(QuestionVersion::class); }

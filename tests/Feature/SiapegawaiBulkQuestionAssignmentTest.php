@@ -201,4 +201,21 @@ class SiapegawaiBulkQuestionAssignmentTest extends TestCase
         $first->assertJsonPath('current_page',1)->assertJsonPath('last_page',2)->assertJsonPath('total_results',26);
         $second->assertJsonPath('current_page',2)->assertJsonPath('last_page',2);
     }
+    public function test_strict_bulk_uses_typed_uuid_and_encrypted_preview_with_atomic_rejection(): void
+    {
+        config(['identifiers.mode'=>'strict','identifiers.schema_ready'=>true]);
+        $this->actingAs($this->admin());$a=$this->question(91);$b=$this->question(92);$target=$this->cat();
+        $ref=\App\Support\PublicReference::value('QuestionVersion',$a);$ref2=\App\Support\PublicReference::value('QuestionVersion',$b);
+        $args=['domain'=>'cat','target'=>$target];
+        $preview=\App\Support\PublicReference::url('admin.bulk-assignment.preview',$args);
+        $confirm=\App\Support\PublicReference::url('admin.bulk-assignment.confirm',$args);
+        $this->postJson($preview,['version_ids'=>[$a,$ref2]])->assertUnprocessable();
+        $this->assertDatabaseCount('tryout_package_items',0);
+        $response=$this->postJson($preview,['version_ids'=>[$ref,$ref2]])->assertOk()->assertJsonPath('can_confirm',true)->assertJsonPath('append_order',[$ref,$ref2]);
+        $this->assertDatabaseCount('tryout_package_items',0);
+        $token=$response->json('token');
+        $this->postJson($confirm,['token'=>$token])->assertOk()->assertJsonPath('status','committed');
+        $this->postJson($confirm,['token'=>$token])->assertOk()->assertJsonPath('status','already_applied');
+        $this->assertSame([$a,$b],$target->items()->pluck('question_version_id')->map(fn($id)=>(int)$id)->all());
+    }
 }

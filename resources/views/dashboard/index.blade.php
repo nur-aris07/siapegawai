@@ -13,7 +13,7 @@
     @if($latestRequest && $latestRequest->status === 'pending')
         <section class="dashboard-notice" data-dashboard-pending aria-label="Pengajuan paket tertunda">
             <div><strong>Menunggu verifikasi · {{ $latestRequest->targetVersion->title }}</strong><p>Paket aktif Anda belum berubah. Referensi {{ $latestRequest->reference }}.</p></div>
-            <a class="text-link" href="{{ route('member.packages.request',$latestRequest) }}">Rincian pengajuan →</a>
+            <a class="text-link" href="{{ \App\Support\PublicReference::url('member.packages.request',$latestRequest) }}">Rincian pengajuan →</a>
         </section>
     @endif
     <div class="dashboard-columns">
@@ -59,8 +59,8 @@
                     <div class="dashboard-notice dashboard-notice-compact" data-dashboard-expired>
                         <div><strong>Sesi melewati batas waktu</strong><p>Periksa sesi untuk menyelesaikan statusnya. Tidak ada waktu tambahan.</p></div>
                         <div class="dashboard-links">
-                            @if($learning['staleQq'])<a class="text-link" href="{{ route('member.quick-quizzes.take',$learning['staleQq']) }}">Periksa sesi QQ →</a>@endif
-                            @if($learning['expiredCat'])<a class="text-link" href="{{ route('member.tryouts.result',$learning['expiredCat']) }}">Periksa hasil CAT →</a>@endif
+                            @if($learning['staleQq'])<a class="text-link" href="{{ \App\Support\PublicReference::url('member.quick-quizzes.take',$learning['staleQq']) }}">Periksa sesi QQ →</a>@endif
+                            @if($learning['expiredCat'])<a class="text-link" href="{{ \App\Support\PublicReference::url('member.tryouts.result',$learning['expiredCat']) }}">Periksa hasil CAT →</a>@endif
                         </div>
                     </div>
                 @endif

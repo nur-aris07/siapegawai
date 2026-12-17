@@ -1,5 +1,5 @@
 <form class="participant-history-filter" method="GET" action="{{ request()->url() }}{{ $historyAnchor ?? '' }}">
-    @if(isset($historyPractice) && $historyPractice)<input type="hidden" name="practice" value="{{ $historyPractice->id }}">@endif
+    @if(isset($historyPractice) && $historyPractice)<input type="hidden" name="practice" value="{{ \App\Support\PublicReference::value($historyPractice) }}">@endif
     <label for="history-status">Status percobaan</label>
     <div class="participant-filter-actions"><select id="history-status" name="status">
         @foreach($historyOptions as $key=>$label)<option value="{{ $key }}" @selected($historyStatus===$key)>{{ $label }}</option>@endforeach

@@ -4,4 +4,4 @@
     :status="$attempt->status" :active="$attempt->status === 'in_progress'"
     :score="$attempt->status === 'in_progress' ? null : number_format((float)$attempt->score_percent,2,',','.').'%'"
     :score-detail="$attempt->correct_count.' benar · '.$attempt->answered_count.'/'.$attempt->total_questions.' dijawab'"
-    :href="$attempt->status === 'in_progress' ? route('member.class-practices.take',[$class,$attempt]) : route('member.class-practices.result',[$class,$attempt])" />
+    :href="$attempt->status === 'in_progress' ? \App\Support\PublicReference::url('member.class-practices.take',[$class,$attempt]) : \App\Support\PublicReference::url('member.class-practices.result',[$class,$attempt])" />

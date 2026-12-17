@@ -76,7 +76,7 @@ final class QuickQuizPinEligibility
         $v=$q->currentVersion;
         $reason=(!$v || (int)$v->question_id!==(int)$q->id || $v->review_status!=='published' || !$v->published_at)
             ? 'INVALID_CURRENT_VERSION' : $this->reason($v,false);
-        return ['id'=>(int)$q->current_version_id,'version_id'=>(int)$q->current_version_id,'code'=>$q->code,
+        return ['id'=>\App\Support\PublicReference::value('QuestionVersion',(int)$q->current_version_id),'version_id'=>\App\Support\PublicReference::value('QuestionVersion',(int)$q->current_version_id),'code'=>$q->code,
             'subject'=>$q->topic?->subject?->code,'version'=>$v?->version_number,'summary'=>self::summary($v),
             'eligible'=>$reason===null,'eligibility_reason'=>$reason===null?null:self::message($reason)];
     }

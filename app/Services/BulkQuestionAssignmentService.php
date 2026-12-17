@@ -77,6 +77,7 @@ class BulkQuestionAssignmentService
 
     private function seal(array $payload): string
     {
+        if (\App\Support\PublicReference::enabled()) return \Illuminate\Support\Facades\Crypt::encryptString(json_encode($payload,JSON_THROW_ON_ERROR));
         $json=json_encode($payload,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
         $raw=rtrim(strtr(base64_encode($json),'+/','-_'),'=');
         return $raw.'.'.hash_hmac('sha256',$raw,$this->key());
@@ -84,6 +85,11 @@ class BulkQuestionAssignmentService
 
     private function unseal(string $token): array
     {
+        if (\App\Support\PublicReference::enabled()) {
+            try { $payload=json_decode(\Illuminate\Support\Facades\Crypt::decryptString($token),true,512,JSON_THROW_ON_ERROR); } catch (\Throwable) { $this->invalid('Pratinjau tidak sah. Lakukan pratinjau ulang.'); }
+            if (!is_array($payload)||!isset($payload['issued'])||time()-(int)$payload['issued']>900||(int)$payload['issued']>time()+30) $this->invalid('Pratinjau sudah kedaluwarsa.');
+            return $payload;
+        }
         $pair=explode('.',$token,2);
         if (count($pair)!==2 || strlen($token)>12000 || !hash_equals(hash_hmac('sha256',$pair[0],$this->key()),$pair[1])) {
             $this->invalid('Pratinjau tidak sah. Lakukan pratinjau ulang.');
@@ -117,7 +123,7 @@ class BulkQuestionAssignmentService
         }
         $rows=$query->orderBy('code')->simplePaginate(15,['*'],'page',$page);
         return ['data'=>$rows->getCollection()->map(fn(Question $q)=>[
-            'id'=>(int)$q->current_version_id, 'code'=>$q->code,
+            'id'=>\App\Support\PublicReference::value('QuestionVersion',(int)$q->current_version_id), 'code'=>$q->code,
             'subject'=>$q->topic?->subject?->code,
             'version'=>$q->currentVersion?->version_number,
             'summary'=>Str::limit((string)$q->currentVersion?->body,100),

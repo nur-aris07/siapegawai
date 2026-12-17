@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LearningMaterialVersion extends Model
 {
+    use \App\Models\Concerns\HasPublicId;
+
     protected $table = 'learning_material_versions';
     protected $fillable = [
         'material_id', 'version_number', 'status', 'title', 'content',

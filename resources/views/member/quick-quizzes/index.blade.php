@@ -12,7 +12,7 @@
 </nav>
 @if($active)
 <x-member.active-session-band heading-id="qq-active-title">
-    <x-member.active-session-row :title="$active->version?->title ?? 'Quiz Kilat'" :meta="'v'.$active->version?->version_number" note="Membuka sesi yang sama tidak memotong kuota lagi." :href="route('member.quick-quizzes.take',$active)" />
+    <x-member.active-session-row :title="$active->version?->title ?? 'Quiz Kilat'" :meta="'v'.$active->version?->version_number" note="Membuka sesi yang sama tidak memotong kuota lagi." :href="\App\Support\PublicReference::url('member.quick-quizzes.take',$active)" />
 </x-member.active-session-band>
 @endif
 @include('member.partials.catalog-groups',['catalogRow'=>'member.quick-quizzes.catalog-row'])

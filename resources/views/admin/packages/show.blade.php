@@ -49,7 +49,7 @@
       <span class="pkg-detail-tag">{{ $draft ? 'Belum terbit' : 'Tidak ada perubahan' }}</span></div>
     @if ($draft)
       <p class="pkg-hint">Edit dan simpan draft, lalu periksa kembali sebelum menerbitkannya. Versi publik tidak berubah sampai publish.</p>
-      <form method="POST" action="{{ route('admin.packages.draft.update', $plan) }}" class="pkg-detail-form" data-pkg-detail-draft>
+      <form method="POST" action="{{ \App\Support\PublicReference::url('admin.packages.draft.update', $plan) }}" class="pkg-detail-form" data-pkg-detail-draft>
         @csrf @method('PUT')
         <input type="hidden" name="fingerprint" value="{{ $draftFingerprint }}">
         <label for="pkg-draft-title">Judul tampilan<input id="pkg-draft-title" name="title" maxlength="120" required value="{{ old('title', $draft->title) }}"></label>
@@ -65,14 +65,14 @@
         <div class="pkg-preview-offer"><div><span class="pkg-detail-eyebrow">{{ $plan->code }} · DRAFT</span><h3 id="pkg-detail-preview-title"></h3><p id="pkg-detail-preview-summary"></p><ul id="pkg-detail-preview-benefits" class="pkg-benefits"></ul></div>@if($entitlementEditor)<div><p class="pkg-offer-price" id="pkg-detail-preview-price"></p><p id="pkg-detail-preview-entitlement"></p><p class="pkg-hint">Konten umum mengikuti kuota dan batas percobaan. Penjualan OFF.</p></div>@endif</div>
       </section>
       <div class="pkg-detail-actions">
-        <form method="POST" action="{{ route('admin.packages.publish', $plan) }}" class="pkg-detail-decision" data-pkg-detail-publish>
+        <form method="POST" action="{{ \App\Support\PublicReference::url('admin.packages.publish', $plan) }}" class="pkg-detail-decision" data-pkg-detail-publish>
           @csrf<input type="hidden" name="fingerprint" value="{{ $draftFingerprint }}">
           <p><strong>Terbitkan draft tersimpan</strong></p><p class="pkg-hint">Hanya isi draft yang terakhir disimpan yang diterbitkan, bukan perubahan yang belum disimpan di form.</p>
           <label class="pkg-check"><input type="checkbox" name="confirmed" value="1" required> Saya sudah memeriksa draft tersimpan dan menyetujui penerbitan versi ini.</label>
           <p id="pkg-detail-unsaved" class="pkg-detail-unsaved" role="status" hidden>Ada perubahan di form yang belum disimpan. Simpan draft terlebih dahulu sebelum menerbitkan.</p>
           <x-sg.button variant="primary" type="submit">Terbitkan versi ini</x-sg.button>
         </form>
-        <x-sg.button variant="destructive" :compact="true" type="button" data-f5-dialog-open="discard-package-draft">Batalkan draft</x-sg.button><dialog id="discard-package-draft" class="f5-dialog" aria-labelledby="discard-package-draft-title"><div class="f5-dialog-head"><h2 id="discard-package-draft-title">Batalkan draft</h2><x-sg.button variant="secondary" :compact="true" type="button" data-f5-dialog-close>Tutup</x-sg.button></div><p>Paket: <strong>{{ $plan->name }}</strong></p><form method="POST" action="{{ route('admin.packages.discard', $plan) }}" class="pkg-detail-decision">
+        <x-sg.button variant="destructive" :compact="true" type="button" data-f5-dialog-open="discard-package-draft">Batalkan draft</x-sg.button><dialog id="discard-package-draft" class="f5-dialog" aria-labelledby="discard-package-draft-title"><div class="f5-dialog-head"><h2 id="discard-package-draft-title">Batalkan draft</h2><x-sg.button variant="secondary" :compact="true" type="button" data-f5-dialog-close>Tutup</x-sg.button></div><p>Paket: <strong>{{ $plan->name }}</strong></p><form method="POST" action="{{ \App\Support\PublicReference::url('admin.packages.discard', $plan) }}" class="pkg-detail-decision">
           @csrf<p><strong>Batalkan draft</strong></p><p class="pkg-hint">Tidak mengubah versi yang sedang terbit.</p>
           <label class="pkg-check"><input type="checkbox" name="confirmed" value="1" required> Saya mengonfirmasi pembatalan draft ini.</label>
           <x-sg.button variant="destructive" type="submit">Batalkan draft</x-sg.button>
@@ -80,7 +80,7 @@
       </div>
     @elseif ($published)
       <p>Belum ada draft revisi. Informasi pada versi terbit tetap aktif.</p>
-      <form method="POST" action="{{ route('admin.packages.revision', $plan) }}" class="pkg-detail-form">
+      <form method="POST" action="{{ \App\Support\PublicReference::url('admin.packages.revision', $plan) }}" class="pkg-detail-form">
         @csrf<label class="pkg-check"><input type="checkbox" name="confirmed" value="1" required> Salin versi terbit saat ini untuk membuat draft revisi.</label>
         <x-sg.button variant="primary" type="submit">Buat draft revisi</x-sg.button>
       </form>
@@ -93,7 +93,7 @@
   <section class="admin-v1-panel pkg-detail-panel" aria-labelledby="pkg-availability-heading">
     <h2 id="pkg-availability-heading">Ketersediaan paket</h2>
     <p class="pkg-hint">Menentukan apakah peserta dapat mengajukan paket ini. Tidak mengubah keanggotaan peserta yang sudah ada.</p>
-    <form method="POST" action="{{ route('admin.packages.availability', $plan) }}" class="pkg-detail-form">
+    <form method="POST" action="{{ \App\Support\PublicReference::url('admin.packages.availability', $plan) }}" class="pkg-detail-form">
       @csrf
       <label for="pkg-availability">Status pengajuan<select id="pkg-availability" name="availability">
         @foreach (['planned' => 'Dalam perencanaan', 'requestable' => 'Menerima pengajuan manual', 'closed' => 'Tutup pengajuan baru', 'archived' => 'Arsip / sembunyikan'] as $code => $label)

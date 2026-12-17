@@ -17,7 +17,7 @@
    <div class="qi-tool-actions-links">
     <x-sg.action-link :href="route('questions.import.references')" class="qi-text-action"><svg class="qi-icon" aria-hidden="true"><use href="#ic-book"></use></svg> Daftar materi &amp; topik</x-sg.action-link>
     <x-sg.action-link type="button" data-import-dialog-open aria-haspopup="dialog" aria-controls="question-import-help" class="qi-text-action"><svg class="qi-icon" aria-hidden="true"><use href="#ic-info"></use></svg> Panduan langkah demi langkah</x-sg.action-link>
-    <x-sg.action-link :href="route('questions.qc.index')" class="qi-text-action"><svg class="qi-icon" aria-hidden="true"><use href="#ic-check"></use></svg> QC Workspace</x-sg.action-link>
+    <x-sg.action-link :href="\App\Support\PublicReference::url('questions.qc.index')" class="qi-text-action"><svg class="qi-icon" aria-hidden="true"><use href="#ic-check"></use></svg> QC Workspace</x-sg.action-link>
    </div>
   </div>
   <p class="qi-muted">Gunakan pasangan <code>subject_code</code> dan <code>topic_slug</code> dari daftar referensi, bukan nama tampilan. Contoh ZIP menyertakan berkas media.</p>

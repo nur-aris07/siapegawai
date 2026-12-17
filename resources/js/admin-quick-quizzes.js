@@ -89,7 +89,7 @@ if (editor && document.getElementById('qq-question-search')) {
     }
     function add(item) {
         const id=String(item.version_id), code=String(item.code??'');
-        if (!/^\d+$/.test(id)) return;
+        if (!/^(?:[1-9]\d*|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/.test(id)) return;
         if (Array.from(list.children).some(li=>li.dataset.versionId===id || li.dataset.code===code)) {
             message.textContent='Soal sudah dipilih.';return;
         }

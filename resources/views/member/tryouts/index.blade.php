@@ -7,7 +7,7 @@
 @if($active->total()>0)
 <x-member.active-session-band heading-id="catalog-active-title" section-id="catalog-active">
     @foreach($active as $attempt)
-        <x-member.active-session-row :title="$attempt->package?->name ?? 'Tryout'" :meta="'Percobaan '.$attempt->attempt_number.' · '.$attempt->total_questions.' soal'" :href="route('member.tryouts.take',$attempt)" />
+        <x-member.active-session-row :title="$attempt->package?->name ?? 'Tryout'" :meta="'Percobaan '.$attempt->attempt_number.' · '.$attempt->total_questions.' soal'" :href="\App\Support\PublicReference::url('member.tryouts.take',$attempt)" />
     @endforeach
     @include('member.partials.pagination',['paginator'=>$active,'paginationAnchor'=>'#catalog-active','paginationLabel'=>'Halaman sesi aktif'])
 </x-member.active-session-band>

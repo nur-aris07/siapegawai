@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class LearningMaterial extends Model
 {
+    use \App\Models\Concerns\HasPublicId;
+
     protected $table = 'learning_materials';
     protected $fillable = ['class_id','chapter_id','title','content','status','sort_order','published_at','published_version_number'];
 
