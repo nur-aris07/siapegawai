@@ -62,10 +62,7 @@ class PackageUpgradeService
     public function whatsappUrl(PackageUpgradeRequest $request): ?string
     {
         if ($request->quote_terms || $request->targetPlan?->code === MemberEntitlementService::FOCUS) return null;
-        $number = $this->whatsApp->officialNumber();
-        if (!$number) return null;
-        $message = $this->whatsappMessage($request);
-        return 'https://wa.me/'.$number.'?'.http_build_query(['text' => $message], '', '&', PHP_QUERY_RFC3986);
+        return $this->whatsApp->officialUrl('Halo Siapegawai, saya ingin menanyakan status pengajuan paket dengan referensi '.$request->reference.'.');
     }
 
     public function whatsappMessage(PackageUpgradeRequest $request): string

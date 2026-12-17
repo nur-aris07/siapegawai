@@ -18,6 +18,7 @@ final class AdminNavigation
             ['type' => 'link', 'id' => 'dashboard', 'label' => 'Ringkasan', 'icon' => 'chart-bar', 'route' => 'admin.dashboard', 'matches' => ['admin.dashboard']],
             ['type' => 'group', 'id' => 'people', 'label' => 'Manajemen Pengguna', 'icon' => 'users', 'items' => [
                 ['label' => 'Direktori Peserta', 'icon' => 'users', 'route' => 'admin.participants.index', 'matches' => ['admin.participants.*', 'registration.*']],
+                ['label'=>'Feedback masuk','icon'=>'info','route'=>'admin.feedback.index','matches'=>['admin.feedback.*'],'support_only'=>true],
                 ['label'=>'Administrator','icon'=>'users','route'=>'admin.administrators.index','matches'=>['admin.administrators.*'],'role'=>'superadmin'],
                 ['label' => 'Pengajuan Paket', 'icon' => 'clipboard', 'route' => 'admin.packages.requests', 'matches' => ['admin.packages.requests*'], 'role' => 'superadmin'],
             ]],
@@ -59,6 +60,7 @@ final class AdminNavigation
                         continue;
                     }
                     if (($item['qa_only'] ?? false) && !app(\App\Services\MemberEntitlementService::class)->enabled()) continue;
+                    if (($item['support_only'] ?? false) && !app(\App\Services\SupportAvailability::class)->admin($user)) continue;
                     $item['active'] = self::matches($routeName, $item['matches']);
                     $item['exact'] = $routeName === $item['route'];
                     $visible[] = $item;

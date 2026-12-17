@@ -61,6 +61,7 @@
     <div class="footer-about"><img src="{{ asset('assets/brand/logo-white.svg') }}" alt="Siapegawai" width="178" height="42"><p>{{ $site['tagline'] }}</p></div>
     <div class="footer-links"><span class="footer-label">Jelajahi</span><a href="{{ route('practice.intro') }}">Latihan SKD</a><a href="{{ route('questions.index') }}">Bank soal</a><a href="{{ route('page.kelas') }}">Rencana kelas</a></div>
     <div class="footer-links"><span class="footer-label">Informasi</span><a href="{{ route('page.paket') }}">Pilihan paket</a><a href="{{ route('page.privasi') }}">Privasi & penggunaan</a><a href="{{ route('page.syarat-layanan') }}">Syarat layanan</a>
+    @include('support.whatsapp-link',['waUrl'=>app(\App\Services\WhatsAppLinkService::class)->supportUrl(),'waLabel'=>'WhatsApp resmi'])
     @if($site['support_email'])<a href="mailto:{{ $site['support_email'] }}">Email bantuan</a>@endif
     @if($site['support_url'])<a href="{{ $site['support_url'] }}" target="_blank" rel="noopener noreferrer">Kanal bantuan</a>@endif
     @if($site['social_instagram'])<a href="{{ $site['social_instagram'] }}" target="_blank" rel="noopener noreferrer">Instagram</a>@endif

@@ -1,20 +1,39 @@
 <?php
-
 namespace App\Services;
-
-class WhatsAppLinkService
+final class WhatsAppLinkService
 {
-    public function officialNumber(): ?string
-    {
-        $raw = preg_replace('/\D+/', '', (string) config('siapegawai.whatsapp_number'));
-        if (str_starts_with($raw, '0')) $raw = '62'.substr($raw, 1);
-        return preg_match('/^\d{9,15}$/', $raw) ? $raw : null;
+    public function normalize(mixed $raw,bool $indonesiaOnly=false):?string {
+        if(!is_string($raw)||strlen($raw)>32||preg_match('/[^0-9+() -]/D',$raw))return null;
+        $raw=trim($raw);if(!preg_match('/^\+?(?:[0-9]+|\([0-9]+\))(?:[ -]?(?:[0-9]+|\([0-9]+\)))*$/D',$raw))return null;
+        $number=str_replace(['+','(',')',' ','-'],'',$raw);
+        if(str_starts_with($number,'0')){
+            if(str_starts_with($raw,'+')||!preg_match('/^08[0-9]{7,12}$/D',$number))return null;
+            $number='62'.substr($number,1);
+        }
+        if(!preg_match('/^[1-9][0-9]{8,14}$/D',$number))return null;
+        if(($indonesiaOnly||str_starts_with($number,'62'))&&!preg_match('/^628[0-9]{7,12}$/D',$number))return null;
+        return $number;
     }
-
-    public function registrationUrl(string $reference): ?string
-    {
-        if (! $number = $this->officialNumber()) return null;
-        $message = 'Halo admin Siapegawai, saya sudah mendaftar. Kode referensi: '.$reference.'. Mohon informasi proses aktivasi.';
-        return 'https://wa.me/'.$number.'?'.http_build_query(['text' => $message], '', '&', PHP_QUERY_RFC3986);
+    public function officialNumber():?string{return $this->normalize(config('siapegawai.whatsapp_number'));}
+    private function build(?string $number,string $message):?string{return $number?'https://wa.me/'.$number.'?text='.rawurlencode($message):null;}
+    public function officialUrl(string $message):?string{return $this->build($this->officialNumber(),$message);}
+    public function supportUrl(string $context='general',?string $reference=null,bool $legacy=false):?string {
+        if(config('pilot.mode')||(!$legacy&&!config('support.whatsapp_enabled')))return null;
+        $message=match($context){'account'=>'Halo Siapegawai, saya membutuhkan bantuan terkait akses akun.', default=>'Halo Siapegawai, saya ingin bertanya mengenai layanan bantuan.'};
+        if(!in_array($context,['general','account'],true)||$reference!==null)return null;
+        return $this->officialUrl($message);
+    }
+    public function registrationUrl(string $reference):?string {
+        if(config('pilot.mode'))return null;
+        return $this->officialUrl('Halo admin Siapegawai, saya ingin menanyakan status aktivasi dengan kode referensi '.$reference.'.');
+    }
+    public function participantUrl(\App\Models\User $actor,\App\Models\User $participant):?string {
+        if(!config('support.whatsapp_enabled')||config('pilot.mode')||$actor->role!=='superadmin'||$actor->status!=='active'||$participant->role!=='participant')return null;
+        return $this->build($this->normalize($participant->whatsapp_number,true),'Halo, kami dari tim bantuan Siapegawai.');
+    }
+    public function readiness():string {
+        $raw=config('siapegawai.whatsapp_number');if($raw===null||$raw==='')return 'Belum dikonfigurasi';
+        if(!$this->officialNumber())return 'Format tidak valid';
+        return config('support.whatsapp_enabled')&&!config('pilot.mode')?'Tautan tersedia':'Format valid (belum diaktifkan)';
     }
 }

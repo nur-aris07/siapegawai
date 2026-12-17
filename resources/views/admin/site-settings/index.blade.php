@@ -13,6 +13,7 @@
     <p>Kelola nilai website dan pengaturan tambahan.</p>
   </div>
 </div>
+<section class="admin-v1-panel"><h2>Kanal WhatsApp resmi</h2>@php($wa=app(\App\Services\WhatsAppLinkService::class))<p>{{ $wa->readiness() }}</p><p>Nomor: {{ $wa->officialNumber() ?? '—' }}</p><p class="muted">Sumber konfigurasi environment. Format valid tidak membuktikan kepemilikan atau kesiapan kanal. Pesan hanya dikirim oleh pengguna secara manual.</p></section>
 <section class="admin-v1-panel site-settings-panel" aria-labelledby="site-settings-list-title">
   <div class="site-settings-toolbar">
     <div><h2 id="site-settings-list-title">Daftar pengaturan</h2><p>Nilai dapat diubah tanpa menghapus kuncinya.</p></div>

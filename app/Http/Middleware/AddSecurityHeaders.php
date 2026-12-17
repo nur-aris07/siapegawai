@@ -18,7 +18,7 @@ class AddSecurityHeaders
             $response->headers->set('X-Robots-Tag', 'noindex, follow');
         }
         $response->headers->set('X-Frame-Options', 'DENY');
-        $response->headers->set('Referrer-Policy', $request->is('undangan-administrator','undangan-administrator/*')?'no-referrer':'strict-origin-when-cross-origin');
+        $response->headers->set('Referrer-Policy', $request->is('undangan-administrator','undangan-administrator/*','bantuan','bantuan/*','admin/feedback','admin/feedback/*')?'no-referrer':'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         if ($request->user() || $request->is('latihan-gratis/hasil', 'pendaftaran/*', 'aktivasi', 'reset-password/*','undangan-administrator','undangan-administrator/*')) {
             $response->headers->set('Cache-Control', 'private, no-store');

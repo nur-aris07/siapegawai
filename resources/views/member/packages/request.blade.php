@@ -23,7 +23,7 @@
   <div class="pkg-notice"><strong>Konfirmasi pembayaran QA tersedia</strong><p>Metode: {{ $upgrade->payment_confirmation['method'] }}. Dokumen simulasi, bukan bukti transaksi nyata.</p><a class="button button-outline" href="{{ \App\Support\PublicReference::url('member.packages.request.receipt',$upgrade) }}">Unduh konfirmasi pembayaran (PDF)</a></div>
   @endif
   @if($upgrade->status === 'pending' && $whatsappUrl)
-    <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" class="button button-primary">Pembayaran dan konfirmasi via WhatsApp resmi</a>
+    <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="button button-primary">Tanyakan status pengajuan via WhatsApp resmi</a>
   @elseif($upgrade->status === 'pending' && !$upgrade->quote_terms)
     <p class="pkg-notice">Nomor WhatsApp resmi belum terkonfigurasi. Pengajuan tetap tercatat, tetapi jangan mengirim dokumen pribadi melalui kanal yang tidak terverifikasi.</p>
   @endif

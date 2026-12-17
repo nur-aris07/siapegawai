@@ -91,6 +91,8 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:pilot-legal-consent')->middleware(\App\Http\Middleware\EnsureAccountEpoch::class)->name('participant.invitation.accept');
     Route::middleware([EnsureActiveAccount::class, \App\Http\Middleware\EnsureAccountEpoch::class, EnsureRole::class.':participant', \App\Http\Middleware\ResolvePublicReferenceInput::class])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'participant'])->name('dashboard');
+        Route::get('/bantuan', [\App\Http\Controllers\Member\FeedbackController::class,'index'])->middleware('throttle:support-read')->name('member.feedback.index');
+        Route::post('/bantuan', [\App\Http\Controllers\Member\FeedbackController::class,'store'])->middleware(\App\Http\Middleware\ThrottleFeedbackSubmissions::class.':support-create')->name('member.feedback.store');
         Route::post('/paket/{plan}/ajukan', [PackageUpgradeController::class, 'store'])->middleware('throttle:5,1')->name('member.packages.request.store');
         Route::get('/paket/pengajuan', [PackageUpgradeController::class, 'index'])->name('member.packages.requests.index');
         Route::get('/paket/pengajuan/{upgrade}/konfirmasi', [PackageUpgradeController::class, 'receipt'])->name('member.packages.request.receipt');
@@ -156,6 +158,10 @@ Route::middleware('auth')->group(function () {
 });
 Route::prefix('admin')->middleware(['auth', EnsureActiveAccount::class, EnsureRole::class.':operational_admin,superadmin', EnsureAdminSessionVersion::class, \App\Http\Middleware\ResolvePublicReferenceInput::class, \App\Http\Middleware\ProjectPublicReferenceRows::class])->group(function () {
     Route::get('/', [DashboardController::class, 'admin'])->name('admin.dashboard');
+    Route::get('/feedback', [\App\Http\Controllers\Admin\FeedbackController::class,'index'])->middleware('throttle:support-read')->name('admin.feedback.index');
+    Route::get('/feedback/{feedback}', [\App\Http\Controllers\Admin\FeedbackController::class,'show'])->middleware('throttle:support-read')->name('admin.feedback.show');
+    Route::post('/feedback/{feedback}/status', [\App\Http\Controllers\Admin\FeedbackController::class,'status'])->middleware('throttle:support-mutate')->name('admin.feedback.status');
+    Route::post('/feedback/{feedback}/catatan', [\App\Http\Controllers\Admin\FeedbackController::class,'note'])->middleware('throttle:support-mutate')->name('admin.feedback.note');
     // S7: class content is manageable by admins; enrollment grant/revoke is Superadmin only.
     Route::get('/kelas', [ClassManagementController::class,'index'])->name('admin.classes.index');
     Route::post('/kelas', [ClassManagementController::class,'store'])->middleware('throttle:20,1')->name('admin.classes.store');

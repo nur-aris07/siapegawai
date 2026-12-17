@@ -119,7 +119,10 @@ class SiapegawaiPilotAccessTest extends TestCase
         $this->post(route('participant.invitation.accept'),['consent'=>1,'binding'=>$p->binding()])->assertRedirect();
         $this->assertTrue($p->currentConsent($u->fresh()));
         $this->assertSame('active',$u->fresh()->status);
-        $this->get(route('member.quick-quizzes.show',$quiz))->assertOk()->assertSee('name="expected_version"',false);
+        config(['support.feedback_enabled'=>true,'support.whatsapp_enabled'=>true,'siapegawai.whatsapp_number'=>'12025550123']);
+        $this->get(route('member.feedback.index'))->assertNotFound();
+        $this->post(route('member.feedback.store'),[])->assertNotFound();
+        $this->get(route('member.quick-quizzes.show',$quiz))->assertOk()->assertSee('name="expected_version"',false)->assertDontSee('Bantuan &amp; Feedback',false)->assertDontSee('wa.me');
         $this->get(route('member.quick-quizzes.show',$other))->assertNotFound();
         $this->post(route('member.quick-quizzes.start',$other),['start_key'=>'pilot-other-000001','expected_version'=>$other->current_version_id])->assertNotFound();
         $this->assertDatabaseCount('quick_quiz_attempts',0);

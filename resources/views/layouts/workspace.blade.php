@@ -46,6 +46,7 @@
             </summary>
             <div class="workspace-account-panel">
                 @unless(config('pilot.mode'))<a href="{{ route('member.packages.requests.index') }}" @if(request()->routeIs('member.packages.requests.index')) aria-current="page" @elseif(request()->routeIs('member.packages.*')) data-current-section @endif>Pengajuan paket</a>@endunless
+                @if(app(\App\Services\SupportAvailability::class)->participant(auth()->user()))<a href="{{ route('member.feedback.index') }}" @if(request()->routeIs('member.feedback.index')) aria-current="page" @elseif(request()->routeIs('member.feedback.*')) data-current-section @endif>Bantuan &amp; Feedback</a>@endif
                 <a href="{{ route('member.profile.edit') }}" @if(request()->routeIs('member.profile.edit')) aria-current="page" @elseif(request()->routeIs('member.profile.*')) data-current-section @endif>Profil saya</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

@@ -56,16 +56,6 @@ if (bankForm) {
 }
 
 // Registration redirects to WhatsApp once per tab. It does NOT imply message sent.
-const whatsapp = document.querySelector('[data-auto-wa]');
-if (whatsapp) {
-    const marker = `siapegawai-wa-autoredirect-${document.getElementById('registration-reference')?.textContent.trim() || 'registration'}`;
-    try {
-        if (!sessionStorage.getItem(marker)) {
-            sessionStorage.setItem(marker, '1');
-            window.location.assign(whatsapp.href);
-        }
-    } catch (_) { /* In restricted browsers, manual WA button still works. */ }
-}
 document.getElementById('copy-reference')?.addEventListener('click', async () => {
     const el = document.getElementById('registration-reference');
     if (!el) return;
@@ -202,3 +192,5 @@ if (regTable) {
     next?.addEventListener('click', () => { if (start + shown < total) { start += length; load(); } });
     load();
 }
+
+import './support-feedback.js';
