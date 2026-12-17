@@ -56,6 +56,7 @@ class AdminSecurityService
     {
         DB::transaction(function () use ($actor, $currentPassword, $newPassword): void {
             $admin = User::query()->whereKey($actor->getKey())->lockForUpdate()->firstOrFail();
+            abort_unless($admin->status === 'active' && (int)$admin->admin_security_version === (int)$actor->admin_security_version, 403);
             abort_unless($admin->isAdmin() && $admin->status === 'active', 403);
             if (! Hash::check($currentPassword, $admin->password)) {
                 throw ValidationException::withMessages(['current_password' => 'Kata sandi saat ini tidak sesuai.']);
@@ -71,6 +72,7 @@ class AdminSecurityService
                 'admin_security_version' => $before + 1,
             ])->save();
 
+            \Illuminate\Support\Facades\Password::broker()->deleteToken($admin);
             AuditLog::query()->create([
                 'actor_id' => $admin->id,
                 'action' => 'admin.password_changed',

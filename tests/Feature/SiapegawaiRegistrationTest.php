@@ -119,12 +119,12 @@ class SiapegawaiRegistrationTest extends TestCase
         $this->openRegistration();
         $this->post('/daftar', $this->registrationInput())->assertRedirect(route('dashboard'));
         $user = User::query()->where('email', 'test@example.com')->sole();
-        $admin = User::factory()->create(['role' => 'operational_admin', 'status' => 'active']);
+        $admin = User::factory()->create(['role' => 'superadmin', 'status' => 'active']);
         $this->actingAs($admin)->get(route('registration.show', $user))->assertOk()
             ->assertSee('Aktif otomatis')->assertSee('Registrasi gratis otomatis')
             ->assertDontSee('Ambil keputusan');
         $this->actingAs($admin)->post(route('registration.decide', $user), [
-            'decision' => 'approve', 'admin_note' => 'Tidak boleh mengaktifkan dua kali.',
+            'current_password'=>'password','decision' => 'approve', 'admin_note' => 'Tidak boleh mengaktifkan dua kali.',
             'confirmed_external' => 1,
         ])->assertSessionHasErrors('decision');
         $this->assertDatabaseCount('manual_confirmations', 0);
@@ -166,24 +166,29 @@ class SiapegawaiRegistrationTest extends TestCase
         $this->assertDatabaseCount('registration_requests', 0);
     }
 
-    public function test_admin_can_activate_once_with_reason_and_audit(): void
+    public function test_superadmin_can_activate_legacy_once_with_consent_reason_and_audit(): void
     {
-        $admin = User::factory()->create(['role' => 'operational_admin', 'status' => 'active']);
+        $this->openRegistration();
+        $admin = User::factory()->create(['role' => 'superadmin', 'status' => 'active']);
         $participant = User::factory()->create(['role' => 'participant', 'status' => 'pending']);
         RegistrationRequest::create([
             'user_id' => $participant->id, 'reference_code' => 'SGP-ABC123ABC123',
             'status' => 'pending', 'submitted_at' => now(),
         ]);
+        \App\Models\ConsentRecord::create(['user_id'=>$participant->id,'policy_version'=>config('siapegawai.privacy_version'),'agreed_at'=>now(),'source'=>'web_registration']);
         $url = route('registration.decide', $participant);
+        $operator=User::factory()->create(['role'=>'operational_admin','status'=>'active']);
+        $this->actingAs($operator)->get(route('registration.index'))->assertForbidden();
+        $this->post($url,['decision'=>'approve'])->assertForbidden();
         $this->actingAs($admin)->post($url, [
-            'decision' => 'approve', 'admin_note' => 'Sudah diverifikasi melalui pesan resmi.', 'confirmed_external' => 1,
+            'current_password'=>'password','decision' => 'approve', 'admin_note' => 'Sudah diverifikasi melalui pesan resmi.', 'confirmed_external' => 1,
         ])->assertRedirect(route('registration.show', $participant));
         $this->assertSame('active', $participant->fresh()->status);
         $this->assertSame(1, AccessGrant::where('user_id', $participant->id)->where('grant_type', 'member')->count());
         $this->assertSame(1, AuditLog::where('subject_id', $participant->id)->where('action', 'registration.approve')->count());
         $this->assertSame(1, ManualConfirmation::where('user_id', $participant->id)->count());
         $this->post($url, [
-            'decision' => 'approve', 'admin_note' => 'Permintaan ulang seharusnya tidak boleh.', 'confirmed_external' => 1,
+            'current_password'=>'password','decision' => 'approve', 'admin_note' => 'Permintaan ulang seharusnya tidak boleh.', 'confirmed_external' => 1,
         ])->assertSessionHasErrors('decision');
         $this->assertSame(1, AccessGrant::where('user_id', $participant->id)->count());
     }
@@ -197,7 +202,7 @@ class SiapegawaiRegistrationTest extends TestCase
 
     public function test_admin_index_serves_blade_and_json_at_the_same_url(): void
     {
-        $admin = User::factory()->create(['role' => 'operational_admin', 'status' => 'active']);
+        $admin = User::factory()->create(['role' => 'superadmin', 'status' => 'active']);
         $this->actingAs($admin)->get('/admin/registrasi')->assertOk()->assertSee('Registrasi peserta');
         $this->actingAs($admin)->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
             ->get('/admin/registrasi?draw=1&start=0&length=10')

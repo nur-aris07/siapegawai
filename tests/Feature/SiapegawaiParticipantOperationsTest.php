@@ -50,7 +50,7 @@ class SiapegawaiParticipantOperationsTest extends TestCase
         $this->actingAs($admin)->get(route('admin.participants.show', $participant))
             ->assertOk()->assertSee($participant->name)->assertDontSee('Tangguhkan peserta');
         $this->actingAs($admin)->post(route('admin.participants.status', $participant), [
-            'action'=>'suspend','reason'=>'Pemeriksaan keamanan akun peserta.','confirmed'=>'1',
+            'current_password'=>'password','action'=>'suspend','reason'=>'Pemeriksaan keamanan akun peserta.','confirmed'=>'1',
         ])->assertForbidden();
         $this->assertSame('active', $participant->fresh()->status);
         $this->assertDatabaseCount('audit_logs', 0);
@@ -66,7 +66,7 @@ class SiapegawaiParticipantOperationsTest extends TestCase
             ->assertSee('id="participant-status"',false)
             ->assertSee('Audit pengamanan akun')->assertSee($url);
         $this->actingAs($root)->post($url, [
-            'action'=>'suspend','reason'=>'Akun sedang ditinjau berdasarkan laporan keamanan.','confirmed'=>'1',
+            'current_password'=>'password','action'=>'suspend','reason'=>'Akun sedang ditinjau berdasarkan laporan keamanan.','confirmed'=>'1',
         ])->assertRedirect(route('admin.participants.show', $participant));
         $this->assertSame('suspended', $participant->fresh()->status);
         $this->assertNotNull($participant->fresh()->suspended_at);
@@ -74,13 +74,13 @@ class SiapegawaiParticipantOperationsTest extends TestCase
             ->where('action','participant.suspend')->count());
         $this->actingAs($participant)->get(route('member.tryouts.index'))->assertForbidden();
         $this->actingAs($root)->post($url, [
-            'action'=>'restore','reason'=>'Investigasi selesai; akun dapat digunakan kembali.','confirmed'=>'1',
+            'current_password'=>'password','action'=>'restore','reason'=>'Investigasi selesai; akun dapat digunakan kembali.','confirmed'=>'1',
         ])->assertRedirect(route('admin.participants.show', $participant));
         $this->assertSame('active', $participant->fresh()->status);
         $this->assertNull($participant->fresh()->suspended_at);
         $this->assertSame(1, AuditLog::query()->where('subject_id', $participant->id)
             ->where('action','participant.restore')->count());
-        $this->actingAs($participant)->get(route('member.tryouts.index'))->assertOk();
+        $this->actingAs($participant)->withSession(['siapegawai_admin_security_version'=>2])->get(route('member.tryouts.index'))->assertOk();
     }
 
     public function test_pending_and_rejected_accounts_cannot_bypass_registration_review(): void
@@ -89,7 +89,7 @@ class SiapegawaiParticipantOperationsTest extends TestCase
         foreach (['pending','rejected'] as $state) {
             $participant = $this->account('participant', $state);
             $this->actingAs($root)->post(route('admin.participants.status', $participant), [
-                'action'=>'restore','reason'=>'Aktifkan tanpa melakukan verifikasi resmi.','confirmed'=>'1',
+                'current_password'=>'password','action'=>'restore','reason'=>'Aktifkan tanpa melakukan verifikasi resmi.','confirmed'=>'1',
             ])->assertSessionHasErrors('reason');
             $this->assertSame($state, $participant->fresh()->status);
         }
@@ -101,17 +101,17 @@ class SiapegawaiParticipantOperationsTest extends TestCase
         $participant = $this->account();
         $url = route('admin.participants.status', $participant);
         $this->actingAs($root)->post($url, [
-            'action'=>'suspend','reason'=>'Pendek','confirmed'=>'1',
+            'current_password'=>'password','action'=>'suspend','reason'=>'Pendek','confirmed'=>'1',
         ])->assertSessionHasErrors('reason');
         $this->actingAs($root)->post($url, [
-            'action'=>'suspend','reason'=>'Tindakan harus dikonfirmasi.',
+            'current_password'=>'password','action'=>'suspend','reason'=>'Tindakan harus dikonfirmasi.',
         ])->assertSessionHasErrors('confirmed');
         $this->assertDatabaseCount('audit_logs', 0);
         $this->actingAs($root)->post($url, [
-            'action'=>'suspend','reason'=>'Laporan keamanan sedang ditindaklanjuti.','confirmed'=>'1',
+            'current_password'=>'password','action'=>'suspend','reason'=>'Laporan keamanan sedang ditindaklanjuti.','confirmed'=>'1',
         ])->assertRedirect();
         $this->actingAs($root)->post($url, [
-            'action'=>'suspend','reason'=>'Permintaan ulang yang tidak boleh diproses.','confirmed'=>'1',
+            'current_password'=>'password','action'=>'suspend','reason'=>'Permintaan ulang yang tidak boleh diproses.','confirmed'=>'1',
         ])->assertSessionHasErrors('reason');
         $this->assertDatabaseCount('audit_logs', 1);
     }
@@ -122,7 +122,7 @@ class SiapegawaiParticipantOperationsTest extends TestCase
         $otherAdmin = $this->account('operational_admin');
         $this->actingAs($root)->get(route('admin.participants.show', $otherAdmin))->assertNotFound();
         $this->actingAs($root)->post(route('admin.participants.status', $otherAdmin), [
-            'action'=>'suspend','reason'=>'Tidak boleh mengubah akun administrator.','confirmed'=>'1',
+            'current_password'=>'password','action'=>'suspend','reason'=>'Tidak boleh mengubah akun administrator.','confirmed'=>'1',
         ])->assertNotFound();
         $this->assertSame('active', $otherAdmin->fresh()->status);
     }

@@ -39,6 +39,7 @@ class SessionController extends Controller
             $request->session()->regenerateToken();
             abort(403, 'Akun ditangguhkan.');
         }
+        \App\Services\AccountEpoch::mark($request,$user);
         if ($user->role === 'participant' && $user->status !== 'active') return redirect()->route('registration.status');
         if ($user->status !== 'active') {
             Auth::logout();
@@ -49,8 +50,6 @@ class SessionController extends Controller
         if ($user->isAdmin()) {
             $request->session()->put('siapegawai_admin_security_version', (int) $user->admin_security_version);
             $security->recordLoginSuccess($user, $request);
-        } else {
-            $request->session()->forget('siapegawai_admin_security_version');
         }
         return redirect()->intended($user->role === 'participant' ? route('dashboard') : route('admin.dashboard'));
     }

@@ -77,6 +77,7 @@ class RegistrationController extends Controller
         }, 3);
         // Log in only after the full transaction commits successfully.
         Auth::login($user);
+        \App\Services\AccountEpoch::mark($request,$user);
         $request->session()->regenerate();
         return redirect()->route('dashboard')->with('success', 'Akun GRATIS Pejuang aktif. Email konfirmasi, jika layanan notifikasi diaktifkan, diproses terpisah. Jika tidak terlihat, periksa Inbox, Spam, dan Promosi sebelum meminta bantuan.')->setStatusCode(303);
     }
@@ -162,9 +163,10 @@ class RegistrationController extends Controller
             'decision' => ['required', 'in:approve,reject'],
             'admin_note' => ['required', 'string', 'min:10', 'max:1000'],
             'confirmed_external' => ['required', 'accepted'],
+            'current_password'=>['required','string'],
             'external_reference' => ['nullable', 'string', 'max:120'],
         ]);
-        $service->decide($user, $request->user(), $data['decision'], $data['admin_note'], $data['external_reference'] ?? null);
+        $service->decide($user, $request->user(), $data['decision'], $data['admin_note'], $data['external_reference'] ?? null,$data['current_password']);
         return \App\Support\PublicReference::redirect('registration.show', $user)->with('success', 'Keputusan registrasi tersimpan dengan audit.');
     }
 }

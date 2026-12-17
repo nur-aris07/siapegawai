@@ -82,11 +82,12 @@ class ParticipantManagementController extends Controller
 
         $data = $request->validate([
             'action' => ['required', 'in:suspend,restore'],
+            'current_password'=>['required','string'],
             'reason' => ['required', 'string', 'min:12', 'max:500'],
             'confirmed' => ['required', 'accepted'],
         ]);
 
-        $service->changeStatus($user, $request->user(), $data['action'], $data['reason']);
+        $service->changeStatus($user, $request->user(), $data['action'], $data['reason'],$data['current_password']);
         return \App\Support\PublicReference::redirect('admin.participants.show', $user)
             ->with('success', $data['action'] === 'suspend'
                 ? 'Akses peserta ditangguhkan dan tercatat di audit.'

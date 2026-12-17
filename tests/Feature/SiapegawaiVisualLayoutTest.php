@@ -59,6 +59,6 @@ class SiapegawaiVisualLayoutTest extends TestCase
         $admin = User::factory()->create(['role' => 'superadmin', 'status' => 'active']);
         $this->actingAs($admin)->get('/admin')->assertOk()
             ->assertSee('shell-admin')->assertDontSee('site-nav')->assertDontSee('site-footer')
-            ->assertSee('Registrasi menunggu keputusan');
+            ->assertSee('Peserta aktif');
     }
 }

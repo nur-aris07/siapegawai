@@ -30,6 +30,7 @@ class MemberProfileController extends Controller
         ]);
         DB::transaction(function () use ($request, $data): void {
             $user = User::query()->whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+            abort_unless($user->status === 'active' && (int)$user->admin_security_version === (int)$request->user()->admin_security_version, 403);
             abort_unless($user->role === 'participant' && $user->status === 'active',403);
             if (config('pilot.mode')) abort_unless(app(\App\Services\PilotAccessService::class)->eligible($user),403);
             $changes = [];
@@ -62,12 +63,14 @@ class MemberProfileController extends Controller
         ]);
         DB::transaction(function () use ($request, $data): void {
             $user = User::query()->whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+            abort_unless($user->status === 'active' && (int)$user->admin_security_version === (int)$request->user()->admin_security_version, 403);
             abort_unless($user->role === 'participant' && $user->status === 'active',403);
             if (config('pilot.mode')) abort_unless(app(\App\Services\PilotAccessService::class)->eligible($user),403);
             if (!Hash::check($data['current_password'], $user->password)) {
                 throw ValidationException::withMessages(['current_password'=>'Kata sandi saat ini tidak sesuai.']);
             }
             $user->password = Hash::make($data['password']);
+            \App\Services\AccountEpoch::revoke($user);
             $user->save();
             AuditLog::query()->create([
                 'actor_id'=>$user->id,'action'=>'participant.password_changed',

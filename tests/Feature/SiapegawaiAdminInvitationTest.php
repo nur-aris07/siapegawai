@@ -27,7 +27,7 @@ class SiapegawaiAdminInvitationTest extends TestCase
     {
         Notification::fake();
         $this->actingAs($this->account())->post(route('admin.participants.store'), [
-            'name' => 'Peserta Undangan', 'email' => $email,
+            'current_password'=>'password','reason'=>'Undangan peserta sintetis.','confirmed'=>1,'name' => 'Peserta Undangan', 'email' => $email,
             'role' => 'superadmin', 'status' => 'active', 'member_plan_id' => 9,
         ])->assertRedirect();
         return User::query()->where('email', $email)->sole();
@@ -51,7 +51,7 @@ class SiapegawaiAdminInvitationTest extends TestCase
             ->assertSee('id="invite-participant"',false)
             ->assertSee(route('admin.participants.store'));
         $this->post(route('admin.participants.store'), [
-            'name' => 'Peserta Baru', 'email' => ' PESERTA@EXAMPLE.COM ',
+            'current_password'=>'password','reason'=>'Undangan peserta sintetis.','confirmed'=>1,'name' => 'Peserta Baru', 'email' => ' PESERTA@EXAMPLE.COM ',
             'role' => 'superadmin', 'status' => 'active', 'member_plan_id' => 123,
         ])->assertRedirect();
         $member = User::query()->where('email', 'peserta@example.com')->sole();
@@ -158,7 +158,7 @@ class SiapegawaiAdminInvitationTest extends TestCase
         Notification::fake();
         $this->actingAs($this->account('operational_admin'))
             ->post(route('admin.participants.invitation.resend', $member))->assertForbidden();
-        $this->actingAs($this->account())->post(route('admin.participants.invitation.resend', $member))
+        $this->actingAs($this->account())->post(route('admin.participants.invitation.resend', $member),['current_password'=>'password','reason'=>'Undangan peserta sintetis.','confirmed'=>1])
             ->assertRedirect();
         $this->assertSame('pending', $member->fresh()->status);
         $this->assertDatabaseCount('access_grants', 0);

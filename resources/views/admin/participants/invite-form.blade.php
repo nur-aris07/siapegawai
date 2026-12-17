@@ -16,5 +16,6 @@
 @endunless
   @error('whatsapp_number')<p class="field-error" role="alert">{{ $message }}</p>@enderror
   <p class="admin-v1-muted">Email dikirimi tautan sekali pakai melalui fitur pemulihan password. Password dan tautan rahasia tidak ditampilkan kepada admin. Kesediaan pengiriman email harus diperiksa pada lingkungan operasional.</p>
+  @include('admin.administrators.critical-fields')
   <div class="account-actions"><x-sg.button variant="primary" type="submit">Buat akun &amp; kirim undangan</x-sg.button> @if($inDialog ?? false)<x-sg.button variant="secondary" type="button" data-f5-dialog-close>Batal</x-sg.button>@else<x-sg.button variant="secondary" :href="route('admin.participants.index')">Batal</x-sg.button>@endif</div>
  </form>

@@ -4,13 +4,13 @@
 <div class="f5-admin-dashboard">
 <div class="admin-v1-heading f5-dashboard-heading"><div><p class="admin-v1-crumb">Administrasi / Ringkasan</p><h1>Ringkasan operasional</h1><p>Prioritas pekerjaan dan konten berdasarkan data aplikasi.</p></div></div>
 <div class="admin-v1-metrics admin-v1-dashboard-metrics {{ $pendingPackageCount !== null ? 'f5-four-metrics' : '' }}" aria-label="Data operasional saat ini">
-<div><strong>{{ $pendingCount }}</strong><span>Registrasi menunggu keputusan</span></div>
+<div><strong>{{ $pendingCount }}</strong><span>Peserta aktif</span></div>
 <div><strong>{{ $draftQuestions }}</strong><span>Soal draft</span></div>
 <div><strong>{{ $publishedQuestions }}</strong><span>Soal diterbitkan</span></div>
 @if($pendingPackageCount !== null)<div><strong>{{ $pendingPackageCount }}</strong><span>Pengajuan paket menunggu</span></div>@endif
 </div>
 <div class="admin-v1-dashboard-panels f5-admin-task-list">
-  <section class="admin-v1-panel"><div class="admin-v1-panel-top"><div><h2>Registrasi peserta</h2><p>Periksa referensi dan bukti konfirmasi manual sebelum mengaktifkan akun.</p></div></div><x-sg.action-link :arrow="true" :href="route('registration.index')" class="admin-v1-inline-link">Tinjau daftar registrasi</x-sg.action-link></section>
+  <section class="admin-v1-panel"><div class="admin-v1-panel-top"><div><h2>Manajemen pengguna</h2><p>Registrasi gratis aktif otomatis. Kelola akun melalui direktori peserta.</p></div></div><x-sg.action-link :arrow="true" :href="route('admin.participants.index')" class="admin-v1-inline-link">Kelola peserta</x-sg.action-link></section>
   <section class="admin-v1-panel"><div class="admin-v1-panel-top"><div><h2>Bank soal produksi</h2><p>Susun soal, periksa pembahasan, lalu terbitkan versi yang telah direview.</p></div></div><x-sg.action-link :arrow="true" :href="route('questions.admin.index')" class="admin-v1-inline-link">Kelola bank soal</x-sg.action-link></section>
 </div>
 <div class="admin-v1-dashboard-panels admin-v1-second-panels f5-admin-task-list">

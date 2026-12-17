@@ -16,9 +16,9 @@ final class AdminNavigation
     {
         return [
             ['type' => 'link', 'id' => 'dashboard', 'label' => 'Ringkasan', 'icon' => 'chart-bar', 'route' => 'admin.dashboard', 'matches' => ['admin.dashboard']],
-            ['type' => 'group', 'id' => 'people', 'label' => 'Peserta & Registrasi', 'icon' => 'users', 'items' => [
-                ['label' => 'Registrasi Peserta', 'icon' => 'users', 'route' => 'registration.index', 'matches' => ['registration.*']],
-                ['label' => 'Direktori Peserta', 'icon' => 'users', 'route' => 'admin.participants.index', 'matches' => ['admin.participants.*']],
+            ['type' => 'group', 'id' => 'people', 'label' => 'Manajemen Pengguna', 'icon' => 'users', 'items' => [
+                ['label' => 'Direktori Peserta', 'icon' => 'users', 'route' => 'admin.participants.index', 'matches' => ['admin.participants.*', 'registration.*']],
+                ['label'=>'Administrator','icon'=>'users','route'=>'admin.administrators.index','matches'=>['admin.administrators.*'],'role'=>'superadmin'],
                 ['label' => 'Pengajuan Paket', 'icon' => 'clipboard', 'route' => 'admin.packages.requests', 'matches' => ['admin.packages.requests*'], 'role' => 'superadmin'],
             ]],
             ['type' => 'group', 'id' => 'questions', 'label' => 'Bank Soal', 'icon' => 'book', 'items' => [

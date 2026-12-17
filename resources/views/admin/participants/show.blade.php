@@ -28,13 +28,14 @@
       @if(! $invitationPasswordSet && auth()->user()->role === 'superadmin')
       <form method="POST" action="{{ \App\Support\PublicReference::url('admin.participants.invitation.resend', $participant) }}">
        @csrf
+       @include('admin.administrators.critical-fields')
        <x-sg.button variant="secondary" :compact="true" type="submit">Kirim ulang tautan pengaturan password</x-sg.button>
       </form>
       @endif
       <p class="admin-v1-muted">Email hanya dikirim melalui password broker; tautan dan token tidak ditampilkan kepada admin.</p>
     </section>
    @endif
-   @if($registration?->status === 'pending')
+   @if(auth()->user()->role === 'superadmin' && $registration?->status === 'pending')
    <p class="admin-v1-muted">Aktivasi akun pending hanya melalui proses verifikasi pendaftaran.</p>
    <x-sg.action-link :arrow="true" :href="\App\Support\PublicReference::url('registration.show', $participant)" class="admin-v1-inline-link">Tinjau registrasi</x-sg.action-link>
   @endif
@@ -93,6 +94,7 @@
 <p>{{ $participant->status === 'active' ? 'Akses CAT dan dashboard privat akan ditangguhkan. Riwayat tetap tersimpan.' : 'Akses sebelumnya dipulihkan tanpa membuat grant baru atau mengubah keputusan registrasi.' }}</p>
    <form method="POST" class="admin-v1-action-form" action="{{ \App\Support\PublicReference::url('admin.participants.status', $participant) }}">
     @csrf <input type="hidden" name="_f5_dialog" value="participant-status">
+<label>Password Anda<input name="current_password" type="password" autocomplete="current-password" required></label>
     <input type="hidden" name="action" value="{{ $participant->status === 'active' ? 'suspend' : 'restore' }}">
     <label class="admin-v1-field" for="participant-reason">Alasan tindakan (wajib, minimal 12 karakter)<textarea id="participant-reason" name="reason" required minlength="12" maxlength="500" rows="4">{{ old('reason') }}</textarea></label>
     <label class="check-line"><input type="checkbox" name="confirmed" value="1" required><span>Saya telah memeriksa akun dan menyetujui pencatatan audit tindakan ini.</span></label>

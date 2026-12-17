@@ -25,7 +25,13 @@ class PasswordController extends Controller
             $u=User::query()->where('email',mb_strtolower(trim($request->input('email'))))->first();
             if (!$u || !$pilot->canReset($u) || config('pilot.mail_enabled')!==true || !app()->environment('testing')) return back()->with('success','Jika email terdaftar, instruksi pemulihan akan dikirim.');
         }
-        Password::sendResetLink(['email' => mb_strtolower(trim($request->input('email')))]);
+        $email=mb_strtolower(trim($request->input('email')));
+        [$account,$token]=DB::transaction(function() use($email) {
+            $account=User::query()->where('email',$email)->lockForUpdate()->first();
+            if (!$account || !$this->resetAllowed($account) || Password::broker()->getRepository()->recentlyCreatedToken($account)) return [null,null];
+            return [$account,Password::broker()->createToken($account)];
+        },3);
+        if ($token!==null) { try { $account->sendPasswordResetNotification($token); } catch (\Throwable) { /* generic response; no token logging */ } }
         return back()->with('success', 'Jika email terdaftar, instruksi pemulihan akan dikirim.');
     }
     public function resetForm(Request $request, string $token): View
@@ -35,23 +41,16 @@ class PasswordController extends Controller
     public function reset(Request $request): RedirectResponse
     {
         $request->validate([
-            'token' => ['required'], 'email' => ['required', 'email'],
+            'token' => ['required','string','max:255'], 'email' => ['required', 'email'],
             'password' => ['required', 'confirmed', PasswordRules::min(12)->letters()->numbers()],
         ]);
-        $status = Password::reset($request->only('email', 'password', 'password_confirmation', 'token'),
-            function ($user, $password) {
-                DB::transaction(function () use ($user, $password): void {
-                    $account = User::query()->whereKey($user->getKey())->lockForUpdate()->firstOrFail();
-                    $pilot=app(\App\Services\PilotAccessService::class);
-                    if ($pilot->enabled()) abort_unless($pilot->canReset($account),403);
-                    $isAdmin = $account->isAdmin();
-                    $before = (int) $account->admin_security_version;
-                    $changes = [
-                        'password' => Hash::make($password),
-                        'remember_token' => Str::random(60),
-                    ];
-                    if ($isAdmin) $changes['admin_security_version'] = $before + 1;
-                    $account->forceFill($changes)->save();
+        $email=mb_strtolower(trim($request->input('email')));
+        $status=DB::transaction(function() use($request,$email) {
+            $account=User::query()->where('email',$email)->lockForUpdate()->first();
+            if (!$account || !$this->resetAllowed($account) || !Password::broker()->tokenExists($account,$request->input('token'))) return Password::INVALID_TOKEN;
+            $isAdmin=$account->isAdmin(); $before=(int)$account->admin_security_version;
+            $account->password=Hash::make($request->input('password'));
+            \App\Services\AccountEpoch::revoke($account); $account->save();
                     // Password ownership is proved by Laravel's single-use broker token.
                     // Do NOT equate a pending legacy web-registration with an admin invitation.
                     $invitation = app(\App\Services\ParticipantInvitationOnboardingService::class);
@@ -78,11 +77,17 @@ class PasswordController extends Controller
                             'created_at' => now(),
                         ]);
                     }
-                    event(new PasswordReset($account));
-                }, 3);
-            });
+            event(new PasswordReset($account));
+            return Password::PASSWORD_RESET;
+        },3);
         return $status === Password::PASSWORD_RESET
             ? redirect()->route('login')->with('success', 'Password diperbarui. Silakan login.')
             : back()->withErrors(['email' => 'Link tidak valid atau kedaluwarsa.']);
+    }
+    private function resetAllowed(User $account): bool
+    {
+        $pilot=app(\App\Services\PilotAccessService::class);
+        if ($pilot->enabled() && !$pilot->canReset($account)) return false;
+        return $account->status==='active' || ($account->status==='pending' && $account->role==='participant');
     }
 }

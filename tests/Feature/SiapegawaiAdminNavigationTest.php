@@ -74,7 +74,8 @@ class SiapegawaiAdminNavigationTest extends TestCase
     {
         $cases = [
             'admin.dashboard'=>'admin.dashboard',
-            'registration.index'=>'registration.index',
+            'registration.index'=>'admin.participants.index',
+            'admin.administrators.show'=>'admin.administrators.index',
             'admin.participants.show'=>'admin.participants.index',
             'questions.admin.edit'=>'questions.admin.index',
             'questions.import.show'=>'questions.import.index',
@@ -121,7 +122,7 @@ class SiapegawaiAdminNavigationTest extends TestCase
     public function test_operational_role_does_not_render_superadmin_destinations(): void
     {
         $response = $this->actingAs($this->admin('operational_admin'))->get(route('admin.dashboard'));
-        $response->assertOk()->assertSee('Registrasi Peserta')->assertSee('Impor Soal')->assertSee('QC Workspace')
+        $response->assertOk()->assertSee('Manajemen Pengguna')->assertDontSee('Registrasi Peserta')->assertSee('Impor Soal')->assertSee('QC Workspace')
             ->assertDontSee('Pengaturan Website')->assertDontSee('Email &amp; SMTP', false)
             ->assertDontSee('Katalog Paket')->assertDontSee('Manfaat Quiz Kilat');
     }

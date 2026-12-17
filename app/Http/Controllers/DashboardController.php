@@ -25,7 +25,7 @@ class DashboardController extends Controller
     {
         return view('dashboard.admin', [
             'pendingPackageCount' => $request->user()->role === 'superadmin' ? \App\Models\PackageUpgradeRequest::query()->where('status','pending')->count() : null,
-            'pendingCount' => RegistrationRequest::query()->where('status', 'pending')->count(),
+            'pendingCount' => \App\Models\User::query()->where('role','participant')->where('status','active')->count(),
             'draftQuestions' => Question::query()->where('status', 'draft')->count(),
             'publishedQuestions' => Question::query()->where('status', 'published')->count(),
         ]);

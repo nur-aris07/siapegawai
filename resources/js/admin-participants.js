@@ -1,3 +1,4 @@
+import './admin-administrators.js';
 import { adminActionLink } from './ui/admin-actions.js';
 /* Participant directory: same URL serves Blade and Yajra JSON, no dynamic HTML insertion. */
 const panel = document.querySelector('[data-participants-table]');

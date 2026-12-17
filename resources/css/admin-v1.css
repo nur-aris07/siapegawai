@@ -672,3 +672,15 @@ body:has(.f5-dialog:modal){overflow:hidden}
 .shell-admin .f5-dialog .form-error-summary{margin:12px 0}
 .shell-admin .f5-dialog .f5-dialog-actions{margin-top:8px}
 @media(min-width:1024px){.f5-participant-detail .status-details{grid-template-columns:minmax(110px,180px) minmax(0,1fr)}}
+/* Administrator workspace: local C13 boundary, C17 actions and fluid detail. */
+.administrator-detail{display:grid;grid-template-columns:minmax(0,64fr) minmax(0,36fr);gap:20px;align-items:start;width:100%}
+.administrator-side{display:grid;gap:16px;min-width:0}.administrator-side>.admin-v1-panel{margin:0;min-width:0;overflow-wrap:anywhere}
+.administrator-side .status-details{border:0;margin-bottom:0;padding-bottom:0}.administrator-side .status-details> :nth-last-child(-n+2){border-bottom:0}
+.administrator-narrow{max-width:720px;width:100%;margin-inline:0 auto}
+.shell-admin .administrator-actions{display:flex;align-items:center;justify-content:flex-start;gap:12px;flex-wrap:nowrap}
+.shell-admin .administrator-actions .button{width:auto;flex:0 1 auto;min-width:0;white-space:normal}
+.administrator-table{min-width:0}.administrator-table .table-scroll{border:0}.administrator-table .admin-v1-table{min-width:580px;border:0}.administrator-table .admin-v1-filters{border-top:0;flex-wrap:nowrap}.administrator-table .admin-v1-field{min-width:0}.administrator-table .admin-v1-field select{max-width:100%}
+.administrator-sort{font:inherit;color:inherit;background:none;border:0;padding:4px 0;text-align:left;cursor:pointer}.administrator-sort::after{content:' ↕'}.administrator-table th[aria-sort=ascending] .administrator-sort::after{content:' ↑'}.administrator-table th[aria-sort=descending] .administrator-sort::after{content:' ↓'}
+.administrator-scroll-hint{display:none;color:var(--muted);font-size:12px}.administrator-table .state-active,.administrator-side .state-active{background:var(--sg-semantic-color-status-success-surface);color:var(--sg-semantic-color-status-success-text)}
+@media(max-width:1000px){.administrator-detail{grid-template-columns:minmax(0,1fr)}.administrator-scroll-hint{display:block}}
+@media(max-width:760px){.administrator-table .admin-v1-filters{flex-wrap:wrap}.administrator-table .admin-v1-table-foot{flex-wrap:wrap}}

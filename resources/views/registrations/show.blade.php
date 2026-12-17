@@ -8,6 +8,7 @@
 <label>Referensi konfirmasi WhatsApp (opsional)<input name="external_reference" maxlength="120" value="{{ old('external_reference') }}" placeholder="Tanggal percakapan / referensi internal"></label>
 <label>Catatan internal (min. 10 karakter)<textarea name="admin_note" rows="4" required maxlength="1000" placeholder="Tuliskan hasil pemeriksaan dan alasan keputusan.">{{ old('admin_note') }}</textarea></label>
 <label class="check-line"><input type="checkbox" name="confirmed_external" value="1" required><span>Saya telah memeriksa konfirmasi eksternal. Keputusan ini akan tercatat dalam audit log.</span></label>
+<label>Password Anda<input name="current_password" type="password" autocomplete="current-password" required></label>
 <x-sg.button variant="primary" type="submit">Simpan keputusan</x-sg.button>
 </form></section>@elseif($registration->status === 'active' && $registration->reviewed_by === null)
 <section class="admin-section admin-detail"><h2>Registrasi gratis otomatis</h2><p>Akun aktif tanpa approval admin atau konfirmasi pembayaran. Paket dasar mengikuti kebijakan sistem; hak premium tidak diberikan melalui pendaftaran ini.</p><p>Diaktifkan pada {{ $user->activated_at?->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB.</p></section>

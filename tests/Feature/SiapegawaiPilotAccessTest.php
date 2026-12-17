@@ -106,7 +106,7 @@ class SiapegawaiPilotAccessTest extends TestCase
         $laterStem=$this->mediaFixture($later->question_version_id,'stem');
         \Illuminate\Support\Facades\Notification::fake();
         $admin=$this->member('superadmin');
-        $this->actingAs($admin)->post(route('admin.participants.store'),['name'=>'QA Pilot','email'=>'pilot@example.test'])->assertRedirect();
+        $this->actingAs($admin)->post(route('admin.participants.store'),['name'=>'QA Pilot','email'=>'pilot@example.test','current_password'=>'password','reason'=>'Undangan pilot sintetis.','confirmed'=>1])->assertRedirect();
         $u=User::query()->where('email','pilot@example.test')->sole();
         $this->assertNotNull($p->grant($u));
         $this->assertDatabaseCount('consent_records',0);
@@ -180,7 +180,7 @@ class SiapegawaiPilotAccessTest extends TestCase
         $quiz=$this->published(); $p=$this->pilot($quiz);
         $this->assertTrue($p->legalReady());
         config(['pilot.terms_sha256'=>str_repeat('1',64)]); $this->assertFalse($p->legalReady());
-        $this->actingAs($this->member('superadmin'))->post(route('admin.participants.store'),['name'=>'QA invalid','email'=>'invalid@example.test'])->assertForbidden();
+        $this->actingAs($this->member('superadmin'))->post(route('admin.participants.store'),['name'=>'QA invalid','email'=>'invalid@example.test','current_password'=>'password','reason'=>'Undangan pilot sintetis.','confirmed'=>1])->assertForbidden();
         $this->assertDatabaseCount('access_grants',0);
     }
     public function test_admission_cap_six_fails_closed_without_seventh_account(): void

@@ -37,6 +37,9 @@ class AppServiceProvider extends ServiceProvider
         foreach (array_keys($parameters) as $parameter) {
             \Illuminate\Support\Facades\Route::bind($parameter, fn($value,$route)=>\App\Support\PublicReference::bind($parameter,$value,$route));
         }
+        RateLimiter::for('f8-staff-management', static fn(Request $r) => Limit::perMinute(10)->by('user:'.($r->user()?->getAuthIdentifier() ?? $r->ip())));
+        RateLimiter::for('f8-staff-activate', static fn(Request $r) => Limit::perMinute(5)->by($r->ip()));
+        RateLimiter::for('f8-staff-invite-view', static fn(Request $r) => Limit::perMinute(10)->by($r->ip()));
         Gate::policy(ClassPractice::class, ClassPracticePolicy::class);
         Gate::policy(QuickQuiz::class, QuickQuizPolicy::class);
 

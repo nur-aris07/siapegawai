@@ -1,8 +1,12 @@
 @extends('layouts.admin')
 @section('title','Direktori Peserta')
 @section('content')
-<div class="admin-v1-heading"><div><p class="admin-v1-crumb">Operasional / Peserta</p><h1>Direktori peserta</h1><p>Lihat status akun dan riwayat aktivitas dasar. Verifikasi pendaftaran historis melalui menu Registrasi.</p></div>
+<div class="admin-v1-heading"><div><p class="admin-v1-crumb">Operasional / Peserta</p><h1>Direktori peserta</h1><p>Lihat status akun dan riwayat aktivitas dasar. Pendaftaran gratis aktif otomatis.</p></div>
 @if(auth()->user()->role === 'superadmin')<x-sg.button variant="primary" :href="route('admin.participants.create')" data-f5-dialog-open="invite-participant">+ Tambah peserta</x-sg.button>@endif</div>
+@if(auth()->user()->role==='superadmin')
+<x-sg.action-link :href="route('registration.index')" :arrow="true">Riwayat registrasi historis</x-sg.action-link>
+<x-sg.action-link :href="route('admin.administrators.index')" :arrow="true">Administrator</x-sg.action-link>
+@endif
 <div class="admin-v1-metrics"><div><strong>{{ $totalParticipants }}</strong><span>Total peserta</span></div><div><strong>{{ $activeParticipants }}</strong><span>Akun aktif</span></div><div><strong>{{ $suspendedParticipants }}</strong><span>Akun ditangguhkan</span></div></div>
 <section class="admin-v1-panel">
  <div class="admin-v1-panel-top"><div><h2>Daftar akun</h2><p>Hanya akun peserta. Akun administrator tidak ditampilkan dalam tabel ini.</p></div></div>

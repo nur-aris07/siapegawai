@@ -66,7 +66,7 @@ Route::get('/paket', [PageController::class, 'packages'])->name('page.paket');
 
 // Authenticated provider callback must remain outside guest/auth middleware to support both login and manual linking.
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
-    ->middleware('throttle:15,1')->name('google.callback');
+    ->middleware('throttle:15,1')->middleware(\App\Http\Middleware\EnsureAccountEpoch::class)->name('google.callback');
 Route::middleware('guest')->group(function () {
     Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->middleware('throttle:10,1')->name('google.redirect');
     Route::get('/auth/google/lengkapi', [GoogleAuthController::class, 'onboarding'])->name('google.onboarding');
@@ -78,16 +78,18 @@ Route::middleware('guest')->group(function () {
     Route::get('/lupa-password', [PasswordController::class, 'requestForm'])->name('password.request');
     Route::post('/lupa-password', [PasswordController::class, 'sendLink'])->middleware('throttle:3,1')->name('password.email');
     Route::get('/reset-password/{token}', [PasswordController::class, 'resetForm'])->name('password.reset');
+    Route::get('/undangan-administrator/{token}', [\App\Http\Controllers\StaffActivationController::class,'form'])->middleware('throttle:f8-staff-invite-view')->name('staff.activation.form');
+    Route::post('/undangan-administrator', [\App\Http\Controllers\StaffActivationController::class,'activate'])->middleware('throttle:f8-staff-activate')->name('staff.activation.accept');
     Route::post('/reset-password', [PasswordController::class, 'reset'])->name('password.update');
 });
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
-    Route::get('/pendaftaran/lanjut-whatsapp', [RegistrationController::class, 'whatsapp'])->name('registration.whatsapp');
-    Route::get('/aktivasi', [RegistrationController::class, 'status'])->name('registration.status');
+    Route::get('/pendaftaran/lanjut-whatsapp', [RegistrationController::class, 'whatsapp'])->middleware(\App\Http\Middleware\EnsureAccountEpoch::class)->name('registration.whatsapp');
+    Route::get('/aktivasi', [RegistrationController::class, 'status'])->middleware(\App\Http\Middleware\EnsureAccountEpoch::class)->name('registration.status');
     // ADM-USERS-01: owner-only consent after invitation password reset. Never a public registration shortcut.
     Route::post('/aktivasi/undangan', [ParticipantInvitationController::class, 'accept'])
-        ->middleware('throttle:pilot-legal-consent')->name('participant.invitation.accept');
-    Route::middleware([EnsureActiveAccount::class, EnsureRole::class.':participant', \App\Http\Middleware\ResolvePublicReferenceInput::class])->group(function () {
+        ->middleware('throttle:pilot-legal-consent')->middleware(\App\Http\Middleware\EnsureAccountEpoch::class)->name('participant.invitation.accept');
+    Route::middleware([EnsureActiveAccount::class, \App\Http\Middleware\EnsureAccountEpoch::class, EnsureRole::class.':participant', \App\Http\Middleware\ResolvePublicReferenceInput::class])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'participant'])->name('dashboard');
         Route::post('/paket/{plan}/ajukan', [PackageUpgradeController::class, 'store'])->middleware('throttle:5,1')->name('member.packages.request.store');
         Route::get('/paket/pengajuan', [PackageUpgradeController::class, 'index'])->name('member.packages.requests.index');
@@ -245,9 +247,17 @@ Route::prefix('admin')->middleware(['auth', EnsureActiveAccount::class, EnsureRo
     Route::post('/peserta/{user}/paket', [ParticipantManagementController::class, 'changePlan'])
         ->middleware('throttle:10,1')->name('admin.participants.plan');
     Route::post('/peserta/{user}/status', [ParticipantManagementController::class, 'changeStatus'])->middleware('throttle:10,1')->name('admin.participants.status');
+    Route::middleware(EnsureRole::class.':superadmin')->group(function () {
+        Route::get('/administrator',[\App\Http\Controllers\Admin\AdministratorController::class,'index'])->name('admin.administrators.index');
+        Route::get('/administrator/tambah',[\App\Http\Controllers\Admin\AdministratorController::class,'create'])->name('admin.administrators.create');
+        Route::post('/administrator',[\App\Http\Controllers\Admin\AdministratorController::class,'store'])->middleware('throttle:f8-staff-management')->name('admin.administrators.store');
+        Route::get('/administrator/{user}',[\App\Http\Controllers\Admin\AdministratorController::class,'show'])->name('admin.administrators.show');
+        Route::post('/administrator/{user}/undangan',[\App\Http\Controllers\Admin\AdministratorController::class,'resend'])->middleware('throttle:f8-staff-management')->name('admin.administrators.resend');
+        Route::post('/administrator/{user}/status',[\App\Http\Controllers\Admin\AdministratorController::class,'status'])->middleware('throttle:f8-staff-management')->name('admin.administrators.status');
     Route::get('/registrasi', [RegistrationController::class, 'index'])->name('registration.index');
     Route::get('/registrasi/{user}', [RegistrationController::class, 'show'])->name('registration.show');
     Route::post('/registrasi/{user}/keputusan', [RegistrationController::class, 'decide'])->middleware('throttle:30,1')->name('registration.decide');
+    });
     // Q-BULK-ASSIGN-01: guarded draft-only append; editor services remain authoritative.
     Route::get('/penugasan-massal/{domain}/{target}/cari', [BulkQuestionAssignmentController::class,'search'])
         ->where('domain','cat|qq|kelas')->middleware('throttle:90,1')->name('admin.bulk-assignment.search');

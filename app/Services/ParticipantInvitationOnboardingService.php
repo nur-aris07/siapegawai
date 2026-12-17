@@ -46,6 +46,7 @@ class ParticipantInvitationOnboardingService
         }
         return DB::transaction(function () use ($owner,$binding,$research,$researchBinding): bool {
             $user = User::query()->whereKey($owner->getKey())->lockForUpdate()->firstOrFail();
+            abort_unless((int)$user->admin_security_version === (int)$owner->admin_security_version, 403);
             abort_unless($this->isAdminInvitation($user), 403);
             $pilot=app(PilotAccessService::class);
             if ($pilot->enabled()) {

@@ -13,11 +13,12 @@ class ParticipantAccountService
      * Account restrictions are independent of the original registration decision.
      * Never use this operation to approve a pending or rejected registration.
      */
-    public function changeStatus(User $participant, User $actor, string $action, string $reason): void
+    public function changeStatus(User $participant, User $actor, string $action, string $reason, string $currentPassword): void
     {
         abort_unless($actor->role === 'superadmin' && $actor->status === 'active', 403);
 
-        DB::transaction(function () use ($participant, $actor, $action, $reason): void {
+        DB::transaction(function () use ($participant, $actor, $action, $reason, $currentPassword): void {
+            $actor=AccountEpoch::requireSuperadmin($actor,$currentPassword);
             $locked = User::query()->whereKey($participant->getKey())->lockForUpdate()->firstOrFail();
             abort_unless($locked->role === 'participant', 404);
 
@@ -34,6 +35,7 @@ class ParticipantAccountService
             $before = ['status' => $locked->status, 'suspended_at' => $locked->suspended_at?->toIso8601String()];
             $locked->status = $target;
             $locked->suspended_at = $target === 'suspended' ? now() : null;
+            AccountEpoch::revoke($locked);
             $locked->save();
 
             AuditLog::query()->create([

@@ -42,8 +42,10 @@ class ParticipantInvitationController extends Controller
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'email' => ['required', 'email:rfc', 'max:255', Rule::unique('users', 'email')],
             'whatsapp_number' => ['nullable', 'regex:/^(?:\+?62|0)8\d{7,12}$/'],
+            'current_password'=>'required|string','reason'=>'required|string|min:12|max:500','confirmed'=>'required|accepted',
         ]);
         $member = DB::transaction(function () use ($data, $actor, $pilot): User {
+            $actor=\App\Services\AccountEpoch::requireSuperadmin($actor,$data['current_password']);
             if ($pilot->enabled()) $pilot->lockAdmission();
             $number = preg_replace('/\D/', '', $data['whatsapp_number'] ?? '');
             $member = new User();
@@ -60,13 +62,13 @@ class ParticipantInvitationController extends Controller
                 'actor_id' => $actor->id, 'action' => 'participant.admin_created',
                 'subject_type' => 'user', 'subject_id' => $member->id,
                 'before_summary' => null,
-                'after_summary' => ['role' => 'participant', 'status' => 'pending', 'source' => 'admin_invitation'],
+                'after_summary' => ['role' => 'participant', 'status' => 'pending', 'source' => 'admin_invitation','reason'=>$data['reason']],
                 'created_at' => now(),
             ]);
             if ($pilot->enabled()) $pilot->issue($member,$actor);
             return $member;
         }, 3);
-        $sent = $this->sendInvitation($member, $actor);
+        $sent = $this->sendInvitation($member, $actor,$data);
         return \App\Support\PublicReference::redirect('admin.participants.show', $member)
             ->with($sent ? 'success' : 'warning', $sent
                 ? 'Akun pending dibuat. Permintaan email pengaturan password diterima mailer; konfirmasi penerimaan di kotak masuk tetap diperlukan.'
@@ -80,7 +82,8 @@ class ParticipantInvitationController extends Controller
         if ($onboarding->hasOwnerPassword($user)) {
             return back()->with('warning', 'Password sudah dibuat. Peserta perlu login dan menyetujui kebijakan pada halaman aktivasi.');
         }
-        $sent = $this->sendInvitation($user, $actor);
+        $data=$request->validate(['current_password'=>'required|string','reason'=>'required|string|min:12|max:500','confirmed'=>'required|accepted']);
+        $sent = $this->sendInvitation($user, $actor,$data);
         return back()->with($sent ? 'success' : 'warning', $sent
             ? 'Permintaan pengiriman ulang diterima mailer. Pastikan peserta menerima email.'
             : 'Pengiriman ulang belum berhasil atau masih dibatasi. Periksa mailer dan coba lagi sesuai jeda.');
@@ -98,8 +101,9 @@ class ParticipantInvitationController extends Controller
         return redirect()->route('dashboard')->with('success', 'Akun GRATIS aktif. Akses mengikuti hak paket dasar.');
     }
 
-    private function sendInvitation(User $user, User $actor): bool
+    private function sendInvitation(User $user, User $actor,array $data): bool
     {
+        DB::transaction(fn()=>\App\Services\AccountEpoch::requireSuperadmin($actor,$data['current_password']),3);
         // Log/array mailers may expose the reset token in application logs or have no delivery.
         // Do not dispatch real invitations through these drivers outside isolated tests.
         $pilot=app(\App\Services\PilotAccessService::class);
@@ -108,8 +112,16 @@ class ParticipantInvitationController extends Controller
         if (! app()->environment('testing') && in_array($mailer, ['log', 'array'], true)) {
             $status = null;
         } else try {
-            $status = Password::sendResetLink(['email' => $user->email]);
-        } catch (Throwable) {
+            [$account,$token]=DB::transaction(function() use($user,$actor,$data) {
+                \App\Services\AccountEpoch::requireSuperadmin($actor,$data['current_password']);
+                $account=User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+                $onboarding=app(ParticipantInvitationOnboardingService::class);
+                abort_unless($account->status==='pending' && $onboarding->isAdminInvitation($account) && !$onboarding->hasOwnerPassword($account),404);
+                return [$account,Password::broker()->getRepository()->recentlyCreatedToken($account)?null:Password::broker()->createToken($account)];
+            },3);
+            $status=null;
+            if ($token!==null) { $account->sendPasswordResetNotification($token); $status=Password::RESET_LINK_SENT; }
+        } catch (\Illuminate\Validation\ValidationException|\Symfony\Component\HttpKernel\Exception\HttpException $e) { throw $e; } catch (Throwable) {
             $status = null;
         }
         $sent = $status === Password::RESET_LINK_SENT;

@@ -135,6 +135,7 @@ class GoogleAuthController extends Controller
                 return $this->signinFeedback('blocked');
             }
             Auth::login($user);
+        \App\Services\AccountEpoch::mark($request,$user);
             $request->session()->regenerate();
             return redirect()->route('dashboard')->with('success', 'Berhasil masuk dengan Google.')->setStatusCode(303);
         }
@@ -208,6 +209,7 @@ class GoogleAuthController extends Controller
         }
         $request->session()->forget('siapegawai_google_pending');
         Auth::login($user);
+        \App\Services\AccountEpoch::mark($request,$user);
         $request->session()->regenerate();
         return redirect()->route('dashboard')->with('success', 'Akun Google berhasil dibuat. Selamat datang! Paket dasar Pejuang aktif.')->setStatusCode(303);
     }

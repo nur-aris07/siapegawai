@@ -105,7 +105,7 @@ class GoogleIdentityService
     {
         DB::transaction(function () use ($actor, $profile): void {
             $user = User::query()->whereKey($actor->getKey())->lockForUpdate()->firstOrFail();
-            abort_unless($user->role === 'participant' && $user->status === 'active', 403);
+            abort_unless($user->role === 'participant' && $user->status === 'active' && (int)$user->admin_security_version===(int)$actor->admin_security_version, 403);
             if (! hash_equals(mb_strtolower($user->email), $profile['email'])) {
                 throw ValidationException::withMessages(['google' => 'Email Google harus sama dengan email akun peserta.']);
             }

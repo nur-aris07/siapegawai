@@ -1,0 +1,1 @@
+<span class="state-tag {{ $account->status==='active'?'state-active':'' }}">{{ match($account->status) {'pending'=>$invited?'Diundang':'Belum aktif','active'=>'Aktif','suspended'=>'Ditangguhkan','rejected'=>'Ditolak',default=>'Tidak diketahui'} }}</span>

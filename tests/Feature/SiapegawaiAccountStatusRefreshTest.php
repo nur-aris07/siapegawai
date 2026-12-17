@@ -28,19 +28,21 @@ class SiapegawaiAccountStatusRefreshTest extends TestCase
         $this->get(route('dashboard'))->assertForbidden();
     }
 
-    public function test_existing_participant_session_is_allowed_after_explicit_restoration(): void
+    public function test_existing_participant_session_is_rejected_after_explicit_restoration(): void
     {
         $participant = User::factory()->create(['role' => 'participant', 'status' => 'active']);
         $this->actingAs($participant);
 
         DB::table('users')->where('id', $participant->id)->update([
-            'status' => 'suspended', 'suspended_at' => now(),
+            'status' => 'suspended', 'suspended_at' => now(), 'admin_security_version'=>1,
         ]);
         $this->get(route('member.tryouts.index'))->assertForbidden();
 
         DB::table('users')->where('id', $participant->id)->update([
-            'status' => 'active', 'suspended_at' => null,
+            'status' => 'active', 'suspended_at' => null, 'admin_security_version'=>2,
         ]);
+        $this->get(route('member.tryouts.index'))->assertRedirect(route('login'));
+        $this->post(route('login.store'),['email'=>$participant->email,'password'=>'password'])->assertRedirect();
         $this->get(route('member.tryouts.index'))->assertOk();
     }
 
