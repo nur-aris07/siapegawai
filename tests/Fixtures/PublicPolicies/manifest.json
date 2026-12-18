@@ -1,0 +1,34 @@
+{
+  "documents": {
+    "privacy": {
+      "current": "qa-2-aaf32faef7878c8e52a49c51",
+      "versions": {
+        "qa-1-e457b93f33a6491265ddaed8": {
+          "status": "superseded",
+          "effective_at": "2025-01-01",
+          "sha256": "e457b93f33a6491265ddaed817b359565a4fe0bbd96a1be4dca7651ec0bb4c58"
+        },
+        "qa-2-aaf32faef7878c8e52a49c51": {
+          "status": "effective",
+          "effective_at": "2025-02-01",
+          "sha256": "aaf32faef7878c8e52a49c5151bc2dfb399cb8cb5a9de720c958816913fd6d45"
+        }
+      }
+    },
+    "terms": {
+      "current": "qa-2-37e961cf082f0c5b2b23ac1d",
+      "versions": {
+        "qa-1-3f60ca38bf2a8e13b18a14c2": {
+          "status": "superseded",
+          "effective_at": "2025-01-01",
+          "sha256": "3f60ca38bf2a8e13b18a14c2778b864b926b33698fe0d963042ac4924a6d7100"
+        },
+        "qa-2-37e961cf082f0c5b2b23ac1d": {
+          "status": "effective",
+          "effective_at": "2025-02-01",
+          "sha256": "37e961cf082f0c5b2b23ac1d20f216b0add3467bd02fa8cff8e3407d13f815e2"
+        }
+      }
+    }
+  }
+}

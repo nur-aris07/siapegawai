@@ -27,12 +27,7 @@ class GoogleIdentityService
 
     public function registrationOpen(): bool
     {
-        $version = config('siapegawai.privacy_version');
-        return config('siapegawai.registration_enabled') === true
-            && config('siapegawai.privacy_approved') === true
-            && config('siapegawai.terms_approved') === true
-            && is_string($version) && trim($version) !== ''
-            && strcasecmp(trim($version), 'DRAFT') !== 0;
+        return config('siapegawai.registration_enabled') === true && app(PublicPolicyService::class)->ready();
     }
 
     public function verifiedProfile(\Laravel\Socialite\Two\User $profile): array
@@ -55,12 +50,13 @@ class GoogleIdentityService
         ];
     }
 
-    public function register(array $profile, string $name, string $whatsapp): User
+    public function register(array $profile, string $name, string $whatsapp, mixed $binding = null): User
     {
         if (! $this->registrationOpen()) {
             throw ValidationException::withMessages(['google' => 'Pendaftaran belum dibuka oleh pengelola.']);
         }
-        return DB::transaction(function () use ($profile, $name, $whatsapp): User {
+        return DB::transaction(function () use ($profile, $name, $whatsapp, $binding): User {
+            $versions=app(PublicPolicyService::class)->validatedVersions($binding);
             // The unique indices enforce the same guards across concurrent callbacks/sessions.
             if (UserIdentity::query()->where('provider', 'google')->where('provider_subject', $profile['subject'])->exists()
                 || User::query()->where('email', $profile['email'])->exists()) {
@@ -82,7 +78,7 @@ class GoogleIdentityService
                 'user_id' => $user->id, 'provider' => 'google', 'provider_subject' => $profile['subject'],
             ]);
             ConsentRecord::query()->create([
-                'user_id' => $user->id, 'policy_version' => config('siapegawai.privacy_version'),
+                'user_id' => $user->id, ...$versions,
                 'agreed_at' => now(), 'source' => 'google_registration',
             ]);
             AccessGrant::query()->create([

@@ -11,6 +11,8 @@ return [
     'smtp_test_recipient' => env('SIAPEGAWAI_SMTP_TEST_RECIPIENT', ''),
     'whatsapp_number' => env('SIAPEGAWAI_WHATSAPP_NUMBER', ''),
     'privacy_version' => env('SIAPEGAWAI_PRIVACY_VERSION', 'DRAFT'),
+    'terms_version' => env('SIAPEGAWAI_TERMS_VERSION', 'DRAFT'),
+    'policy_approval_digest' => env('SIAPEGAWAI_POLICY_APPROVAL_DIGEST', ''),
     'privacy_approved' => (bool) env('SIAPEGAWAI_PRIVACY_APPROVED', false),
     'terms_approved' => (bool) env('SIAPEGAWAI_TERMS_APPROVED', false),
 ];

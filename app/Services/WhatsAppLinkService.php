@@ -14,7 +14,16 @@ final class WhatsAppLinkService
         if(($indonesiaOnly||str_starts_with($number,'62'))&&!preg_match('/^628[0-9]{7,12}$/D',$number))return null;
         return $number;
     }
-    public function officialNumber():?string{return $this->normalize(config('siapegawai.whatsapp_number'));}
+    private function officialRaw():mixed {
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('site_settings')) {
+                $row=\Illuminate\Support\Facades\DB::table('site_settings')->where('key','official_whatsapp_number')->first();
+                if($row!==null)return $row->value;
+            }
+        } catch (\Throwable) { /* Existing legacy configuration remains available if settings are unavailable. */ }
+        return config('siapegawai.whatsapp_number');
+    }
+    public function officialNumber():?string{return $this->normalize($this->officialRaw());}
     private function build(?string $number,string $message):?string{return $number?'https://wa.me/'.$number.'?text='.rawurlencode($message):null;}
     public function officialUrl(string $message):?string{return $this->build($this->officialNumber(),$message);}
     public function supportUrl(string $context='general',?string $reference=null,bool $legacy=false):?string {
@@ -32,7 +41,7 @@ final class WhatsAppLinkService
         return $this->build($this->normalize($participant->whatsapp_number,true),'Halo, kami dari tim bantuan Siapegawai.');
     }
     public function readiness():string {
-        $raw=config('siapegawai.whatsapp_number');if($raw===null||$raw==='')return 'Belum dikonfigurasi';
+        $raw=$this->officialRaw();if($raw===null||$raw==='')return 'Belum dikonfigurasi';
         if(!$this->officialNumber())return 'Format tidak valid';
         return config('support.whatsapp_enabled')&&!config('pilot.mode')?'Tautan tersedia':'Format valid (belum diaktifkan)';
     }

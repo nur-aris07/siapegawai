@@ -95,6 +95,7 @@ final class SiteSettingsController extends Controller
             'custom' => $custom, 'customVersion' => $this->customVersion($custom),
             'rows' => $this->listedSettings($builtIn, $custom),
             'selectedKey' => $selectedKey, 'creatingCustom' => $request->query('create') === '1',
+            'deletingCustom' => $request->query('delete') === '1' && $selectedKey !== null && array_key_exists($selectedKey, $custom) && $request->query('create') !== '1',
         ]);
     }
 
@@ -114,9 +115,9 @@ final class SiteSettingsController extends Controller
         foreach (PublicSiteSettings::FIELDS as $key => $meta) {
             $value = trim((string) ($data[$key] ?? ''));
             if (! $settings->valid($key, $value)) {
-                throw ValidationException::withMessages([$key => 'Nilai tidak valid. Gunakan teks biasa, email sah atau URL HTTPS publik yang sesuai.']);
+                throw ValidationException::withMessages([$key => 'Nilai tidak valid. Gunakan teks biasa, email sah, nomor WhatsApp valid atau URL HTTPS publik yang sesuai.']);
             }
-            $clean[$key] = $value;
+            $clean[$key] = $key === 'official_whatsapp_number' && $value !== '' ? app(\App\Services\WhatsAppLinkService::class)->normalize($value) : $value;
         }
         return $clean;
     }
@@ -129,16 +130,16 @@ final class SiteSettingsController extends Controller
             throw ValidationException::withMessages(['settings' => 'Field pengaturan tidak diizinkan.']);
         }
         $rules = [
-            'mode' => ['required', 'in:custom_create,custom_edit'],
+            'mode' => ['required', 'in:custom_create,custom_edit,custom_delete'],
             'version' => ['required', 'regex:/^[a-f0-9]{64}$/'],
-            'custom_value' => ['required', 'string', 'max:500'],
+            'custom_value' => [$request->input('mode') === 'custom_delete' ? 'prohibited' : 'required', 'string', 'max:500'],
         ];
         if ($saving) $rules['confirmed'] = ['required', 'accepted'];
         if ($request->input('mode') === 'custom_create') $rules['custom_label'] = ['required', 'string', 'max:80'];
         else $rules['custom_key'] = ['required', 'string', 'regex:/^custom_[a-z][a-z0-9_]{1,59}$/D'];
         $data = $request->validate($rules);
-        $value = trim($data['custom_value']);
-        if ($value === '' || ! $this->customValueIsSafe($value)) {
+        $value = $data['mode'] === 'custom_delete' ? null : trim($data['custom_value']);
+        if ($value !== null && ($value === '' || ! $this->customValueIsSafe($value))) {
             throw ValidationException::withMessages(['custom_value' => 'Gunakan teks biasa hingga 500 karakter; HTML/kontrol tidak diizinkan.']);
         }
         $mode = $data['mode'];
@@ -165,7 +166,7 @@ final class SiteSettingsController extends Controller
         if ($input['mode'] === 'custom_create' && $exists) {
             throw ValidationException::withMessages(['custom_label' => 'Nama pengaturan sudah digunakan.']);
         }
-        if ($input['mode'] === 'custom_edit' && ! $exists) abort(409, 'Pengaturan tidak ditemukan. Muat ulang halaman.');
+        if ($input['mode'] !== 'custom_create' && ! $exists) abort(409, 'Pengaturan tidak ditemukan. Muat ulang halaman.');
         return view('admin.site-settings.preview', [
             'customPreview' => $input, 'customLabel' => $this->customLabel($input['key']),
             'customBefore' => $custom[$input['key']] ?? null,
@@ -197,11 +198,24 @@ final class SiteSettingsController extends Controller
             abort_unless(hash_equals($this->customVersion($custom), $input['version']), 409, 'Pengaturan berubah. Muat ulang halaman.');
             $exists = array_key_exists($input['key'], $custom);
             if ($input['mode'] === 'custom_create' && $exists) abort(409, 'Pengaturan sudah ada.');
-            if ($input['mode'] === 'custom_edit' && ! $exists) abort(409, 'Pengaturan tidak ditemukan.');
+            if ($input['mode'] !== 'custom_create' && ! $exists) abort(409, 'Pengaturan tidak ditemukan.');
             if (! $exists && count($custom) >= self::CUSTOM_LIMIT) abort(422, 'Batas pengaturan tambahan telah tercapai.');
             // No silent overwrite of any existing (possibly unrelated or malformed) DB key.
             if (! $exists && DB::table('site_settings')->where('key', $input['key'])->exists()) abort(409, 'Kunci pengaturan telah digunakan.');
             $before = $custom[$input['key']] ?? null;
+            if ($input['mode'] === 'custom_delete') {
+                // Only a validated, existing inert custom key can be deleted.
+                abort_unless($exists && $this->allowedCustomKey($input['key']), 409, 'Pengaturan tidak ditemukan.');
+                abort_unless(DB::table('site_settings')->where('key', $input['key'])->delete() === 1, 409, 'Pengaturan berubah.');
+                AuditLog::query()->create([
+                    'actor_id' => $actor, 'action' => 'site_settings.custom_deleted',
+                    'subject_type' => 'site_setting', 'subject_id' => 0,
+                    'before_summary' => ['key' => $input['key'], 'value' => $before],
+                    'after_summary' => ['key' => $input['key'], 'value' => null], 'created_at' => now(),
+                ]);
+                $this->advanceMutex();
+                return true;
+            }
             if ($before === $input['value']) return false;
             DB::table('site_settings')->updateOrInsert(['key' => $input['key']], [
                 'value' => $input['value'], 'updated_by' => $actor, 'updated_at' => now(),
@@ -217,7 +231,7 @@ final class SiteSettingsController extends Controller
             return true;
         }, 3);
         return redirect()->route('admin.site-settings.index')->with('success', $changed
-            ? 'Pengaturan tambahan tersimpan; belum otomatis ditampilkan di website.'
+            ? ($input['mode'] === 'custom_delete' ? 'Pengaturan tambahan dihapus.' : 'Pengaturan tambahan tersimpan; belum otomatis ditampilkan di website.')
             : 'Tidak ada perubahan nilai.');
     }
 

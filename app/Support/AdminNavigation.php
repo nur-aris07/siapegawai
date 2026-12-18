@@ -40,6 +40,7 @@ final class AdminNavigation
             ]],
             ['type' => 'group', 'id' => 'system', 'label' => 'Pengaturan Sistem', 'icon' => 'settings', 'items' => [
                 ['label' => 'Pengaturan Website', 'icon' => 'settings', 'route' => 'admin.site-settings.index', 'matches' => ['admin.site-settings.*'], 'role' => 'superadmin'],
+                ['label' => 'Konten Publik', 'icon' => 'book', 'route' => 'admin.public-content.index', 'matches' => ['admin.public-content.*'], 'role' => 'superadmin'],
                 ['label' => 'Email & SMTP', 'icon' => 'info', 'route' => 'admin.account-emails.index', 'matches' => ['admin.account-emails.*'], 'role' => 'superadmin'],
             ]],
             ['type' => 'link', 'id' => 'security', 'label' => 'Keamanan Akun', 'icon' => 'shield-check', 'route' => 'admin.security.edit', 'matches' => ['admin.security.*']],

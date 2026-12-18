@@ -12,8 +12,18 @@ class PageController extends Controller
 {
     public function about(): View { return $this->show('tentang'); }
     public function contact(): View { return $this->show('kontak'); }
-    public function privacy(): View { return config('pilot.mode') ? view('pilot.legal',['document'=>'privacy']) : $this->show('privasi'); }
-    public function terms(): View { return config('pilot.mode') ? view('pilot.legal',['document'=>'terms']) : $this->show('syarat-layanan'); }
+    public function privacy(): View { return config('pilot.mode') ? view('pilot.legal',['document'=>'privacy']) : $this->policy('privacy'); }
+    public function terms(): View { return config('pilot.mode') ? view('pilot.legal',['document'=>'terms']) : $this->policy('terms'); }
+    private function policy(string $kind): View
+    {
+        $service=app(\App\Services\PublicPolicyService::class);
+        $version=request()->query('version');
+        $current=$service->document($kind);
+        $display=$current ? app(\App\Services\PublicContentService::class)->draftDocument($kind,$current) : null;
+        $document=$version===null || ($display && $version===$display['version']) ? $display : $service->document($kind,$version);
+        abort_unless($document,404);
+        return view('pages.policy',['document'=>$document,'history'=>$service->history($kind),'kind'=>$kind]);
+    }
     public function classes(): View { return $this->show('kelas'); }
     public function packages(MemberPlanService $service): View
     {

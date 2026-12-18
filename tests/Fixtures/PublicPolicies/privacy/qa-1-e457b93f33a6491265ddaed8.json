@@ -1,0 +1,11 @@
+{
+  "title": "Pemberitahuan Privasi QA",
+  "sections": [
+    {
+      "heading": "Synthetic fixture qa-1",
+      "paragraphs": [
+        "Bukti sintetis QA saja. <script>never execute</script>"
+      ]
+    }
+  ]
+}

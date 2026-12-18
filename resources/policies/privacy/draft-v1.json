@@ -1,0 +1,59 @@
+{
+  "title": "Kebijakan Privasi",
+  "sections": [
+    {
+      "heading": "Ruang lingkup",
+      "paragraphs": [
+        "Dokumen draf ini menjelaskan praktik pemrosesan yang dirancang untuk layanan persiapan CPNS SIAPEGAWAI. Identitas pengendali data, alamat dan kanal khusus permintaan data masih menunggu konfirmasi pengelola."
+      ]
+    },
+    {
+      "heading": "Informasi yang diproses",
+      "paragraphs": [
+        "Aplikasi memiliki fitur akun yang menggunakan nama, email, nomor WhatsApp dan kredensial yang disimpan dalam bentuk hash. Aktivitas belajar dapat menghasilkan catatan latihan, jawaban, skor, progres, akses paket dan riwayat pembelajaran. Feedback yang dikirim pengguna, catatan administrasi, sesi dan audit keamanan dapat disimpan sesuai fungsi yang tersedia."
+      ]
+    },
+    {
+      "heading": "Tujuan dan dasar pemrosesan",
+      "paragraphs": [
+        "Tujuan yang dirancang mencakup pengelolaan akun, pemberian akses belajar, evaluasi pembelajaran, bantuan dan keamanan. Dasar pemrosesan untuk setiap tujuan masih memerlukan penelaahan; pemberitahuan privasi bukan persetujuan menyeluruh atas semua pemrosesan. Jika suatu tujuan memerlukan persetujuan tersendiri, mekanismenya harus ditetapkan sebelum digunakan."
+      ]
+    },
+    {
+      "heading": "Sesi dan cookies",
+      "paragraphs": [
+        "Aplikasi menggunakan mekanisme sesi dan perlindungan CSRF untuk autentikasi dan keamanan formulir. Konfigurasi cookie, penyimpanan dan layanan analitik pada lingkungan publik masih perlu dikonfirmasi."
+      ]
+    },
+    {
+      "heading": "Pihak ketiga",
+      "paragraphs": [
+        "Integrasi yang tersedia dalam source meliputi login Google, pengiriman email dan tautan WhatsApp. Penggunaan aktual, penyedia hosting, lokasi penyimpanan, pihak penerima data serta ketentuan transfer belum dikonfirmasi. WhatsApp dibuka melalui tautan; pengguna memilih sendiri apakah akan mengirim pesan."
+      ]
+    },
+    {
+      "heading": "Penyimpanan dan retensi",
+      "paragraphs": [
+        "Periode penyimpanan, penghapusan, backup dan retensi per kategori belum disahkan. Tidak ada janji retensi atau penghapusan otomatis dalam draf ini."
+      ]
+    },
+    {
+      "heading": "Keamanan dan insiden",
+      "paragraphs": [
+        "Aplikasi memiliki kontrol autentikasi, otorisasi, pembatasan pengiriman dan audit. Prosedur penanganan insiden serta pemberitahuan terkait data masih perlu difinalisasi; tidak ada jaminan keamanan absolut."
+      ]
+    },
+    {
+      "heading": "Hak pengguna dan kontak",
+      "paragraphs": [
+        "Kanal permintaan akses, koreksi, penghapusan dan hak lainnya, verifikasi identitas serta prosedur penanganannya masih perlu ditetapkan. Gunakan halaman Kontak untuk kanal bantuan yang telah dikonfigurasi; jangan mengirim password, OTP atau data sensitif."
+      ]
+    },
+    {
+      "heading": "Versi dan perubahan",
+      "paragraphs": [
+        "Dokumen ini belum berlaku. Dokumen yang disahkan akan diberi versi tetap dan tanggal berlaku; perubahan material dan kebutuhan pemberitahuan atau persetujuan baru ditinjau sebelum diberlakukan."
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0B1B40">
     @php
-        $site = app(\App\Services\PublicSiteSettings::class)->all();
+        $site = app(\App\Services\PublicSiteSettings::class)->publicChannelValues();
         $seo = app(\App\Services\PublicSeo::class)->pageData(request());
         $assessmentFocus = trim($__env->yieldContent('assessment-focus')) === '1';
     @endphp
@@ -57,17 +57,17 @@
 @endunless
 <main id="main" tabindex="-1">@yield('content')</main>
 @unless($assessmentFocus)
-<footer class="site-footer"><div class="container footer-main">
-    <div class="footer-about"><img src="{{ asset('assets/brand/logo-white.svg') }}" alt="Siapegawai" width="178" height="42"><p>{{ $site['tagline'] }}</p></div>
-    <div class="footer-links"><span class="footer-label">Jelajahi</span><a href="{{ route('practice.intro') }}">Latihan SKD</a><a href="{{ route('questions.index') }}">Bank soal</a><a href="{{ route('page.kelas') }}">Rencana kelas</a></div>
-    <div class="footer-links"><span class="footer-label">Informasi</span><a href="{{ route('page.paket') }}">Pilihan paket</a><a href="{{ route('page.privasi') }}">Privasi & penggunaan</a><a href="{{ route('page.syarat-layanan') }}">Syarat layanan</a>
-    @include('support.whatsapp-link',['waUrl'=>app(\App\Services\WhatsAppLinkService::class)->supportUrl(),'waLabel'=>'WhatsApp resmi'])
-    @if($site['support_email'])<a href="mailto:{{ $site['support_email'] }}">Email bantuan</a>@endif
-    @if($site['support_url'])<a href="{{ $site['support_url'] }}" target="_blank" rel="noopener noreferrer">Kanal bantuan</a>@endif
-    @if($site['social_instagram'])<a href="{{ $site['social_instagram'] }}" target="_blank" rel="noopener noreferrer">Instagram</a>@endif
-    @if($site['social_youtube'])<a href="{{ $site['social_youtube'] }}" target="_blank" rel="noopener noreferrer">YouTube</a>@endif
-    @if($site['social_tiktok'])<a href="{{ $site['social_tiktok'] }}" target="_blank" rel="noopener noreferrer">TikTok</a>@endif</div>
-    <div class="footer-note"><span class="footer-label">Catatan</span><p>Materi dan bobot penilaian merupakan contoh internal, bukan simulasi resmi BKN. Akun gratis aktif setelah peserta memenuhi syarat pendaftaran.</p></div>
+<footer class="site-footer"><div class="container footer-main public-footer-grid">
+    <div class="footer-about"><img src="{{ asset('assets/brand/logo-white.svg') }}" alt="Siapegawai" width="178" height="42"><p>Ruang belajar persiapan CPNS independen</p><p class="public-footer-signature">Siap Jadi Pegawai</p>@php($footerSocial=array_filter(['instagram'=>$site['social_instagram'],'youtube'=>$site['social_youtube'],'tiktok'=>$site['social_tiktok']]))
+    @if($footerSocial)<div class="public-footer-social" aria-label="Media sosial resmi">@foreach($footerSocial as $platform=>$url)<a href="{{ $url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ ['instagram'=>'Instagram','youtube'=>'YouTube','tiktok'=>'TikTok'][$platform] }} resmi Siapegawai"><svg class="icon" aria-hidden="true"><use href="#ic-brand-{{ $platform }}"></use></svg></a>@endforeach</div>@endif</div>
+    <div class="footer-links"><span class="footer-label">Jelajahi</span><a href="{{ route('home') }}">Beranda</a><a href="{{ route('practice.intro') }}">Latihan SKD</a><a href="{{ route('questions.index') }}">Bank soal</a><a href="{{ route('page.kelas') }}">Rencana kelas</a><a href="{{ route('page.paket') }}">Pilihan paket</a></div>
+    <div class="footer-links"><span class="footer-label">Informasi &amp; bantuan</span><a href="{{ route('page.tentang') }}">Tentang kami</a><a href="{{ route('page.kontak') }}">Kontak</a><a href="{{ route('page.kontak') }}#faq">Pertanyaan umum</a>
+    @include('support.whatsapp-link',['waUrl'=>$site['official_whatsapp_number']?app(\App\Services\WhatsAppLinkService::class)->supportUrl():null,'waLabel'=>'WhatsApp resmi'])
+    @if($site['support_email'])<a href="mailto:{{ $site['support_email'] }}">{{ $site['support_email'] }}</a>@endif
+    @if($site['support_url'])<a href="{{ $site['support_url'] }}" target="_blank" rel="noopener noreferrer">Kanal bantuan</a>@endif</div>
+    <div class="footer-links"><span class="footer-label">Legal</span><a href="{{ route('page.privasi') }}">Kebijakan privasi</a><a href="{{ route('page.syarat-layanan') }}">Syarat layanan</a>
+</div>
+    <div class="footer-note public-footer-note"><p>Materi dan bobot penilaian merupakan contoh internal, bukan simulasi resmi BKN. Siapegawai tidak berafiliasi dengan instansi pemerintah dan tidak menjanjikan kelulusan.</p></div>
 </div><div class="container footer-bottom"><span>© {{ date('Y') }} {{ $site['site_name'] }} · Edukasi independen</span><span>{{ $site['footer_note'] }}</span></div></footer>
 @endunless
 @include('components.icon-sprite')

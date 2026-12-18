@@ -18,13 +18,14 @@ use Tests\TestCase;
 class SiapegawaiRegistrationTest extends TestCase
 {
     use RefreshDatabase;
+    use \Tests\Support\UsesPublicPolicyFixture;
 
     private function openRegistration(): void
     {
         config()->set('siapegawai.registration_enabled', true);
         config()->set('siapegawai.privacy_approved', true);
         config()->set('siapegawai.terms_approved', true);
-        config()->set('siapegawai.privacy_version', '2026-11-approved');
+        $this->approvedPolicies();
         // Official WA is intentionally absent; free registration must not depend on it.
         config()->set('siapegawai.whatsapp_number', '');
     }
@@ -34,7 +35,7 @@ class SiapegawaiRegistrationTest extends TestCase
         return [
             'name' => 'Peserta Uji', 'email' => $email, 'whatsapp_number' => '081234567890',
             'password' => 'PasswordRahasia1234', 'password_confirmation' => 'PasswordRahasia1234',
-            'consent' => '1',
+            'consent'=>'1', 'policy_binding'=>$this->policyBinding(),
         ];
     }
     public function test_registration_is_closed_by_default_and_fails_closed_for_unapproved_legal(): void
@@ -96,7 +97,7 @@ class SiapegawaiRegistrationTest extends TestCase
             'user_id' => $user->id, 'status' => 'active', 'reviewed_by' => null, 'reviewed_at' => null,
         ]);
         $this->assertDatabaseHas('consent_records', [
-            'user_id' => $user->id, 'policy_version' => '2026-11-approved', 'source' => 'web_registration',
+            'user_id' => $user->id, 'policy_version'=>config('siapegawai.privacy_version'), 'terms_version'=>config('siapegawai.terms_version'), 'source' => 'web_registration',
         ]);
         $this->assertDatabaseHas('access_grants', [
             'user_id' => $user->id, 'grant_type' => 'member', 'granted_by' => null, 'status' => 'active',
@@ -161,7 +162,7 @@ class SiapegawaiRegistrationTest extends TestCase
         User::factory()->create(['email' => 'existing@example.com']);
         $this->from('/daftar')->post('/daftar', [
             'name' => 'Peserta Uji', 'email' => 'existing@example.com', 'whatsapp_number' => '081234567890',
-            'password' => 'PasswordRahasia1234', 'password_confirmation' => 'PasswordRahasia1234', 'consent' => '1',
+            'password' => 'PasswordRahasia1234', 'password_confirmation' => 'PasswordRahasia1234', 'consent'=>'1', 'policy_binding'=>$this->policyBinding(),
         ])->assertRedirect('/daftar')->assertSessionHasErrors('email');
         $this->assertDatabaseCount('registration_requests', 0);
     }
@@ -180,6 +181,12 @@ class SiapegawaiRegistrationTest extends TestCase
         $operator=User::factory()->create(['role'=>'operational_admin','status'=>'active']);
         $this->actingAs($operator)->get(route('registration.index'))->assertForbidden();
         $this->post($url,['decision'=>'approve'])->assertForbidden();
+        $this->actingAs($admin)->post($url, ['current_password'=>'password','decision'=>'approve','admin_note'=>'Bukti terms versi lama belum diketahui.','confirmed_external'=>1])->assertSessionHasErrors('decision');
+        $this->assertSame('pending',$participant->fresh()->status);
+        $this->assertDatabaseHas('consent_records',['user_id'=>$participant->id,'terms_version'=>null]);
+        $this->assertDatabaseMissing('access_grants',['user_id'=>$participant->id]);
+        // A separate synthetic consent proves a known pair; the historical row is never rewritten.
+        \App\Models\ConsentRecord::create(['user_id'=>$participant->id,'policy_version'=>config('siapegawai.privacy_version'),'terms_version'=>config('siapegawai.terms_version'),'agreed_at'=>now(),'source'=>'web_registration']);
         $this->actingAs($admin)->post($url, [
             'current_password'=>'password','decision' => 'approve', 'admin_note' => 'Sudah diverifikasi melalui pesan resmi.', 'confirmed_external' => 1,
         ])->assertRedirect(route('registration.show', $participant));

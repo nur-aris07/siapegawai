@@ -1,3 +1,4 @@
+import "./admin-public-content.js";
 import { adminActionLink } from './ui/admin-actions.js';
 /* SITE-SETTINGS-01 C-06: Yajra DataTables and native modal without full-page navigation. */
 const panel = document.querySelector('[data-site-settings-table]');
@@ -23,10 +24,9 @@ if (panel) {
         const tr = body.insertRow();
         addCell(tr, message).colSpan = 4;
     };
-    const safeKey = (key) => typeof key === 'string' && (
-        ['site_name', 'tagline', 'support_email', 'support_url', 'footer_note', 'social_instagram', 'social_youtube', 'social_tiktok'].includes(key)
-        || /^custom_[a-z][a-z0-9_]{1,59}$/.test(key)
-    );
+    const channelKeys = ['official_whatsapp_number','support_email','support_url','social_instagram','social_youtube','social_tiktok'];
+    const safeCustom = (key) => typeof key === 'string' && /^custom_[a-z][a-z0-9_]{1,59}$/.test(key);
+    const safeKey = (key) => channelKeys.includes(key) || ['site_name','tagline','footer_note'].includes(key) || safeCustom(key);
     async function load() {
         const current = ++sequence;
         activeController?.abort();
@@ -70,20 +70,26 @@ if (panel) {
                 group.className = 'site-settings-row-actions';
                 if (safeKey(item.key)) {
                     const link = document.createElement('a');
-                    const editUrl = new URL(panel.dataset.url, location.origin);
-                    editUrl.searchParams.set('setting', item.key);
-                    link.href = editUrl.pathname + editUrl.search;
-                    adminActionLink(link); link.textContent = 'Edit';
-                    link.dataset.siteSettingsOpenEditor = '';
-                    group.append(link);
+                    if (channelKeys.includes(item.key)) {
+                        link.href = panel.dataset.contactUrl;
+                        adminActionLink(link); link.textContent = 'Kelola di Konten Publik';
+                    } else {
+                        const editUrl = new URL(panel.dataset.url, location.origin);
+                        editUrl.searchParams.set('setting', item.key);
+                        link.href = editUrl.pathname + editUrl.search;
+                        adminActionLink(link); link.textContent = 'Edit';
+                        link.dataset.siteSettingsOpenEditor = '';
+                        if (item.kind === 'custom' && safeCustom(item.key)) {
+                            const del = document.createElement('a');
+                            editUrl.searchParams.set('delete','1');
+                            del.href = editUrl.pathname + editUrl.search;
+                            adminActionLink(del,true); del.textContent = 'Hapus';
+                            del.dataset.siteSettingsOpenEditor = '';
+                            group.append(link,del);
+                        }
+                    }
+                    if (!link.parentNode) group.append(link);
                 }
-                const del = document.createElement('button');
-                del.type = 'button';
-                del.disabled = true;
-                adminActionLink(del,true); del.textContent = 'Hapus';
-                del.title = 'Penghapusan pengaturan tidak tersedia';
-                del.setAttribute('aria-label', `Hapus ${String(item.label || 'pengaturan')} tidak tersedia`);
-                group.append(del);
                 action.append(group); tr.append(action); body.append(tr);
             });
             if (!json.data.length) placeholder('Tidak ada pengaturan yang sesuai.');
@@ -145,6 +151,7 @@ function activateEditor(dialog, trigger, fromNavigation = false, editorUrl = nul
             const url = new URL(location.href);
             url.searchParams.delete('setting');
             url.searchParams.delete('create');
+            url.searchParams.delete('delete');
             history.replaceState(null, '', url.pathname + url.search + url.hash);
         }
         if (editorTrigger?.isConnected) editorTrigger.focus();

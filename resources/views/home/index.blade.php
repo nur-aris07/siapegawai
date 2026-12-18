@@ -3,10 +3,9 @@
 @section('content')
 <section class="hero">
     <div class="container hero-grid">
-        <div class="hero-copy"><span class="eyebrow">PERSIAPAN SELEKSI CPNS</span>
-            <h1>Belajar CPNS,<br> dengan arah yang <em>jelas.</em></h1>
-            <p class="hero-sub">Latih kemampuan SKD, pahami alasan di balik setiap jawaban, lalu tentukan materi yang
-                perlu kamu perkuat. Semua dimulai dari satu latihan kecil.</p>
+        <div class="hero-copy"><span class="eyebrow">Siap Jadi Pegawai · Persiapan CPNS</span>
+            <h1>Belajar lebih terarah,<br> persiapan lebih <em>matang.</em></h1>
+            <p class="hero-sub">Siapegawai membantu calon peserta CPNS, termasuk pemula, membangun kebiasaan belajar, memahami materi SKD, dan mengevaluasi kemampuan secara bertahap.</p>
             <div class="hero-actions"><a href="{{ route('practice.intro') }}" class="button button-primary">Coba latihan
                     SKD <svg class="icon" aria-hidden="true">
                         <use href="#ic-arrow-right"></use>
@@ -27,8 +26,7 @@
             <div class="visual-index">01.</div><img src="{{ asset('assets/brand/group-khaki.webp') }}" width="1160"
                 height="689" alt="Nara, Bima, dan Laras dengan seragam khaki membawa laptop, tablet, dan buku"
                 fetchpriority="high">
-            <div class="visual-bottom"><strong>Mulai belajar dari hal yang paling penting.</strong><span>SKD · SKB ·
-                    EVALUASI</span></div>
+            <div class="visual-bottom"><strong>Mulai belajar dari hal yang paling penting.</strong><span>SKD · LATIHAN · EVALUASI</span></div>
         </div>
     </div>
 </section>
@@ -52,7 +50,7 @@
             <div><span class="eyebrow">CARA BELAJAR</span>
                 <h2>Tiga langkah, satu tujuan:<br> lebih siap menghadapi tes.</h2>
             </div>
-            <p>Kami menempatkan pengalaman latihan lebih dulu, sebelum kamu memutuskan perlu ikut kelas atau tidak.</p>
+            <p>Mulai sesuai kemampuanmu, pahami materi, dan gunakan hasil latihan untuk menentukan fokus belajar berikutnya.</p>
         </div>
         <div class="route-steps">
             <article class="route-step"><span class="route-step-num">01 / COBA</span>
@@ -73,8 +71,8 @@
             </article>
             <article class="route-step"><span class="route-step-num">03 / TINGKATKAN</span>
                 <h3>Perkuat yang belum mantap.</h3>
-                <p>Pelajari rencana kelas SKD dan SKB, agar waktu belajarmu lebih terfokus.</p><a class="text-link"
-                    href="{{ route('page.kelas') }}">Lihat kelas <svg class="icon" aria-hidden="true">
+                <p>Gunakan pembahasan dan hasil latihan untuk mengenali materi yang perlu diperkuat. Kelas masih dalam tahap persiapan materi.</p><a class="text-link"
+                    href="{{ route('page.kelas') }}">Lihat rencana kelas <svg class="icon" aria-hidden="true">
                         <use href="#ic-arrow-right"></use>
                     </svg></a>
             </article>
@@ -135,34 +133,22 @@
     <div class="container">
         <div class="section-top">
             <div><span class="eyebrow">JALUR BELAJAR</span>
-                <h2>Pilih materi sesuai<br> tahapan seleksimu.</h2>
+                <h2>Dua pengalaman belajar,<br> saling melengkapi.</h2>
             </div>
-            <p>Belum tentu semua orang butuh materi yang sama. Mulai dari tahapan yang sedang kamu persiapkan.</p>
+            <p>Quick Quiz dan Tryout CAT dirancang untuk kebutuhan belajar yang berbeda namun saling melengkapi. Akses peserta mengikuti ketersediaan konten dan hak akses akun.</p>
         </div>
         <div class="line-courses">
             <article class="line-course">
-                <div class="course-code">SKD</div>
-                <div class="course-name">
-                    <h3>Seleksi Kompetensi Dasar</h3>
-                    <p>TWK, TIU, dan TKP dengan materi terstruktur.</p>
-                </div>
-                <div class="course-details"><b>Rencana pendampingan SKD</b> Silabus dan jadwal masih disusun.</div><a
-                    class="text-link" href="{{ route('page.kelas') }}">Detail kelas <svg class="icon"
-                        aria-hidden="true">
-                        <use href="#ic-arrow-right"></use>
-                    </svg></a>
+                <div class="course-code">QQ</div>
+                <div class="course-name"><h3>Quick Quiz (Quiz Kilat)</h3><p>Pengalaman kuis yang menyenangkan untuk membiasakan diri berlatih dan mengenali materi.</p></div>
+                <div class="course-details"><b>Pembiasaan latihan</b> Belajar sedikit demi sedikit secara berkelanjutan.</div>
+                <a class="text-link" href="{{ route('page.tentang') }}#pengalaman-belajar">Kenali Quick Quiz <svg class="icon" aria-hidden="true"><use href="#ic-arrow-right"></use></svg></a>
             </article>
             <article class="line-course">
-                <div class="course-code">SKB</div>
-                <div class="course-name">
-                    <h3>Seleksi Kompetensi Bidang</h3>
-                    <p>Pendalaman sesuai kebutuhan jabatan/formasi.</p>
-                </div>
-                <div class="course-details"><b>Rencana pendampingan SKB</b> Materi akan dipetakan per formasi.</div><a
-                    class="text-link" href="{{ route('page.kelas') }}">Detail kelas <svg class="icon"
-                        aria-hidden="true">
-                        <use href="#ic-arrow-right"></use>
-                    </svg></a>
+                <div class="course-code">CAT</div>
+                <div class="course-name"><h3>Tryout CAT</h3><p>Latihan terstruktur untuk mengevaluasi kemampuan dan membiasakan diri mengelola waktu pengerjaan.</p></div>
+                <div class="course-details"><b>Evaluasi kemampuan</b> Kenali hasil latihan dan materi yang perlu diperkuat.</div>
+                <a class="text-link" href="{{ route('page.tentang') }}#pengalaman-belajar">Kenali Tryout CAT <svg class="icon" aria-hidden="true"><use href="#ic-arrow-right"></use></svg></a>
             </article>
         </div>
     </div>
@@ -172,8 +158,8 @@
         <div class="story-content"><span class="eyebrow eyebrow-light">KENALAN DENGAN KARAKTER KAMI</span>
             <h2>Nara, Bima, dan Laras. Teman di perjalanan belajarmu.</h2>
             <p>Tiga karakter asli Siapegawai hadir di berbagai seragam ASN. Identitas visualnya konsisten, sama seperti
-                pengalaman belajar yang ingin kami bangun.</p><a href="{{ route('page.kelas') }}"
-                class="text-link">Jelajahi kelas <svg class="icon" aria-hidden="true">
+                pengalaman belajar yang ingin kami bangun.</p><a href="{{ route('page.tentang') }}"
+                class="text-link">Tentang Siapegawai <svg class="icon" aria-hidden="true">
                     <use href="#ic-arrow-right"></use>
                 </svg></a>
         </div>

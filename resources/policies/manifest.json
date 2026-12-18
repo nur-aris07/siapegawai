@@ -1,0 +1,24 @@
+{
+  "documents": {
+    "privacy": {
+      "current": "draft-v1",
+      "versions": {
+        "draft-v1": {
+          "status": "draft",
+          "effective_at": null,
+          "sha256": "aba000d49e7a7cde088c5c0f1985ccdcdf5655f69c73a1f119323de8028c703c"
+        }
+      }
+    },
+    "terms": {
+      "current": "draft-v1",
+      "versions": {
+        "draft-v1": {
+          "status": "draft",
+          "effective_at": null,
+          "sha256": "e2d83474f8c8ac2d2a3dbb7ca680344b84cba1fe84ad19db0b5cafc9d5bb338a"
+        }
+      }
+    }
+  }
+}

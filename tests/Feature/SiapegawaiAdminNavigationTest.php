@@ -52,7 +52,7 @@ class SiapegawaiAdminNavigationTest extends TestCase
     {
         $items = AdminNavigation::forUser($this->admin('operational_admin'), 'questions.import.show');
         $routes = $this->flatten($items);
-        foreach (['admin.packages.requests','admin.packages.index', 'admin.qq-quota.index', 'admin.site-settings.index', 'admin.account-emails.index'] as $forbidden) {
+        foreach (['admin.packages.requests','admin.packages.index', 'admin.qq-quota.index', 'admin.site-settings.index', 'admin.public-content.index', 'admin.account-emails.index'] as $forbidden) {
             $this->assertArrayNotHasKey($forbidden, $routes);
         }
         $this->assertArrayHasKey('questions.import.index', $routes);
@@ -66,8 +66,8 @@ class SiapegawaiAdminNavigationTest extends TestCase
         $this->assertSame(['dashboard', 'people', 'questions', 'learning', 'packages', 'system', 'security'], array_column($items, 'id'));
         $system = collect($items)->firstWhere('id', 'system');
         $this->assertTrue($system['active']);
-        $this->assertSame(['admin.site-settings.index', 'admin.account-emails.index'], array_column($system['items'], 'route'));
-        $this->assertTrue($system['items'][1]['active']);
+        $this->assertSame(['admin.site-settings.index', 'admin.public-content.index', 'admin.account-emails.index'], array_column($system['items'], 'route'));
+        $this->assertTrue($system['items'][2]['active']);
     }
 
     public function test_route_families_resolve_exactly_one_active_destination(): void
@@ -90,6 +90,7 @@ class SiapegawaiAdminNavigationTest extends TestCase
             'admin.packages.requests.decide'=>'admin.packages.requests',
             'admin.qq-quota.index'=>'admin.qq-quota.index',
             'admin.site-settings.preview'=>'admin.site-settings.index',
+            'admin.public-content.update'=>'admin.public-content.index',
             'admin.account-emails.preview'=>'admin.account-emails.index',
             'admin.security.edit'=>'admin.security.edit',
         ];
@@ -131,7 +132,7 @@ class SiapegawaiAdminNavigationTest extends TestCase
     {
         $operational = $this->admin('operational_admin');
         $this->actingAs($operational);
-        foreach (['admin.account-emails.index', 'admin.site-settings.index', 'admin.packages.index', 'admin.qq-quota.index', 'admin.participants.create'] as $name) {
+        foreach (['admin.account-emails.index', 'admin.site-settings.index', 'admin.public-content.index', 'admin.packages.index', 'admin.qq-quota.index', 'admin.participants.create'] as $name) {
             $this->get(route($name))->assertForbidden();
         }
         $this->get(route('admin.security.edit'))->assertOk();

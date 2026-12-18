@@ -22,6 +22,7 @@ class StoreRegistrationRequest extends FormRequest
             'whatsapp_number' => ['required', 'regex:/^(?:\+?62|0)8\d{7,12}$/'],
             'password' => ['required', 'confirmed', Password::min(12)->letters()->numbers()],
             'consent' => ['accepted'],
+            'policy_binding' => ['nullable','string','size:64'],
         ];
     }
 }

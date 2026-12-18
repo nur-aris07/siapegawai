@@ -1,0 +1,2 @@
+<label class="support-confirm"><input type="checkbox" name="confirmed" value="1" required> Saya telah memeriksa isi dan perubahan yang akan disimpan.</label>
+<div class="support-actions pc-actions"><x-sg.button type="submit" variant="primary" :disabled="true" data-pc-save>Simpan konten</x-sg.button>@if($previewLabel)<x-sg.button type="button" data-pc-preview>{{ $previewLabel }}</x-sg.button>@endif<x-sg.action-link :href="route($liveRoute).($area==='faq'?'#faq':'')" target="_blank" rel="noopener noreferrer">Lihat halaman live ↗</x-sg.action-link></div>

@@ -96,7 +96,7 @@ class ParticipantInvitationController extends Controller
         $request->validate(['consent' => ['required', 'accepted']]);
         $pilot=app(\App\Services\PilotAccessService::class);
         if ($pilot->enabled()) $request->validate(['binding'=>'required|string','research'=>'nullable|boolean','research_binding'=>'required_if:research,1|nullable|string']);
-        $onboarding->accept($owner,(string)$request->input('binding',''),$request->boolean('research'),(string)$request->input('research_binding',''));
+        $onboarding->accept($owner,(string)$request->input('binding',''),$request->boolean('research'),(string)$request->input('research_binding',''),$request->input('policy_binding'));
         $owner->refresh();
         return redirect()->route('dashboard')->with('success', 'Akun GRATIS aktif. Akses mengikuti hak paket dasar.');
     }

@@ -22,12 +22,8 @@ class RegistrationController extends Controller
     private function isRegistrationOpen(): bool
     {
         // Legal approval is a release gate. Official WhatsApp is NOT a prerequisite for free registration.
-        $version = config('siapegawai.privacy_version');
         return config('siapegawai.registration_enabled') === true
-            && config('siapegawai.privacy_approved') === true
-            && config('siapegawai.terms_approved') === true
-            && is_string($version) && trim($version) !== ''
-            && strcasecmp(trim($version), 'DRAFT') !== 0;
+            && app(\App\Services\PublicPolicyService::class)->ready();
     }
     public function create(): View
     {
@@ -39,6 +35,7 @@ class RegistrationController extends Controller
         abort_unless($this->isRegistrationOpen(), 503, 'Registrasi belum diaktifkan pengelola.');
         $input = $request->validated();
         $user = DB::transaction(function () use ($input) {
+            $versions = app(\App\Services\PublicPolicyService::class)->validatedVersions($input['policy_binding'] ?? null);
             $user = new User();
             $user->name = $input['name'];
             $user->email = $input['email'];
@@ -57,7 +54,7 @@ class RegistrationController extends Controller
                 'reviewed_by' => null, 'reviewed_at' => null,
             ]);
             ConsentRecord::query()->create([
-                'user_id' => $user->id, 'policy_version' => config('siapegawai.privacy_version'),
+                'user_id' => $user->id, ...$versions,
                 'agreed_at' => now(), 'source' => 'web_registration',
             ]);
             // Legacy-compatible BASIC member grant only, never a paid member_plan / QQ grant.

@@ -199,10 +199,13 @@ class GoogleAuthController extends Controller
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'whatsapp_number' => ['required', 'regex:/^(?:\+?62|0)8\d{7,12}$/'],
             'consent' => ['required', 'accepted'],
+            'policy_binding' => ['nullable','string','size:64'],
         ]);
         abort_unless(hash_equals($pending['nonce'], $input['nonce']), 403);
+        // Stale policy errors return to the form without consuming the pending identity.
+        app(\App\Services\PublicPolicyService::class)->validatedVersions($input['policy_binding'] ?? null);
         try {
-            $user = $identities->register($pending, trim($input['name']), $input['whatsapp_number']);
+            $user = $identities->register($pending, trim($input['name']), $input['whatsapp_number'], $input['policy_binding'] ?? null);
         } catch (QueryException|ValidationException) {
             $request->session()->forget('siapegawai_google_pending');
             return $this->signinFeedback('signup_conflict');

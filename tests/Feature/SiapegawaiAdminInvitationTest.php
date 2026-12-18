@@ -17,6 +17,7 @@ use Tests\TestCase;
 class SiapegawaiAdminInvitationTest extends TestCase
 {
     use RefreshDatabase;
+    use \Tests\Support\UsesPublicPolicyFixture;
 
     private function account(string $role = 'superadmin', string $status = 'active'): User
     {
@@ -38,7 +39,7 @@ class SiapegawaiAdminInvitationTest extends TestCase
         config()->set('siapegawai.registration_enabled', false);
         config()->set('siapegawai.privacy_approved', true);
         config()->set('siapegawai.terms_approved', true);
-        config()->set('siapegawai.privacy_version', '2026-11-approved');
+        $this->approvedPolicies();
     }
 
     public function test_superadmin_can_create_pending_participant_and_send_broker_invitation(): void
@@ -94,7 +95,7 @@ class SiapegawaiAdminInvitationTest extends TestCase
         $member = $this->invite();
         // Isolate the password-ownership guard from the legal gate and local .env.
         $this->legal();
-        $this->actingAs($member)->post(route('participant.invitation.accept'), ['consent'=>'1'])
+        $this->actingAs($member)->post(route('participant.invitation.accept'), ['consent'=>'1', 'policy_binding'=>$this->policyBinding()])
             ->assertSessionHasErrors('consent');
         $this->assertSame('pending', $member->fresh()->status);
         $this->post(route('logout'))->assertRedirect(route('home'));
@@ -113,19 +114,22 @@ class SiapegawaiAdminInvitationTest extends TestCase
         config()->set('siapegawai.privacy_approved', false);
         config()->set('siapegawai.terms_approved', false);
         config()->set('siapegawai.privacy_version', 'DRAFT');
-        $this->post(route('participant.invitation.accept'), ['consent'=>'1'])
+        $this->post(route('participant.invitation.accept'), ['consent'=>'1', 'policy_binding'=>$this->policyBinding()])
             ->assertSessionHasErrors('consent');
         $this->assertSame('pending', $member->fresh()->status);
         $this->assertDatabaseMissing('consent_records', ['user_id' => $member->id]);
         $this->assertDatabaseMissing('access_grants', ['user_id' => $member->id]);
         $this->legal();
         $this->post(route('participant.invitation.accept'), [])->assertSessionHasErrors('consent');
-        $this->post(route('participant.invitation.accept'), ['consent'=>'1'])
+        $this->post(route('participant.invitation.accept'), ['consent'=>'1','policy_binding'=>str_repeat('a',64)])->assertSessionHasErrors('consent');
+        $this->assertSame('pending',$member->fresh()->status);
+        $this->assertDatabaseMissing('consent_records',['user_id'=>$member->id]);
+        $this->post(route('participant.invitation.accept'), ['consent'=>'1', 'policy_binding'=>$this->policyBinding()])
             ->assertRedirect(route('dashboard'));
         $this->assertSame('active', $member->fresh()->status);
         $this->assertNull($member->fresh()->activated_by);
         $this->assertDatabaseHas('consent_records', [
-            'user_id'=>$member->id, 'source'=>'admin_invitation', 'policy_version'=>'2026-11-approved',
+            'user_id'=>$member->id, 'source'=>'admin_invitation', 'policy_version'=>config('siapegawai.privacy_version'), 'terms_version'=>config('siapegawai.terms_version'),
         ]);
         $this->assertDatabaseHas('access_grants', [
             'user_id'=>$member->id, 'grant_type'=>'member', 'status'=>'active', 'granted_by'=>null,
@@ -134,7 +138,19 @@ class SiapegawaiAdminInvitationTest extends TestCase
         $this->assertDatabaseMissing('access_grants', ['user_id'=>$member->id, 'grant_type'=>'qq_quota']);
         $this->assertSame('PEJUANG', app(MemberPlanService::class)->current($member->fresh())['plan']->code);
         $this->assertSame('POLICY_NOT_CONFIGURED', app(QuickQuizQuotaService::class)->remaining($member->fresh())['reason']);
-        $this->post(route('participant.invitation.accept'), ['consent'=>'1'])->assertRedirect(route('dashboard'));
+        // Five requests above exhaust the unchanged owner-scoped 5/minute consent limiter.
+        // The immediate replay is throttled; verify idempotency after the window expires.
+        $this->post(route('participant.invitation.accept'), ['consent'=>'1', 'policy_binding'=>$this->policyBinding()])->assertStatus(429);
+        $this->assertSame(1, AccessGrant::query()->where('user_id',$member->id)->count());
+        $this->assertSame(1, ConsentRecord::query()->where('user_id',$member->id)->count());
+        $this->assertSame(1, AuditLog::query()->where('subject_id',$member->id)
+            ->where('action','participant.invitation_accepted')->count());
+        $this->travel(61)->seconds();
+        try {
+            $this->post(route('participant.invitation.accept'), ['consent'=>'1', 'policy_binding'=>$this->policyBinding()])->assertRedirect(route('dashboard'));
+        } finally {
+            $this->travelBack();
+        }
         $this->assertSame(1, AccessGrant::query()->where('user_id',$member->id)->count());
         $this->assertSame(1, ConsentRecord::query()->where('user_id',$member->id)->count());
         $this->assertSame(1, AuditLog::query()->where('subject_id',$member->id)
@@ -147,7 +163,7 @@ class SiapegawaiAdminInvitationTest extends TestCase
         // Isolate invitation authorization from the independently closed legal gate.
         $this->legal();
         $pending = $this->account('participant', 'pending');
-        $this->actingAs($pending)->post(route('participant.invitation.accept'), ['consent'=>'1'])->assertForbidden();
+        $this->actingAs($pending)->post(route('participant.invitation.accept'), ['consent'=>'1', 'policy_binding'=>$this->policyBinding()])->assertForbidden();
         $this->assertSame('pending', $pending->fresh()->status);
         $this->assertDatabaseCount('consent_records', 0);
     }

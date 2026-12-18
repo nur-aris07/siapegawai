@@ -30,21 +30,16 @@ class ParticipantInvitationOnboardingService
     {
         $pilot=app(PilotAccessService::class);
         if ($pilot->enabled()) return $pilot->legalReady();
-        $version = config('siapegawai.privacy_version');
-        // The public registration switch and WhatsApp number are unrelated to legal consent for an existing invitation.
-        return config('siapegawai.privacy_approved') === true
-            && config('siapegawai.terms_approved') === true
-            && is_string($version) && trim($version) !== ''
-            && strcasecmp(trim($version), 'DRAFT') !== 0;
+        return app(PublicPolicyService::class)->ready();
     }
 
     /** Returns false on an authenticated replay of an already accepted invitation. */
-    public function accept(User $owner, string $binding = '', bool $research = false, string $researchBinding = ''): bool
+    public function accept(User $owner, string $binding = '', bool $research = false, string $researchBinding = '', mixed $policyBinding = null): bool
     {
         if (! $this->legalReady()) {
             throw ValidationException::withMessages(['consent' => 'Kebijakan belum disahkan pengelola. Aktivasi belum tersedia.']);
         }
-        return DB::transaction(function () use ($owner,$binding,$research,$researchBinding): bool {
+        return DB::transaction(function () use ($owner,$binding,$research,$researchBinding,$policyBinding): bool {
             $user = User::query()->whereKey($owner->getKey())->lockForUpdate()->firstOrFail();
             abort_unless((int)$user->admin_security_version === (int)$owner->admin_security_version, 403);
             abort_unless($this->isAdminInvitation($user), 403);
@@ -69,10 +64,11 @@ class ParticipantInvitationOnboardingService
             if (! $this->hasOwnerPassword($user)) {
                 throw ValidationException::withMessages(['consent' => 'Atur password melalui tautan undangan sebelum menyetujui kebijakan.']);
             }
+            $versions = $pilot->enabled() ? ['policy_version'=>config('siapegawai.privacy_version')] : app(PublicPolicyService::class)->validatedVersions($policyBinding);
             $user->forceFill(['status' => 'active', 'activated_at' => now(), 'activated_by' => null])->save();
             ConsentRecord::query()->create([
                 'user_id' => $user->id,
-                'policy_version' => config('siapegawai.privacy_version'),
+                ...$versions,
                 'agreed_at' => now(), 'source' => 'admin_invitation',
             ]);
             if (! AccessGrant::query()->where('user_id', $user->id)

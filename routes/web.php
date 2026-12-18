@@ -233,6 +233,8 @@ Route::prefix('admin')->middleware(['auth', EnsureActiveAccount::class, EnsureRo
     Route::post('/paket/{plan}/terbit', [PackageCatalogController::class, 'publish'])->middleware('throttle:10,1')->name('admin.packages.publish');
     Route::post('/paket/{plan}/batalkan-draft', [PackageCatalogController::class, 'discard'])->middleware('throttle:10,1')->name('admin.packages.discard');
     Route::post('/paket/{plan}/ketersediaan', [PackageCatalogController::class, 'availability'])->middleware('throttle:10,1')->name('admin.packages.availability');
+    Route::get('/konten-publik', [\App\Http\Controllers\Admin\PublicContentController::class, 'index'])->name('admin.public-content.index');
+    Route::put('/konten-publik', [\App\Http\Controllers\Admin\PublicContentController::class, 'update'])->middleware('throttle:10,1')->name('admin.public-content.update');
     Route::get('/website', [SiteSettingsController::class, 'index'])->name('admin.site-settings.index');
     Route::post('/website/pratinjau', [SiteSettingsController::class, 'preview'])->middleware('throttle:20,1')->name('admin.site-settings.preview');
     Route::put('/website', [SiteSettingsController::class, 'update'])->middleware('throttle:10,1')->name('admin.site-settings.update');

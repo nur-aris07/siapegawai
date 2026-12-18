@@ -40,17 +40,20 @@ class SiapegawaiSiteSettingsTest extends TestCase
         $this->assertDatabaseCount('site_settings', 0);
     }
 
-    public function test_table_uses_yajra_controls_without_status_and_keeps_delete_disabled(): void
+    public function test_table_uses_yajra_controls_without_status_and_hides_builtin_delete(): void
     {
         $this->actingAs($this->admin());
         $response = $this->get('/admin/website');
         $response->assertOk()->assertSee('site-settings-table', false)
             ->assertSee('data-site-settings-table', false)
             ->assertSee('site-settings-search', false)
-            ->assertSee('Tambah pengaturan')->assertSee('Edit')->assertSee('Hapus')
+            ->assertSee('Tambah pengaturan')->assertSee('Edit')->assertDontSee('Hapus')
+            ->assertSee('Pengaturan Sistem / Pengaturan Website')->assertSee('site-settings-summary-grid', false)
+            ->assertSee('Kelola di Konten Publik')->assertSee('site-settings-status-neutral', false)
             ->assertDontSee('<th scope="col">Status</th>', false)
             ->assertDontSee('Belum diisi');
-        $this->assertMatchesRegularExpression('/<button\b(?=[^>]*\bdisabled\b)(?=[^>]*aria-label="Hapus Nama tampilan website tidak tersedia")[^>]*>/u', $response->getContent());
+        $this->assertDoesNotMatchRegularExpression('/<a[^>]*href="[^"]*delete=1[^"]*"/u', $response->getContent());
+        $this->assertMatchesRegularExpression('/<tr><th scope="row">WhatsApp resmi<\/th>.*?Kelola di Konten Publik.*?<\/tr>/su', $response->getContent());
         foreach (PublicSiteSettings::FIELDS as $meta) $response->assertSee($meta['label']);
         $this->assertDatabaseCount('site_settings', 0);
     }
@@ -65,7 +68,7 @@ class SiapegawaiSiteSettingsTest extends TestCase
         $response = $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'application/json'])
             ->get('/admin/website?draw=1&start=0&length=10');
         $response->assertOk()->assertJsonStructure(['draw', 'recordsTotal', 'recordsFiltered', 'data']);
-        $response->assertJsonPath('recordsTotal', 9)->assertDontSee('never-reveal-me');
+        $response->assertJsonPath('recordsTotal', 10)->assertDontSee('never-reveal-me');
         $this->get('/admin/website')->assertOk()->assertSee('custom_judul_info')->assertDontSee('smtp_password');
     }
 
@@ -303,4 +306,41 @@ class SiapegawaiSiteSettingsTest extends TestCase
         $this->assertStringContainsString('site-settings-panel { width: 100%; max-width: none; }', $css);
     }
 
+    public function test_custom_delete_requires_confirmation_and_current_version_and_audits_only_custom_key(): void
+    {
+        $admin=$this->admin(); $this->actingAs($admin);
+        $this->put('/admin/website', $this->customPayload() + ['confirmed'=>'1'])->assertRedirect();
+        $key='custom_judul_informasi_beranda';
+        $delete=['mode'=>'custom_delete','version'=>$this->customVersion(),'custom_key'=>$key];
+        $this->get('/admin/website')->assertSee('Hapus')->assertSee('delete=1',false);
+        $this->get('/admin/website?setting='.$key.'&delete=1')->assertOk()->assertSee('Hapus pengaturan tambahan')->assertSee('value="custom_delete"',false);
+        $this->post('/admin/website/pratinjau',$delete)->assertOk()->assertSee('Dihapus')->assertSee('name="confirmed"',false);
+        $this->assertDatabaseHas('site_settings',['key'=>$key,'value'=>'Selamat datang']);
+        $this->put('/admin/website',$delete)->assertSessionHasErrors('confirmed');
+        $this->put('/admin/website',array_replace($delete,['version'=>str_repeat('0',64),'confirmed'=>'1']))->assertStatus(409);
+        $this->put('/admin/website',$delete+['confirmed'=>'1'])->assertRedirect('/admin/website');
+        $this->assertDatabaseMissing('site_settings',['key'=>$key]);
+        $this->assertDatabaseHas('audit_logs',['action'=>'site_settings.custom_deleted','actor_id'=>$admin->id]);
+        $this->assertSame(1,DB::table('audit_logs')->where('action','site_settings.custom_deleted')->count());
+        $this->put('/admin/website',$delete+['confirmed'=>'1'])->assertStatus(409);
+    }
+
+    public function test_custom_delete_cannot_target_builtin_sensitive_or_unauthorized_settings(): void
+    {
+        DB::table('site_settings')->insert([
+            ['key'=>'site_name','value'=>'Protected','created_at'=>now(),'updated_at'=>now()],
+            ['key'=>'custom_smtp_secret','value'=>'Protected','created_at'=>now(),'updated_at'=>now()],
+            ['key'=>'custom_note','value'=>'Note','created_at'=>now(),'updated_at'=>now()],
+        ]);
+        $this->actingAs($this->admin('operational_admin'));
+        $input=['mode'=>'custom_delete','custom_key'=>'custom_note','version'=>str_repeat('0',64),'confirmed'=>'1'];
+        $this->put('/admin/website',$input)->assertForbidden();
+        $this->actingAs($this->admin());
+        $this->put('/admin/website',array_replace($input,['custom_key'=>'site_name']))->assertSessionHasErrors('custom_key');
+        $this->put('/admin/website',array_replace($input,['custom_key'=>'custom_smtp_secret']))->assertSessionHasErrors('settings');
+        $this->assertDatabaseHas('site_settings',['key'=>'site_name','value'=>'Protected']);
+        $this->assertDatabaseHas('site_settings',['key'=>'custom_smtp_secret','value'=>'Protected']);
+        $this->assertDatabaseHas('site_settings',['key'=>'custom_note','value'=>'Note']);
+        $this->assertDatabaseMissing('audit_logs',['action'=>'site_settings.custom_deleted']);
+    }
 }

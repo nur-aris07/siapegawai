@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#0B1B40">
 <title>@yield('title','Administrasi') — Siapegawai</title>
 @vite(['resources/css/app.css', 'resources/css/admin-v1.css', 'resources/js/app.js', 'resources/js/admin-navigation.js', 'resources/js/admin-questions.js', 'resources/js/admin-tryouts.js', 'resources/js/admin-participants.js', 'resources/js/admin-quick-quizzes.js'])
-@if(request()->routeIs('admin.site-settings.*'))@vite(['resources/js/admin-site-settings.js'])@endif
+@if(request()->routeIs('admin.site-settings.*','admin.public-content.*'))@vite(['resources/js/admin-site-settings.js'])@endif
 @if(request()->routeIs('admin.packages.*','admin.learning.content-access*'))@vite(['resources/css/pkg-catalog.css', 'resources/js/admin-package-catalog.js'])@endif
 @if(request()->routeIs('questions.admin.create','questions.admin.edit'))@vite(['resources/css/admin-question-figural.css','resources/js/admin-question-figural.js'])@endif
 @if(request()->routeIs('questions.import.*','questions.qc.*'))@vite(['resources/css/admin-question-import.css','resources/js/admin-question-import.js'])@endif

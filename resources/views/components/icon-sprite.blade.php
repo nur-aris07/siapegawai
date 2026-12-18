@@ -3,6 +3,12 @@
       xmlns="http://www.w3.org/2000/svg"
       class="icon-sprite"
     >
+      <symbol id="ic-mail" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z"/><path d="M3 7l9 6l9 -6"/></symbol>
+      <symbol id="ic-link" viewBox="0 0 24 24"><path d="M9 15l6 -6M11 6l1 -1a4.95 4.95 0 0 1 7 7l-1 1M6 11l-1 1a4.95 4.95 0 0 0 7 7l1 -1"/></symbol>
+      <symbol id="ic-brand-whatsapp" viewBox="0 0 24 24"><path d="M3 21l1.65 -3.8a9 9 0 1 1 3.4 3.4l-5.05 .4"/><path d="M9 8c-1 0 -1.5 1 -1 2.5c1 3 3 5 6 6c1.5 .5 2.5 0 2.5 -1l-2.5 -1.5l-1 1c-1.8 -.8 -3.2 -2.2 -4 -4l1 -1l-1 -2z"/></symbol>
+      <symbol id="ic-brand-instagram" viewBox="0 0 24 24"><path d="M4 4m0 4a4 4 0 0 1 4 -4h8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4z"/><path d="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M16.5 7.5l0 .01"/></symbol>
+      <symbol id="ic-brand-youtube" viewBox="0 0 24 24"><path d="M3 5m0 4a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4z"/><path d="M10 9l5 3l-5 3z"/></symbol>
+      <symbol id="ic-brand-tiktok" viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4v-12a5 5 0 0 0 5 5"/></symbol>
       <symbol id="ic-arrow-right" viewBox="0 0 24 24">
         <path d="M5 12h14M13 18l6-6-6-6" />
       </symbol>

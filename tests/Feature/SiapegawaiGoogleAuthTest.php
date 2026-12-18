@@ -17,6 +17,7 @@ use Tests\TestCase;
 class SiapegawaiGoogleAuthTest extends TestCase
 {
     use RefreshDatabase;
+    use \Tests\Support\UsesPublicPolicyFixture;
 
     private function ready(bool $registration = true): void
     {
@@ -28,7 +29,7 @@ class SiapegawaiGoogleAuthTest extends TestCase
         config()->set('siapegawai.registration_enabled', $registration);
         config()->set('siapegawai.privacy_approved', true);
         config()->set('siapegawai.terms_approved', true);
-        config()->set('siapegawai.privacy_version', '2026-11-test-approved');
+        $this->approvedPolicies();
     }
 
     private function provider(string $sub = '123456789012345678901', string $email = 'google@example.test', bool $verified = true): void
@@ -88,7 +89,7 @@ class SiapegawaiGoogleAuthTest extends TestCase
             ->assertSessionHas('google_feedback.code', 'expired');
         $this->post(route('google.onboarding.store'), [
             'nonce' => str_repeat('a',32), 'name' => 'Peserta Uji',
-            'whatsapp_number' => '081234567891', 'consent' => '1',
+            'whatsapp_number' => '081234567891', 'consent'=>'1', 'policy_binding'=>$this->policyBinding(),
         ])->assertRedirect(route('login'))->assertSessionHas('google_feedback.code','expired');
         $this->assertDatabaseCount('users', 0);
     }
@@ -204,9 +205,12 @@ class SiapegawaiGoogleAuthTest extends TestCase
             'whatsapp_number' => '081234567891',
         ])->assertSessionHasErrors('consent');
         $this->assertDatabaseCount('users', 0);
+        $this->post(route('google.onboarding.store'), ['nonce'=>$pending['nonce'],'name'=>'Peserta Baru','whatsapp_number'=>'081234567891','consent'=>'1','policy_binding'=>str_repeat('a',64)])->assertSessionHasErrors('consent');
+        $this->assertDatabaseCount('users',0);
+        $this->assertSame($pending['nonce'],session('siapegawai_google_pending.nonce'));
         $response = $this->post(route('google.onboarding.store'), [
             'nonce' => $pending['nonce'], 'name' => 'Peserta Baru',
-            'whatsapp_number' => '081234567891', 'consent' => '1',
+            'whatsapp_number' => '081234567891', 'consent'=>'1', 'policy_binding'=>$this->policyBinding(),
             'status' => 'superadmin', 'member_plan_id' => 100,
         ]);
         $response->assertStatus(303)->assertRedirect(route('dashboard'))
@@ -217,7 +221,7 @@ class SiapegawaiGoogleAuthTest extends TestCase
         $this->assertNull($user->activated_by);
         $this->assertSame('6281234567891', $user->whatsapp_number);
         $this->assertDatabaseHas('user_identities', ['user_id'=>$user->id, 'provider'=>'google', 'provider_subject'=>'123456789012345678901']);
-        $this->assertDatabaseHas('consent_records', ['user_id'=>$user->id, 'source'=>'google_registration', 'policy_version'=>'2026-11-test-approved']);
+        $this->assertDatabaseHas('consent_records', ['user_id'=>$user->id, 'source'=>'google_registration', 'policy_version'=>config('siapegawai.privacy_version'), 'terms_version'=>config('siapegawai.terms_version')]);
         $this->assertDatabaseHas('access_grants', ['user_id'=>$user->id, 'grant_type'=>'member', 'status'=>'active']);
         $this->assertDatabaseMissing('access_grants', ['user_id'=>$user->id, 'grant_type'=>'member_plan']);
         $this->assertDatabaseMissing('access_grants', ['user_id'=>$user->id, 'grant_type'=>'qq_quota']);
@@ -225,7 +229,7 @@ class SiapegawaiGoogleAuthTest extends TestCase
         // The successful signup cleared one-time state. After logout, replay cannot create an account.
         $this->post(route('logout'))->assertRedirect(route('home'));
         $this->post(route('google.onboarding.store'), [
-            'nonce' => $pending['nonce'], 'name' => 'Peserta Baru', 'whatsapp_number'=>'081234567891', 'consent'=>'1',
+            'nonce' => $pending['nonce'], 'name' => 'Peserta Baru', 'whatsapp_number'=>'081234567891', 'consent'=>'1', 'policy_binding'=>$this->policyBinding(),
         ])->assertRedirect(route('login'))->assertSessionHas('google_feedback.code','expired');
         $this->assertDatabaseCount('users', 1);
     }
@@ -290,7 +294,7 @@ class SiapegawaiGoogleAuthTest extends TestCase
         $pending = session('siapegawai_google_pending');
         config()->set('siapegawai.privacy_approved', false);
         $this->post(route('google.onboarding.store'), [
-            'nonce'=>$pending['nonce'],'name'=>'Peserta Aman','whatsapp_number'=>'081234567890','consent'=>'1',
+            'nonce'=>$pending['nonce'],'name'=>'Peserta Aman','whatsapp_number'=>'081234567890','consent'=>'1', 'policy_binding'=>$this->policyBinding(),
         ])->assertRedirect(route('login'))->assertSessionHas('google_feedback.code','registration_closed');
         $this->assertDatabaseCount('users', 0);
         $this->assertDatabaseCount('user_identities', 0);

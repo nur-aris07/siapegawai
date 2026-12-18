@@ -9,6 +9,7 @@ use Tests\TestCase;
 class SiapegawaiVisualLayoutTest extends TestCase
 {
     use RefreshDatabase;
+    use \Tests\Support\UsesPublicPolicyFixture;
 
     public function test_public_pages_keep_v4_shell_and_task_hierarchy(): void
     {
@@ -35,7 +36,7 @@ class SiapegawaiVisualLayoutTest extends TestCase
         config()->set('siapegawai.registration_enabled', true);
         config()->set('siapegawai.privacy_approved', true);
         config()->set('siapegawai.terms_approved', true);
-        config()->set('siapegawai.privacy_version', '2026-11-approved');
+        $this->approvedPolicies();
         $this->get('/daftar')->assertOk()->assertSee('shell-account')
             ->assertSee('Daftar GRATIS')->assertDontSee('site-nav');
     }

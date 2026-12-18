@@ -1,0 +1,116 @@
+{
+  "about": [
+    {
+      "heading": "Siap Jadi Pegawai",
+      "paragraphs": [
+        "Siapegawai adalah platform pembelajaran persiapan CPNS yang dikembangkan untuk seluruh calon peserta CPNS, termasuk kamu yang baru mulai belajar. Fokus awalnya adalah Seleksi Kompetensi Dasar (SKD), meliputi TWK, TIU, dan TKP.",
+        "Siapegawai berangkat dari gagasan bahwa persiapan tidak harus terasa rumit. Platform ini dikembangkan untuk membantu pengguna memulai, membangun kebiasaan belajar, memahami materi, dan mengevaluasi kemampuan melalui pengalaman yang mudah diakses, menarik, dan berkelanjutan."
+      ],
+      "visible": true
+    },
+    {
+      "heading": "Pengalaman belajar yang saling melengkapi",
+      "paragraphs": [
+        "Quick Quiz (Quiz Kilat) menghadirkan pengalaman kuis yang menyenangkan untuk membiasakan diri berlatih dan mengenali materi. Tryout CAT menyediakan latihan terstruktur untuk mengevaluasi kemampuan dan membiasakan diri dengan pengerjaan soal dalam waktu tertentu. Keduanya saling melengkapi; pengguna dapat memilih sesuai kebutuhan belajar dan hak akses yang tersedia.",
+        "Kelas pembelajaran masih dalam tahap persiapan materi. Untuk mengenal pengalaman belajar Siapegawai, pengunjung dapat mencoba latihan SKD gratis dan menjelajahi bank soal contoh."
+      ],
+      "visible": true
+    },
+    {
+      "heading": "Perhatian terhadap kualitas materi",
+      "paragraphs": [
+        "Soal disusun dan diperiksa melalui proses pengendalian kualitas internal. Pembahasan membantu pengguna memahami alasan di balik jawaban dan mengenali materi yang perlu dipelajari kembali. Proses ini bukan klaim validasi akademik independen."
+      ],
+      "visible": true
+    },
+    {
+      "heading": "Independensi dan batas layanan",
+      "paragraphs": [
+        "Siapegawai merupakan platform edukasi independen, bukan penyelenggara seleksi CPNS, tidak terafiliasi dengan BKN atau instansi pemerintah, dan tidak menjamin kelulusan. Hasil latihan dan bobot penilaian merupakan evaluasi internal."
+      ],
+      "visible": true
+    },
+    {
+      "heading": "Pengelola dan bantuan",
+      "paragraphs": [
+        "Informasi identitas legal pengelola masih dalam proses konfirmasi. Pertanyaan atau masukan tentang penggunaan platform dapat disampaikan melalui kanal bantuan yang tersedia."
+      ],
+      "visible": true
+    }
+  ],
+  "faq": [
+    {
+      "heading": "Siapa yang dapat belajar di Siapegawai?",
+      "paragraphs": [
+        "Siapegawai ditujukan untuk seluruh calon peserta CPNS, termasuk pemula. Fokus awalnya adalah SKD."
+      ],
+      "visible": true
+    },
+    {
+      "heading": "Apakah Siapegawai merupakan platform resmi pemerintah?",
+      "paragraphs": [
+        "Tidak. Siapegawai adalah platform edukasi independen, bukan penyelenggara seleksi CPNS."
+      ],
+      "visible": true
+    },
+    {
+      "heading": "Bagaimana cara memulai belajar?",
+      "paragraphs": [
+        "Kamu dapat mencoba latihan SKD gratis tanpa akun atau menjelajahi bank soal contoh. Akses fitur peserta mengikuti ketersediaan dan hak akses akun."
+      ],
+      "visible": true
+    },
+    {
+      "heading": "Apa perbedaan Quick Quiz dan Tryout CAT?",
+      "paragraphs": [
+        "Quick Quiz (Quiz Kilat) membantu membangun kebiasaan berlatih dengan pengalaman kuis yang menyenangkan. Tryout CAT membantu latihan terstruktur dan evaluasi kemampuan. Keduanya saling melengkapi."
+      ],
+      "visible": true
+    },
+    {
+      "heading": "Apakah membuat akun dikenakan biaya?",
+      "paragraphs": [
+        "Akun dasar gratis ketika pendaftaran dibuka dan syarat terpenuhi. Hak akses belajar mengikuti paket dan konten yang tersedia."
+      ],
+      "visible": true
+    },
+    {
+      "heading": "Bagaimana jika saya lupa password?",
+      "paragraphs": [
+        "Gunakan pemulihan password sesuai ketersediaan atau hubungi kanal bantuan resmi jika tersedia."
+      ],
+      "visible": true
+    },
+    {
+      "heading": "Apakah hasil latihan menjamin kelulusan?",
+      "paragraphs": [
+        "Tidak. Hasil latihan membantu mengevaluasi pembelajaran, bukan hasil seleksi resmi."
+      ],
+      "visible": true
+    },
+    {
+      "heading": "Bagaimana menyampaikan masukan?",
+      "paragraphs": [
+        "Peserta dapat menggunakan Bantuan & Feedback pada area akun ketika fitur tersedia. Kanal resmi lain mengikuti ketersediaan di halaman ini."
+      ],
+      "visible": true
+    },
+    {
+      "heading": "Apakah kelas dan paket belajar sudah tersedia?",
+      "paragraphs": [
+        "Kelas masih dalam tahap persiapan materi. Lihat informasi aktual pada halaman kelas dan halaman paket."
+      ],
+      "visible": true
+    }
+  ],
+  "contact": [
+    {
+      "heading": "Kontak & bantuan",
+      "paragraphs": [
+        "Temukan jawaban atas pertanyaan umum atau hubungi pengelola melalui kanal yang tersedia.",
+        "Butuh bantuan menggunakan Siapegawai? Gunakan kanal resmi yang tersedia untuk pertanyaan akun, kendala teknis, atau informasi layanan."
+      ],
+      "visible": true
+    }
+  ]
+}

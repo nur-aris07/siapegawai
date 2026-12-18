@@ -22,7 +22,7 @@ class RegistrationActivationService
                 throw ValidationException::withMessages(['decision' => 'Pendaftaran ini sudah diproses. Muat ulang halaman.']);
             }
             abort_unless($subject->role==='participant' && in_array($decision,['approve','reject'],true),403);
-            if ($decision==='approve' && (config('pilot.mode') || !\App\Models\ConsentRecord::query()->where('user_id',$subject->id)->where('policy_version',config('siapegawai.privacy_version'))->exists() || !app(ParticipantInvitationOnboardingService::class)->legalReady())) throw ValidationException::withMessages(['decision'=>'Persetujuan kebijakan yang sah diperlukan.']);
+            if ($decision==='approve' && (config('pilot.mode') || !app(ParticipantInvitationOnboardingService::class)->legalReady() || !\App\Models\ConsentRecord::query()->where('user_id',$subject->id)->where('policy_version',config('siapegawai.privacy_version'))->where('terms_version',config('siapegawai.terms_version'))->exists())) throw ValidationException::withMessages(['decision'=>'Persetujuan kebijakan yang sah diperlukan.']);
             $next = $decision === 'approve' ? 'active' : 'rejected';
             $subject->status = $next;
             if ($decision === 'approve') {
